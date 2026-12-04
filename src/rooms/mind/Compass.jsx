@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { decisionFromProgrammes } from '../../store/selectors/courage.js';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { inputClass } from '../../components/ui/Field.jsx';
@@ -186,8 +187,9 @@ function Programmes({ state }) {
 }
 
 function Compare({ state }) {
-  const { collections } = useMind();
+  const { collections, today } = useMind();
   const all = useLive(collections, 'programme');
+  const navigate = useNavigate();
   const [picked, setPicked] = useState(() => all.slice(0, 2).map((p) => p.id));
   const weights = { ...DEFAULT_WEIGHTS, ...(state.weights || {}) };
   const chosen = all.filter((p) => picked.includes(p.id));
@@ -301,6 +303,17 @@ function Compare({ state }) {
             </tbody>
           </table>
           <p className="mt-2 text-xs text-muted">Scores are a thinking aid, not a verdict. Your values and your istikhara come first.</p>
+          <Button
+            variant="soft"
+            className="mt-3"
+            onClick={() => {
+              const rec = decisionFromProgrammes(collections, chosen, weights, { title: 'Which programme?', today, programmeTitle, criteria: CRITERIA });
+              const d = useStore.getState().add('decision', rec);
+              navigate(`/courage/decisions/${d.id}`);
+            }}
+          >
+            <Icon name="Scale" size={16} /> Weigh these in the Decision Desk
+          </Button>
         </Card>
       ) : (
         <p className="text-sm text-[color:var(--shell-muted)]">Pick at least two programmes to see them side by side.</p>

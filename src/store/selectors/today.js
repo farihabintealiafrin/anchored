@@ -32,6 +32,8 @@ export function upcomingDeadlines(collections, today, withinDays = 14) {
   for (const r of live('application')) if (r.stage !== 'Result') push(`application:${r.id}`, r.name || 'Application', r.deadline, 'application');
   for (const r of live('programme')) if (!carded.has(r.id)) push(`programme:${r.id}`, r.programmeName || r.university || 'Deadline', r.deadline, 'programme');
   for (const r of live('testPlan')) push(`testPlan:${r.id}`, `${r.test} exam`, r.examDate, 'testPlan');
+  for (const r of live('decision')) if (!r.turnedOut && !r.actual) push(`decision:${r.id}`, `Look back on: ${r.title || 'a decision'}`, r.reviewOn, 'decision');
+  for (const r of live('lifeDirection')) if (!['Chosen', 'Set aside'].includes(r.status)) push(`lifeDirection:${r.id}`, `Decide: ${r.title || 'a direction'}`, r.decideBy, 'lifeDirection');
   return out.sort((a, b) => a.days - b.days);
 }
 

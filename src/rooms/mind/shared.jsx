@@ -25,7 +25,7 @@ export function useLive(collections, name, sort) {
 export function SectionTitle({ icon, children, sub, action }) {
   return (
     <div className="mb-3 flex flex-wrap items-start gap-2">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[13rem] flex-1">
         <h2 className="flex items-center gap-2 font-heading text-2xl">
           {icon && <Icon name={icon} size={20} className="text-accent" />}
           {children}
