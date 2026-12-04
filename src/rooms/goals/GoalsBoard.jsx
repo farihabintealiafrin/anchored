@@ -8,6 +8,7 @@ import GoalCard, { GoalEditor, ChangeLogForm } from './GoalCard.jsx';
 import { useList } from '../../store/hooks.js';
 import { useStore } from '../../store/index.js';
 import { GOAL_AREAS } from '../../data/seed/goals.js';
+import { Icon } from '../../components/ui/RoomIcon.jsx';
 
 function Takeaways() {
   const items = useList('takeaway');
@@ -50,7 +51,7 @@ function Takeaways() {
               ))}
               <span className="flex-1" />
               <button className="min-h-11 px-2 text-sm" onClick={() => s.update('takeaway', t.id, { pinned: !t.pinned })} aria-label={t.pinned ? 'Unpin' : 'Pin'}>
-                {t.pinned ? '📌' : '📍'}
+                <Icon name={t.pinned ? 'Pin' : 'PinOff'} className={t.pinned ? 'text-accent' : 'text-muted'} />
               </button>
               <button className="min-h-11 px-2 text-sm text-muted" onClick={() => s.remove('takeaway', t.id, { label: 'Takeaway removed' })} aria-label="Remove">
                 ✕

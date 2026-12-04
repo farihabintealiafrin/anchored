@@ -8,6 +8,8 @@ export const DEFAULT_SETTINGS = {
   defaultTheme: 'oxford',
   themePerRoom: { faith: 'fajr' },
   reduceEffects: false,
+  followDay: false, // "Theme follows the day": Fajr Dawn → her day theme → Midnight after Maghrib
+  followDayPause: null, // { date, theme } when she picks a theme by hand that day
   clockOutTime: '21:30',
   calm: {
     autoQuotes: true, // quotes drift on their own

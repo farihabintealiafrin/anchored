@@ -8,15 +8,16 @@ import { useSettings } from '../../store/hooks.js';
 import { toast } from '../ui/toastStore.js';
 import { dayKey } from '../../lib/dates.js';
 import HabitChecklist from '../../rooms/today/HabitChecklist.jsx';
+import { Icon } from '../ui/RoomIcon.jsx';
 
 const TYPES = [
-  { id: 'task', label: 'Task', icon: '✏️', placeholder: 'What needs doing?' },
-  { id: 'habit', label: 'Habit check', icon: '✅' },
-  { id: 'parking', label: 'Parking Lot', icon: '🅿️', placeholder: 'A thought to set down for later' },
-  { id: 'dare', label: 'Dare', icon: '🔥', placeholder: 'I will try ___ regardless of the outcome.' },
-  { id: 'goodThing', label: 'Good thing', icon: '🌼', placeholder: 'One good thing today?' },
-  { id: 'quote', label: 'Book quote', icon: '📖', placeholder: 'The line that stayed with you' },
-  { id: 'expense', label: 'Expense', icon: '৳', placeholder: 'What was it for?' },
+  { id: 'task', label: 'Task', icon: 'PencilLine', placeholder: 'What needs doing?' },
+  { id: 'habit', label: 'Habit check', icon: 'SquareCheck' },
+  { id: 'parking', label: 'Parking Lot', icon: 'SquareParking', placeholder: 'A thought to set down for later' },
+  { id: 'dare', label: 'Dare', icon: 'Flame', placeholder: 'I will try ___ regardless of the outcome.' },
+  { id: 'goodThing', label: 'Good thing', icon: 'Flower2', placeholder: 'One good thing today?' },
+  { id: 'quote', label: 'Book quote', icon: 'Quote', placeholder: 'The line that stayed with you' },
+  { id: 'expense', label: 'Expense', icon: 'Wallet', placeholder: 'What was it for?' },
 ];
 
 const THANKS = {
@@ -67,13 +68,13 @@ export default function QuickCapture() {
       >
         +
       </button>
-      <Modal open={!!capture} onClose={() => close('capture')} title={type ? `${type.icon} ${type.label}` : 'Capture something'} variant="sheet">
+      <Modal open={!!capture} onClose={() => close('capture')} title={type ? type.label : 'Capture something'} variant="sheet">
         {!type && (
           <ul className="grid grid-cols-2 gap-2">
             {TYPES.map((t) => (
               <li key={t.id}>
                 <button className="flex min-h-14 w-full items-center gap-2 rounded-xl bg-surface-2 px-3 text-left" onClick={() => open('capture', t.id)}>
-                  <span aria-hidden="true">{t.icon}</span>
+                  <Icon name={t.icon} className="text-accent" />
                   {t.label}
                 </button>
               </li>

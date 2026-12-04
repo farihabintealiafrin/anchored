@@ -15,6 +15,7 @@ import OneGoodThing from './OneGoodThing.jsx';
 import EveningView from './EveningView.jsx';
 import NoteFromPastMe from './NoteFromPastMe.jsx';
 import { useTodayMode, useClockOut } from '../../store/useDerived.js';
+import { Icon } from '../../components/ui/RoomIcon.jsx';
 
 export default function Today() {
   const mode = useTodayMode();
@@ -40,7 +41,7 @@ export default function Today() {
         </div>
         {peeking && (
           <Button variant="soft" onClick={() => setPeekedOn(null)}>
-            🌙 Back to the evening view
+            <Icon name="MoonStar" /> Back to the evening view
           </Button>
         )}
       </div>

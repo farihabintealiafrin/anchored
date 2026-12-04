@@ -1,5 +1,6 @@
 import { SOUNDS, SLEEP_OPTIONS } from '../../lib/audio.js';
 import { countdownText } from './useSoundscape.js';
+import { Icon } from '../ui/RoomIcon.jsx';
 
 /** Mix rain, a singing bowl, brown noise and wind, each with its own volume. Offline, no files. */
 export default function SoundMixer({ sound }) {
@@ -14,9 +15,9 @@ export default function SoundMixer({ sound }) {
             type="button"
             onClick={() => sound.toggle(s.key)}
             aria-pressed={sound.vols[s.key] > 0}
-            className={`min-h-11 w-36 shrink-0 rounded-full px-3 text-left text-sm ${sound.vols[s.key] > 0 ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-ink'}`}
+            className={`flex min-h-11 w-36 shrink-0 items-center gap-2 rounded-full px-3 text-left text-sm ${sound.vols[s.key] > 0 ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-ink'}`}
           >
-            {s.icon} {s.label}
+            <Icon name={s.icon} size={16} /> {s.label}
           </button>
           <input
             type="range"

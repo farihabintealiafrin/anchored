@@ -2,6 +2,9 @@ import Card from '../../components/ui/Card.jsx';
 import Choice from '../../components/ui/Choice.jsx';
 import { useDayLog, setDay, useToday } from '../../store/useDerived.js';
 import { useSettings } from '../../store/hooks.js';
+import { Icon } from '../../components/ui/RoomIcon.jsx';
+
+const MOODS = [['Frown', 'Low'], ['Annoyed', 'A bit low'], ['Meh', 'Okay'], ['Smile', 'Good'], ['Laugh', 'Bright']];
 
 function Stepper({ label, value, onChange, step = 1, unit }) {
   const v = Number(value || 0);
@@ -33,8 +36,8 @@ export default function CheckInStrip() {
       <h2 className="font-heading text-2xl">Check in</h2>
       <p className="mb-3 text-sm text-muted">Ten seconds. Tap what's true.</p>
       <div className="grid gap-4 md:grid-cols-2">
-        <Choice label="Mood" options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: ['😔', '😕', '😐', '🙂', '😊'][n - 1] }))} value={log.mood} onChange={(v) => save({ mood: v })} />
-        <Choice label="Energy" options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: '⚡'.repeat(n) }))} value={log.energy} onChange={(v) => save({ energy: v })} size="sm" />
+        <Choice label="Mood" options={MOODS.map(([icon, name], i) => ({ value: i + 1, name, label: <Icon name={icon} size={22} /> }))} value={log.mood} onChange={(v) => save({ mood: v })} />
+        <Choice label="Energy" options={[1, 2, 3, 4, 5].map((n) => ({ value: n, name: `Energy ${n} of 5`, label: <span className="flex">{Array.from({ length: n }, (_, i) => <Icon key={i} name="Zap" size={14} />)}</span> }))} value={log.energy} onChange={(v) => save({ energy: v })} size="sm" />
         <Stepper label="Sleep" unit="h" step={0.5} value={log.sleep} onChange={(v) => save({ sleep: v })} />
         <Stepper label="Water" unit="glasses" value={log.water} onChange={(v) => save({ water: v })} />
         <div>

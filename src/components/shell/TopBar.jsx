@@ -6,6 +6,8 @@ import { greeting, gregorianLabel, countdownLabel, daysAgo } from '../../lib/dat
 import { useClockOut, useTodayMode } from '../../store/useDerived.js';
 import { hijriLabel } from '../../lib/hijri.js';
 import ThemePicker from '../ui/ThemePicker.jsx';
+import { Icon } from '../ui/RoomIcon.jsx';
+import { themeChoice, effectiveDefaultTheme } from '../../themes/followDay.js';
 import { BACKUP_REMINDER_DAYS } from '../../config/app.js';
 import { useUi } from './uiStore.js';
 import { ClockOutStatus } from './ClockOut.jsx';
@@ -23,13 +25,16 @@ export default function TopBar() {
   const nudgeBackup = backupDays === null || backupDays >= BACKUP_REMINDER_DAYS;
 
   function setTheme(id) {
-    useStore.getState().setSingleton('settings', { defaultTheme: id });
+    useStore.getState().setSingleton('settings', themeChoice(settings, id, now));
   }
 
+  const quiet = 'flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm text-[color:var(--shell-text)] hover:bg-[color:color-mix(in_srgb,var(--shell-text)_10%,transparent)]';
+
   return (
-    <header className="flex flex-col gap-3 px-4 pt-4 md:px-8 md:pt-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+    <header className="flex flex-col gap-2 px-4 pt-4 md:px-8 md:pt-6">
+      {/* One layout for every theme: greeting takes the space, controls never wrap. */}
+      <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-4">
+        <div className="min-w-0 md:flex-1">
           <p className="font-heading text-2xl leading-tight text-[color:var(--shell-text)] md:text-3xl">
             {greeting(settings.name, now, { clockedOut, lowEnergy: !!mode?.floorsOn })}
           </p>
@@ -37,36 +42,33 @@ export default function TopBar() {
             {gregorianLabel(now)} · <span lang="en">{hijriLabel(now)}</span>
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-1">
-          <button
-            onClick={() => open('palette')}
-            className="min-h-11 rounded-full px-3 text-sm text-[color:var(--shell-text)] hover:bg-white/10"
-            aria-label="Search and commands (Ctrl or Command + K)"
-          >
-            🔍 <span className="hidden lg:inline">Search</span> <kbd className="hidden text-xs opacity-70 lg:inline">⌘K</kbd>
+        <div className="flex shrink-0 flex-nowrap items-center gap-1" data-testid="topbar-controls">
+          <button onClick={() => open('palette')} className={quiet} aria-label="Search and commands (Ctrl or Command + K)">
+            <Icon name="Search" />
+            <span className="hidden xl:inline">Search</span>
+            <kbd className="hidden text-xs opacity-70 xl:inline">⌘K</kbd>
           </button>
-          <ThemePicker value={settings.defaultTheme} onChange={setTheme} compact />
-          <button
-            onClick={() => open('backup')}
-            className="relative min-h-11 rounded-full px-3 text-sm text-[color:var(--shell-text)] hover:bg-white/10"
-            aria-label={nudgeBackup ? 'Backup (it has been a while)' : 'Backup'}
-          >
-            💾 <span className="hidden lg:inline">Backup</span>
-            {nudgeBackup && <span aria-hidden="true" className="absolute right-1 top-2 h-2 w-2 rounded-full bg-accent2" />}
+          <ThemePicker value={effectiveDefaultTheme(settings, now)} onChange={setTheme} compact />
+          <button onClick={() => open('backup')} className={`relative ${quiet}`} aria-label={nudgeBackup ? 'Backup (it has been a while)' : 'Backup'}>
+            <Icon name="Save" />
+            <span className="hidden xl:inline">Backup</span>
+            {nudgeBackup && <span aria-hidden="true" className="absolute right-1.5 top-2 h-2 w-2 rounded-full bg-accent2" />}
           </button>
           <button
             onClick={() => open('calm')}
             aria-label="Sanctuary: open the Calm Sanctuary"
-            className="min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink hover:opacity-90"
+            className="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink hover:opacity-90"
           >
-            🌿 Sanctuary
+            <Icon name="Sprout" />
+            Sanctuary
           </button>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-0">
         {prayer && (
-          <span className="text-xs text-[color:var(--shell-muted)]">
-            🕌 {prayer.name} {countdownLabel(prayer.msLeft)}
+          <span className="flex items-center gap-1.5 text-xs text-[color:var(--shell-muted)]">
+            <Icon name="Moon" size={14} />
+            {prayer.name} {countdownLabel(prayer.msLeft)}
           </span>
         )}
         <ClockOutStatus />

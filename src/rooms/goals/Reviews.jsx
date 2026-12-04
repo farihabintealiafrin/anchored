@@ -12,6 +12,7 @@ import { weekStartKey, shiftKey, fromKey, toKey } from '../../lib/days.js';
 import { endOfMonth } from 'date-fns';
 import { WEEKLY_PROMPTS } from '../../data/seed/reviewPrompts.js';
 import { labelFor } from '../../store/schema.js';
+import { Icon } from '../../components/ui/RoomIcon.jsx';
 
 const MOOD_COLORS = ['#c9b6d9', '#a9bfd8', '#e8d9a8', '#a8d5b0', '#6fb38a'];
 const moodWord = (m) => (m == null ? '—' : m.toFixed(1));
@@ -67,7 +68,7 @@ function WeeklyReview() {
       <StatsRow stats={stats} currency={currencySymbol} />
       {stats.growthWins.length > 0 && (
         <p className="mt-3 text-sm">
-          ✨ Growth-Zone wins: {stats.growthWins.map((t) => t.title).join(' · ')}
+          <Icon name="Sparkles" size={14} className="mr-1 text-accent" />Growth-Zone wins: {stats.growthWins.map((t) => t.title).join(' · ')}
         </p>
       )}
       <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -246,7 +247,7 @@ export default function Reviews() {
     <div className="flex flex-col gap-5">
       <WeeklyReview />
       <Card>
-        <h2 className="font-heading text-2xl">🌙 Nights you rested</h2>
+        <h2 className="flex items-center gap-2 font-heading text-2xl"><Icon name="MoonStar" size={22} className="text-muted" /> Nights you rested</h2>
         <p className="mb-3 text-sm text-muted">A kindness metric: each bar is a week of letting yourself clock out.</p>
         <KindnessChart />
       </Card>

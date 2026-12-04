@@ -6,6 +6,7 @@ import { useUi } from './uiStore.js';
 import { useStore } from '../../store/index.js';
 import { useClockOut, useDayLog, setDay } from '../../store/useDerived.js';
 import { shiftKey } from '../../lib/days.js';
+import { Icon } from '../ui/RoomIcon.jsx';
 
 export const CLOSING_LINE = 'You did enough today. Rest is ibadah too.';
 
@@ -120,9 +121,7 @@ function Ritual({ onClose }) {
 
       {step === 3 && (
         <div className="anim-rise flex flex-col items-center gap-4 py-6 text-center" role="status">
-          <p className="text-4xl" aria-hidden="true">
-            🌙
-          </p>
+          <Icon name="MoonStar" size={44} className="text-accent" />
           <p className="font-heading text-3xl leading-snug">{CLOSING_LINE}</p>
           <p className="text-muted">Today switches to its evening view now. Sleep well.</p>
           <Button onClick={onClose}>Goodnight</Button>

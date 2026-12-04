@@ -5,7 +5,7 @@ import { useUi } from './uiStore.js';
 import Modal from '../ui/Modal.jsx';
 import RoomIcon from '../ui/RoomIcon.jsx';
 import AnchorIcon from '../ui/AnchorIcon.jsx';
-import SidebarDecor from './SidebarDecor.jsx';
+import SidebarDecor, { Fleuron } from './SidebarDecor.jsx';
 
 const GROUPS = [
   { id: 'main', label: 'Daily' },
@@ -21,12 +21,13 @@ const linkClass = ({ isActive }) =>
 
 export function Sidebar() {
   return (
-    <nav aria-label="Rooms" className="sidebar-panel sticky top-0 isolate hidden h-dvh w-60 shrink-0 flex-col gap-3 overflow-y-auto px-3 py-4 md:flex">
+    <nav aria-label="Rooms" className="sidebar-panel sticky top-0 z-[2] isolate hidden h-dvh w-60 shrink-0 flex-col gap-3 overflow-y-auto px-3 py-4 md:flex">
       <SidebarDecor />
       <p className="flex items-center gap-2 px-3 pb-1 font-heading text-3xl text-[color:var(--shell-text)]">
         <AnchorIcon size={26} className="text-[color:var(--brand)]" />
         {APP_NAME}
       </p>
+      <Fleuron />
       {GROUPS.map((g) => (
         <div key={g.id}>
           {g.label && <p className="px-3 pb-0.5 text-[10px] uppercase tracking-[0.18em] text-[color:var(--shell-muted)]">{g.label}</p>}
