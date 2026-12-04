@@ -3,8 +3,9 @@ import { useMemo } from 'react';
 import { useStore } from './index.js';
 import { buildHabitContext } from './selectors/habits.js';
 import { liveList } from './records.js';
-import { dayKey } from '../lib/dates.js';
+import { dayKey, minutesUntil } from '../lib/dates.js';
 import { useNow } from '../hooks/useNow.js';
+import { useSettings } from './hooks.js';
 
 export function useCollections() {
   return useStore((s) => s.collections);
@@ -45,4 +46,19 @@ export function useTodayMode() {
   const log = useDayLog(today);
   const modes = useModes();
   return modes.find((m) => m.key === log.mode) || null;
+}
+
+/**
+ * The night's clock-out state. Before 4 AM still counts as last night,
+ * so the ritual done after midnight is saved to the evening it belongs to.
+ */
+export function useClockOut() {
+  const now = useNow();
+  const { clockOutTime } = useSettings();
+  const lateNight = now.getHours() < 4;
+  const nightKey = lateNight ? dayKey(new Date(now.getTime() - 4 * 3600000)) : dayKey(now);
+  const log = useDayLog(nightKey);
+  const minutesLeft = lateNight ? 0 : minutesUntil(clockOutTime, now);
+  const clockedOut = minutesLeft <= 0;
+  return { now, nightKey, clockOutTime, minutesLeft, clockedOut, shutdownDone: !!log.shutdownDone, evening: clockedOut || !!log.shutdownDone };
 }

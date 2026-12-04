@@ -8,6 +8,9 @@ import Goals from '../rooms/goals/Goals.jsx';
 import { dayKey } from '../lib/dates.js';
 
 beforeAll(async () => {
+  // Mid-morning, so Today shows its daytime view whatever time the tests run.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 4, 10, 0));
   globalThis.ResizeObserver ||= class {
     observe() {}
     unobserve() {}

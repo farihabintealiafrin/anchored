@@ -11,6 +11,8 @@ export function applyTheme(id, reduceEffects = false) {
   const root = document.documentElement;
   for (const [k, v] of Object.entries(theme.tokens)) root.style.setProperty(k, v);
   root.dataset.theme = id;
+  // Native controls (dropdowns, date pickers, scrollbars) follow the theme too.
+  root.style.colorScheme = theme.colorScheme || 'light';
   root.dataset.effects = reduceEffects ? 'reduced' : 'full';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.tokens['--bg']);
 }

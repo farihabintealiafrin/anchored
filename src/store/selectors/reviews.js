@@ -3,6 +3,7 @@ import { isLive } from '../records.js';
 import { rangeKeys, shiftKey, monthOf } from '../../lib/days.js';
 import { buildHabitContext, completion, isDone, levelOn, isScheduled, isExcused } from './habits.js';
 import { goalProgress } from './goals.js';
+import { clockedOutOnTime } from './calm.js';
 
 const liveOf = (collections, c) => Object.values(collections[c] || {}).filter(isLive);
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -24,7 +25,7 @@ export function periodStats(collections, from, to, today) {
     tasksDone: tasksDone.length,
     growthWins: tasksDone.filter((t) => t.quadrant === 'schedule'),
     focusMinutes: focus.reduce((a, f) => a + (f.minutes || 0), 0),
-    clockedOutOnTime: days.filter((d) => d.shutdownDone).length,
+    clockedOutOnTime: days.filter((d) => clockedOutOnTime(d)).length,
     spent: tx.filter((t) => t.type === 'expense').reduce((a, t) => a + Number(t.amount || 0), 0),
     received: tx.filter((t) => t.type === 'income').reduce((a, t) => a + Number(t.amount || 0), 0),
     goalAvg: (() => {

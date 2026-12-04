@@ -8,6 +8,7 @@ import TopBar from './TopBar.jsx';
 import CommandPalette from './CommandPalette.jsx';
 import QuickCapture from './QuickCapture.jsx';
 import CalmSanctuary from './CalmSanctuary.jsx';
+import ShutdownRitual from './ShutdownRitual.jsx';
 import BackupMenu from './BackupMenu.jsx';
 import PrivacyScreen from './PrivacyScreen.jsx';
 import { ClockOutBanner } from './ClockOut.jsx';
@@ -35,6 +36,7 @@ export default function AppShell() {
       <CommandPalette />
       <BackupMenu />
       <CalmSanctuary />
+      <ShutdownRitual />
       <PrivacyScreen />
       <FocusTimer />
       <Welcome />

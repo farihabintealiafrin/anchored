@@ -1,8 +1,15 @@
 @import 'tailwindcss';
 @config '../../tailwind.config.js';
 
-:root {
-  color-scheme: light dark;
+/* Dropdowns: always the theme's own colours, so options stay readable in every theme. */
+select {
+  background-color: var(--surface-2);
+  color: var(--text);
+}
+select option,
+select optgroup {
+  background-color: var(--surface);
+  color: var(--text);
 }
 
 html,

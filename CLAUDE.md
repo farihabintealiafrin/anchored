@@ -32,6 +32,9 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 ## Themes
 - Six themes in `src/themes/themes.js`, each a set of CSS variables. Components use the tokens (`bg-surface`, `text-ink`, `text-muted`, `bg-accent`, `border-line`…), never raw colours.
 - Courage & Clarity always uses Crimson & Gold. Faith defaults to Fajr Dawn. She can set a theme per room.
+- Every theme sets `colorScheme` ('light' or 'dark'); `applyTheme` puts it on `<html>` so native controls match.
+- Dropdowns and form controls always take theme colours: `select` uses `--surface-2`/`--text` and its `option`s use `--surface`/`--text` (see `src/styles/index.css`). Never leave a native control on browser defaults. The theme chooser is the swatch picker in `src/components/ui/ThemePicker.jsx`.
+- Every theme must pass WCAG AA (4.5:1) for each text/background pair in `src/lib/contrast.js`. `src/test/contrast.test.js` checks this: when adding or changing a theme colour, run it.
 - Respect `prefers-reduced-motion` and the "Reduce effects" setting. Motion is slow (200–400 ms) and nothing blinks.
 
 ## Accessibility and quality

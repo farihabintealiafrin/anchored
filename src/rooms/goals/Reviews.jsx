@@ -1,3 +1,4 @@
+import KindnessChart from '../../components/calm/KindnessChart.jsx';
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import Card from '../../components/ui/Card.jsx';
@@ -21,7 +22,7 @@ function StatsRow({ stats, currency }) {
     ['Mood', moodWord(stats.moodAvg)],
     ['Tasks done', stats.tasksDone],
     ['Focus', `${stats.focusMinutes} min`],
-    ['Clocked out on time', stats.clockedOutOnTime],
+    ['Nights rested on time', stats.clockedOutOnTime],
     ['Spent', `${currency}${stats.spent.toLocaleString()}`],
   ];
   return (
@@ -244,6 +245,11 @@ export default function Reviews() {
   return (
     <div className="flex flex-col gap-5">
       <WeeklyReview />
+      <Card>
+        <h2 className="font-heading text-2xl">🌙 Nights you rested</h2>
+        <p className="mb-3 text-sm text-muted">A kindness metric: each bar is a week of letting yourself clock out.</p>
+        <KindnessChart />
+      </Card>
       <MonthlyGrid />
       <YearInPixels />
       <OnThisDay />

@@ -9,6 +9,13 @@ export const DEFAULT_SETTINGS = {
   themePerRoom: { faith: 'fajr' },
   reduceEffects: false,
   clockOutTime: '21:30',
+  calm: {
+    autoQuotes: true, // quotes drift on their own
+    autoDuas: false,
+    favQuotesOnly: false,
+    favDuasOnly: false,
+    breath: 'box', // 'box' (4-4-4-4) or '478'
+  },
   prayer: {
     city: 'Dhaka',
     latitude: 23.8103,
