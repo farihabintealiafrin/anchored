@@ -13,6 +13,7 @@ const BUILT = {
   faith: lazy(() => import('./rooms/faith/Faith.jsx')),
   mind: lazy(() => import('./rooms/mind/Mind.jsx')),
   courage: lazy(() => import('./rooms/courage/Courage.jsx')),
+  body: lazy(() => import('./rooms/body/Body.jsx')),
   settings: lazy(() => import('./rooms/settings/Settings.jsx')),
 };
 

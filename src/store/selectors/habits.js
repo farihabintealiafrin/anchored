@@ -24,7 +24,7 @@ export function buildHabitContext(collections) {
     if (['onTime', 'late', 'qada'].includes(p.status)) prayers.set(p.date, (prayers.get(p.date) || 0) + 1);
   }
   const workouts = new Map();
-  for (const w of live('workout')) workouts.set(w.date, best(workouts.get(w.date) || 'none', w.floor ? 'floor' : 'full'));
+  for (const w of live('workout')) if (w.done !== false) workouts.set(w.date, best(workouts.get(w.date) || 'none', w.floor ? 'floor' : 'full'));
   return { entries, dayLogs, modes, quranDates, prayers, workouts };
 }
 
