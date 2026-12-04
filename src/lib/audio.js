@@ -1,6 +1,6 @@
 // Calm soundscapes, made live with Web Audio. No audio files, no network: works offline.
-// Four layers she can mix (rain, singing bowl, brown noise, wind), each with its own volume,
-// plus a sleep timer that fades everything out gently.
+// Four layers she can mix (rain, singing bowl, brown noise, wind), each with its own volume.
+// Sounds stop on their own: after 15 seconds by default, or after the sleep timer she picks.
 
 export const SOUNDS = [
   { key: 'rain', label: 'Rain', icon: '🌧️' },
@@ -8,6 +8,22 @@ export const SOUNDS = [
   { key: 'brown', label: 'Brown noise', icon: '🟤' },
   { key: 'wind', label: 'Wind', icon: '🍃' },
 ];
+
+/** How long sounds play before fading out. `seconds: null` means until she stops them. */
+export const SLEEP_OPTIONS = [
+  { key: '15s', label: '15 seconds', seconds: 15 },
+  { key: '5m', label: '5 minutes', seconds: 5 * 60 },
+  { key: '15m', label: '15 minutes', seconds: 15 * 60 },
+  { key: '30m', label: '30 minutes', seconds: 30 * 60 },
+  { key: '60m', label: '60 minutes', seconds: 60 * 60 },
+  { key: 'forever', label: 'Until I stop', seconds: null },
+];
+export const DEFAULT_SLEEP = '15s';
+
+export const sleepSeconds = (key) => (SLEEP_OPTIONS.find((o) => o.key === key) || SLEEP_OPTIONS[0]).seconds;
+
+/** The gentle fade at the end: 3 seconds for a short play, up to 30 for a long one. */
+export const fadeSecondsFor = (seconds) => Math.min(30, Math.max(3, Math.round(seconds * 0.05)));
 
 export function audioSupported() {
   return typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
@@ -116,7 +132,7 @@ export function createMixer() {
   let master = null;
   let buffers = null;
   const layers = {}; // key -> { gain, node }
-  let sleepTimer = null;
+  let fadeGen = 0;
 
   function ensure() {
     if (ctx) return ctx;
@@ -142,7 +158,10 @@ export function createMixer() {
       if (!audioSupported()) return false;
       ensure();
       if (ctx.state === 'suspended') ctx.resume();
-      if (master.gain.value < 1) ramp(master.gain, 1);
+      if (volume > 0) {
+        fadeGen++; // cancel a fade that was ending things
+        ramp(master.gain, 1);
+      }
       let layer = layers[key];
       if (volume > 0 && !layer) {
         const node = BUILDERS[key](ctx, buffers);
@@ -167,26 +186,14 @@ export function createMixer() {
     playing() {
       return Object.keys(layers);
     },
-    /** Fade everything out over `seconds`, then stop. */
-    fadeOut(seconds = 8) {
+    /** Fade everything out over `seconds`, then stop (unless a new sound starts meanwhile). */
+    fadeOut(seconds = 3) {
       if (!ctx) return;
+      const gen = ++fadeGen;
       ramp(master.gain, 0, seconds);
-      setTimeout(() => this.stopAll(), seconds * 1000 + 100);
-    },
-    /** minutes = 0 clears the timer. Returns the end time (ms) or null. */
-    setSleepTimer(minutes, onEnd) {
-      clearTimeout(sleepTimer);
-      sleepTimer = null;
-      if (!minutes) return null;
-      const fade = Math.min(30, minutes * 6);
-      sleepTimer = setTimeout(() => {
-        this.fadeOut(fade);
-        onEnd?.();
-      }, minutes * 60000 - fade * 1000);
-      return Date.now() + minutes * 60000;
+      setTimeout(() => gen === fadeGen && this.stopAll(), seconds * 1000 + 100);
     },
     stopAll() {
-      clearTimeout(sleepTimer);
       for (const key of Object.keys(layers)) {
         try {
           layers[key].node.stop();
