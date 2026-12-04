@@ -1,4 +1,5 @@
 import Card from '../../components/ui/Card.jsx';
+import { RoomHeading } from '../../components/ui/RoomIcon.jsx';
 import Button from '../../components/ui/Button.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
 import { useList, useSettings } from '../../store/hooks.js';
@@ -18,7 +19,7 @@ export default function Home() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-heading text-4xl text-[color:var(--shell-text)]">Home</h1>
+        <RoomHeading icon="House">Home</RoomHeading>
         <p className="text-[color:var(--shell-muted)]">{TAGLINE}</p>
       </div>
       {!settings.name && (

@@ -127,3 +127,118 @@ html[data-effects='reduced'] *::after {
   animation: reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
   box-shadow: 0 0 40px rgba(212, 175, 55, 0.35);
 }
+
+/* ---------- Sidebar panel: one look per theme (atmosphere only, never competing with text) ---------- */
+.sidebar-panel {
+  background: var(--panel-bg);
+  border-right: 1px solid color-mix(in srgb, var(--panel-edge) 70%, transparent);
+}
+html[data-theme='fajr'] .sidebar-panel,
+html[data-theme='botanical'] .sidebar-panel {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-right-color: transparent;
+  box-shadow: 1px 0 24px color-mix(in srgb, var(--panel-edge) 55%, transparent);
+}
+html[data-theme='paper'] .sidebar-panel {
+  border-right: 1px solid color-mix(in srgb, var(--panel-edge) 55%, transparent);
+}
+html[data-theme='midnight'] .sidebar-panel {
+  border-right-color: color-mix(in srgb, var(--panel-edge) 80%, transparent);
+}
+
+.sidebar-decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sidebar-decor .decor {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+html[data-theme='oxford'] .decor-oxford,
+html[data-theme='crimson'] .decor-crimson,
+html[data-theme='botanical'] .decor-botanical,
+html[data-theme='midnight'] .decor-midnight {
+  display: block;
+}
+
+/* Oxford: a distant, candlelit library, felt more than seen. */
+.decor-books {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  opacity: 0.16;
+  filter: blur(5px) saturate(0.75);
+}
+.decor-glow {
+  position: absolute;
+  left: -30%;
+  top: -14%;
+  width: 160%;
+  height: 46%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 190, 110, 0.15), rgba(255, 170, 90, 0.05) 45%, transparent 70%);
+  filter: blur(8px);
+}
+
+/* Crimson: fine gold brocade in the corners. */
+.decor-brocade {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  opacity: 0.24;
+  filter: blur(0.4px);
+}
+.decor-brocade.tl { top: 8px; left: 8px; }
+.decor-brocade.tr { top: 8px; right: 8px; transform: scaleX(-1); }
+.decor-brocade.bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+.decor-brocade.br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
+
+/* Botanical: one faint line-drawn leaf. */
+.decor-leaf {
+  position: absolute;
+  right: -10px;
+  bottom: 12px;
+  width: 130px;
+  height: 170px;
+  color: var(--accent);
+  opacity: 0.2;
+  filter: blur(0.5px);
+}
+
+/* Midnight: a few faint stars. */
+.decor-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.28;
+  filter: blur(0.8px);
+}
+
+/* The phone's bottom bar carries only a whisper of the theme. */
+.bottom-bar {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel-edge) 7%, var(--surface)), var(--surface) 60%);
+  border-top: 1px solid color-mix(in srgb, var(--panel-edge) 35%, var(--border));
+}
+
+/* Less is more when she asks for fewer effects. */
+html[data-effects='reduced'] .sidebar-decor {
+  display: none;
+}
+html[data-effects='reduced'] .sidebar-panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  background: var(--panel);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-decor .decor-books,
+  .sidebar-decor .decor-glow {
+    opacity: 0.1;
+  }
+}

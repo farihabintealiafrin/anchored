@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { THEMES } from '../themes/themes.js';
-import { contrast, PAIRS } from '../lib/contrast.js';
+import { contrast, PAIRS, MARK_PAIRS } from '../lib/contrast.js';
 
 describe('every theme is readable (WCAG AA, 4.5:1)', () => {
   for (const [id, theme] of Object.entries(THEMES)) {
@@ -9,6 +9,10 @@ describe('every theme is readable (WCAG AA, 4.5:1)', () => {
       for (const [fg, bg] of PAIRS) {
         const ratio = contrast(theme.tokens[fg], theme.tokens[bg]);
         expect(ratio, `${id}: ${fg} on ${bg} is ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const [fg, bg] of MARK_PAIRS) {
+        const ratio = contrast(theme.tokens[fg], theme.tokens[bg]);
+        expect(ratio, `${id}: icon ${fg} on ${bg} is ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3);
       }
     });
   }

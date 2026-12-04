@@ -21,4 +21,12 @@ export const PAIRS = [
   ['--accent-ink', '--accent'],
   ['--shell-text', '--bg'],
   ['--shell-muted', '--bg'],
+  ['--shell-text', '--panel'],
+  ['--shell-muted', '--panel'],
+];
+
+/** Icons and other marks (not text) need 3:1 against what they sit on (WCAG 1.4.11). */
+export const MARK_PAIRS = [
+  ['--brand', '--panel'],
+  ['--accent', '--surface'],
 ];
