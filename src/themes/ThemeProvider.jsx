@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { THEMES, resolveTheme } from './themes.js';
 import { roomForPath } from '../config/rooms.js';
 import { useSettings } from '../store/hooks.js';
+import { useTodayMode } from '../store/useDerived.js';
 
 /** Applies a theme's tokens to the page. */
 export function applyTheme(id, reduceEffects = false) {
@@ -19,7 +20,8 @@ export default function ThemeProvider({ children }) {
   const { pathname } = useLocation();
   const settings = useSettings();
   const room = roomForPath(pathname);
-  const id = resolveTheme({ room, settings });
+  const mode = useTodayMode();
+  const id = resolveTheme({ room, settings, softMode: !!mode?.softTheme });
 
   useEffect(() => {
     applyTheme(id, settings.reduceEffects);

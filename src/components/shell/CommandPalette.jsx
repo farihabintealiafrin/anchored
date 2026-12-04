@@ -9,6 +9,7 @@ import { useUi } from './uiStore.js';
 import { useStore } from '../../store/index.js';
 import { useHotkey } from '../../hooks/useHotkey.js';
 import { toast } from '../ui/toastStore.js';
+import { useFocus } from './focusStore.js';
 
 /** ⌘/Ctrl-K: jump to a room, add a task, log a habit, start a focus timer, and more. */
 export default function CommandPalette() {
@@ -24,7 +25,9 @@ export default function CommandPalette() {
       { id: 'task', label: 'Add a task', icon: '✏️', run: () => open('capture', 'task') },
       { id: 'parking', label: 'Park a thought', icon: '🅿️', run: () => open('capture', 'parking') },
       { id: 'habit', label: 'Log a habit', icon: '✅', run: () => open('capture', 'habit') },
-      { id: 'focus', label: 'Start a focus timer', icon: '⏳', run: () => toast({ message: 'The focus timer arrives with Today in the next phase.' }) },
+      { id: 'focus', label: 'Start a focus timer (25 min)', icon: '⏳', run: () => (useFocus.getState().running ? toast({ message: 'A timer is already running.' }) : useFocus.getState().start({ minutes: 25 })) },
+      { id: 'review', label: 'Weekly review', icon: '🌿', run: () => navigate('/goals/reviews') },
+      { id: 'deep', label: 'Habit deep dive', icon: '📈', run: () => navigate('/goals/deep-dive') },
       { id: 'calm', label: 'Open Calm', icon: '🌿', run: () => open('calm') },
       { id: 'backup', label: 'Back up my data', icon: '💾', run: () => open('backup') },
       ...Object.entries(THEMES).map(([id, t]) => ({

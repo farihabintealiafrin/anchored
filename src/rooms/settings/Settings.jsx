@@ -12,6 +12,8 @@ import { supabase } from '../../auth/supabaseClient.js';
 import { wipeThisDevice } from '../../store/persistence.js';
 import { useUi } from '../../components/shell/uiStore.js';
 import TwoStepDevices from './TwoStepDevices.jsx';
+import DayModeTemplates from './DayModeTemplates.jsx';
+import { Link } from 'react-router-dom';
 
 function Section({ title, children, note }) {
   return (
@@ -38,7 +40,6 @@ function Toggle({ label, checked, onChange, hint }) {
 const LATER = [
   ['Units, currency, protein target, step goal', 7],
   ['Active-course cap', 5],
-  ['Habit editor and day-mode templates', 2],
   ['Calm quote editor', 3],
   ['Du’a editor', 4],
   ['Private Journal passphrase and auto-lock', 8],
@@ -110,6 +111,12 @@ export default function Settings() {
           </div>
           <p className="mt-2 text-xs text-muted">Courage & Clarity always wears Crimson & Gold.</p>
         </details>
+        <Toggle
+          label="Show the welcome again"
+          hint="Re-run the four first-run steps."
+          checked={false}
+          onChange={() => save({ onboardingDone: false })}
+        />
         <Toggle label="Reduce effects" hint="Plain backgrounds and almost no motion." checked={s.reduceEffects} onChange={(v) => save({ reduceEffects: v })} />
       </Section>
 
@@ -117,6 +124,16 @@ export default function Settings() {
         <Field label="Clock-out time" hint="Thirty minutes before, a gentle banner reminds you.">
           {(id) => <input id={id} type="time" className={inputClass} value={s.clockOutTime} onChange={(e) => save({ clockOutTime: e.target.value })} />}
         </Field>
+      </Section>
+
+      <Section title="Habits" note="Add, edit, reorder or rest habits, with their floors, stacks and four laws.">
+        <Link to="/goals/habits" className="inline-flex min-h-11 w-fit items-center rounded-full bg-surface-2 px-5 font-semibold">
+          Open the habit editor
+        </Link>
+      </Section>
+
+      <Section title="Day-mode templates" note="Each mode's time blocks. Changing today's schedule on Today never changes these.">
+        <DayModeTemplates />
       </Section>
 
       <Section title="Prayer times" note="Worked out on your device, no internet needed.">

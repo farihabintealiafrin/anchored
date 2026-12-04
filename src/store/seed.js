@@ -1,0 +1,36 @@
+// Puts the template seeds in place (once per account, on any device).
+import { useStore } from './index.js';
+import { DAY_MODES } from '../data/seed/dayModes.js';
+import { SEED_HABITS } from '../data/seed/habits.js';
+import { EXAMPLE_GOALS, LEARN_LIST, IDENTITY_EXAMPLES } from '../data/seed/goals.js';
+
+export function seedBasics() {
+  const s = useStore.getState();
+  s.seedOnce(
+    'dayModeTemplate',
+    DAY_MODES.map(({ blocks, ...m }) => m)
+  );
+  s.seedOnce(
+    'timeBlock',
+    DAY_MODES.flatMap((m) => m.blocks.map(([start, end, label], i) => ({ seedKey: `${m.key}-${i}`, modeKey: m.key, date: null, start, end, label, order: i })))
+  );
+  s.seedOnce('learnItem', LEARN_LIST);
+}
+
+/** Called from the welcome flow with the habits she picked. */
+export function seedChosen(habitSeedKeys) {
+  const s = useStore.getState();
+  const year = new Date().getFullYear();
+  s.seedOnce(
+    'habit',
+    SEED_HABITS.filter((h) => habitSeedKeys.includes(h.seedKey)).map((h, i) => ({ frequency: { type: 'daily' }, order: i, archived: false, ...h }))
+  );
+  s.seedOnce('goal', EXAMPLE_GOALS.map((g) => ({ ...g, year, progressMode: 'manual', manualProgress: 0 })));
+  s.seedOnce(
+    'identityStatement',
+    IDENTITY_EXAMPLES.map(({ habitSeedKeys: keys, ...i }) => ({
+      ...i,
+      habitIds: keys.filter((k) => habitSeedKeys.includes(k)).map((k) => s.seedIdFor('habit', k)),
+    }))
+  );
+}

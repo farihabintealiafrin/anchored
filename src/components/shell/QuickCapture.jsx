@@ -7,6 +7,7 @@ import { useStore } from '../../store/index.js';
 import { useSettings } from '../../store/hooks.js';
 import { toast } from '../ui/toastStore.js';
 import { dayKey } from '../../lib/dates.js';
+import HabitChecklist from '../../rooms/today/HabitChecklist.jsx';
 
 const TYPES = [
   { id: 'task', label: 'Task', icon: '✏️', placeholder: 'What needs doing?' },
@@ -80,7 +81,7 @@ export default function QuickCapture() {
           </ul>
         )}
         {type?.id === 'habit' && (
-          <p className="text-muted">Your habits arrive with the next phase. When they do, you'll be able to tick one off right here.</p>
+          <HabitChecklist />
         )}
         {type && type.id !== 'habit' && (
           <form onSubmit={save} className="flex flex-col gap-3">
