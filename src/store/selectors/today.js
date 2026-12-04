@@ -16,19 +16,22 @@ export const LISTS = [
 ];
 
 /**
- * Deadlines 14 days away or less, from applications and Master's Compass programmes.
- * They show in Do First automatically (no task copy is stored).
+ * Deadlines 14 days away or less: applications, Master's Compass programmes and exam dates.
+ * They show in Do First automatically (no task copy is stored). A programme that already
+ * has a pipeline card shows once, through its card.
  */
 export function upcomingDeadlines(collections, today, withinDays = 14) {
   const out = [];
-  for (const c of ['application', 'programme']) {
-    for (const r of Object.values(collections[c] || {})) {
-      if (!isLive(r) || !r.deadline) continue;
-      if (c === 'application' && r.stage === 'Result') continue;
-      const days = daysBetween(today, r.deadline.slice(0, 10));
-      if (days >= 0 && days <= withinDays) out.push({ id: `${c}:${r.id}`, title: r.name || r.programmeName || r.university || 'Deadline', days, source: c });
-    }
-  }
+  const live = (c) => Object.values(collections[c] || {}).filter(isLive);
+  const carded = new Set(live('application').map((a) => a.programmeId).filter(Boolean));
+  const push = (id, title, date, source) => {
+    if (!date) return;
+    const days = daysBetween(today, String(date).slice(0, 10));
+    if (days >= 0 && days <= withinDays) out.push({ id, title, days, source });
+  };
+  for (const r of live('application')) if (r.stage !== 'Result') push(`application:${r.id}`, r.name || 'Application', r.deadline, 'application');
+  for (const r of live('programme')) if (!carded.has(r.id)) push(`programme:${r.id}`, r.programmeName || r.university || 'Deadline', r.deadline, 'programme');
+  for (const r of live('testPlan')) push(`testPlan:${r.id}`, `${r.test} exam`, r.examDate, 'testPlan');
   return out.sort((a, b) => a.days - b.days);
 }
 

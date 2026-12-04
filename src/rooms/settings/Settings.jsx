@@ -63,7 +63,6 @@ function VoiceChoice() {
 
 const LATER = [
   ['Units, currency, protein target, step goal', 7],
-  ['Active-course cap', 5],
   ['Private Journal passphrase and auto-lock', 8],
   ['Reset demo data / load sample data', 9],
 ];
@@ -202,6 +201,12 @@ export default function Settings() {
             )}
           </Field>
         </div>
+      </Section>
+
+      <Section title="Learning" note="How many courses can be active at once. The rest wait on the Someday shelf.">
+        <Field label="Active-course cap">
+          {(id) => <input id={id} type="number" min={1} max={10} inputMode="numeric" className={`${inputClass} w-24`} defaultValue={s.activeCourseCap} onBlur={(e) => save({ activeCourseCap: Math.max(1, Number(e.target.value) || 3) })} />}
+        </Field>
       </Section>
 
       <Section title="Hijri date" note="If your local moon sighting is a day ahead or behind, adjust it here. It changes the date everywhere: the top bar, the white days and Ramadan.">

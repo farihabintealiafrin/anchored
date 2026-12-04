@@ -59,6 +59,9 @@ export const useFocus = create((set, get) => ({
     if (r.link?.kind === 'quran' || linkedHabit?.autoSource === 'quranLog') {
       // Minutes spent with the Quran land in the Quran log (which ticks Reciting Quran by itself).
       s.add('quranLog', { date: key, minutes, fromFocus: true });
+    } else if (r.link?.kind === 'book' && r.link.id) {
+      // Reading time lands on the book; course hours are counted from focus sessions.
+      s.add('readingSession', { bookId: r.link.id, date: key, minutes });
     } else if (r.link?.kind === 'habit' && r.link.id) {
       // Minutes spent on a habit tick it off for today.
       const existing = Object.values(s.collections.habitEntry || {}).find((e) => e.habitId === r.link.id && e.date === key && !e.deletedAt);

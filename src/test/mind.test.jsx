@@ -1,0 +1,176 @@
+import { describe, it, expect, beforeAll, vi } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { useStore } from '../store/index.js';
+import { seedBasics } from '../store/seed.js';
+import { upcomingDeadlines } from '../store/selectors/today.js';
+import { weightedScore, parseModules, courseStats, readingPagesPerWeek, genreCounts, PIPELINE, applicationFor, spineFor, SPINES } from '../store/selectors/mind.js';
+import { contrast as contrastRatio } from '../lib/contrast.js';
+import { ensureApplication } from '../rooms/mind/Compass.jsx';
+import { setCourseStatus } from '../rooms/mind/Courses.jsx';
+import { useFocus } from '../components/shell/focusStore.js';
+import { dayKey } from '../lib/dates.js';
+import Mind from '../rooms/mind/Mind.jsx';
+
+const live = (c) => Object.values(useStore.getState().collections[c] || {}).filter((r) => !r.deletedAt);
+const EMOJI = /\p{Extended_Pictographic}/u;
+
+beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 4, 10, 0));
+  globalThis.ResizeObserver ||= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  await useStore.getState().init('mind-user');
+  seedBasics();
+});
+
+const at = (path) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/mind/*" element={<Mind />} />
+      </Routes>
+    </MemoryRouter>
+  );
+
+describe('Mind & Learning templates', () => {
+  it('seeds launchers with empty links, and placeholders with no invented facts', () => {
+    const apps = live('prepApp').map((a) => a.name);
+    expect(apps).toEqual(expect.arrayContaining(['IELTS Writing Studio', 'GRE Prep app', 'Claude Projects']));
+    expect(live('prepApp').every((a) => a.url === '')).toBe(true);
+    const progs = live('programme');
+    expect(progs).toHaveLength(7);
+    for (const p of progs) {
+      expect(p.verify).toBe(true);
+      expect(p.costBdt).toBe('');
+      expect(p.deadline).toBe('');
+      expect(p.reqCgpa).toBe('');
+      expect(p.verifiedOn).toBe('');
+    }
+    expect(progs.map((p) => p.university)).toEqual(expect.arrayContaining(['North South University (NSU)', 'University of Dhaka', 'Stipendium Hungaricum', 'Lund University', 'EPOG-JM', 'EGEI']));
+    expect(live('application').filter((a) => a.stage === 'Researching')).toHaveLength(4);
+    expect(live('course').find((c) => c.title === 'The Science of Well-Being')).toMatchObject({ provider: 'Yale', platform: 'Coursera', status: 'active' });
+    expect(live('book').filter((b) => b.shelf === 'want' && b.title).map((b) => b.title)).toEqual(['Naked Statistics', 'Data Smart', 'Atomic Habits']);
+  });
+
+  it('seeding again adds nothing', () => {
+    const before = live('programme').length + live('application').length + live('book').length;
+    seedBasics();
+    expect(live('programme').length + live('application').length + live('book').length).toBe(before);
+  });
+});
+
+describe("Master's Compass", () => {
+  it('moving a programme to Applying creates exactly one pipeline card', () => {
+    const s = useStore.getState();
+    const nsu = live('programme').find((p) => p.university.startsWith('North South'));
+    const before = live('application').length;
+    ensureApplication(s.update('programme', nsu.id, { status: 'Applying', deadline: '2026-12-10' }));
+    ensureApplication(useStore.getState().collections.programme[nsu.id]);
+    expect(live('application').length).toBe(before + 1);
+    expect(applicationFor(useStore.getState().collections, nsu.id).stage).toBe('Preparing documents');
+    // An abroad option already has its card, so it never gets a second one.
+    const lund = live('programme').find((p) => p.university === 'Lund University');
+    ensureApplication(s.update('programme', lund.id, { status: 'Applying' }));
+    expect(live('application').length).toBe(before + 1);
+  });
+
+  it('deadlines within 14 days feed Do First once, including exam dates', () => {
+    const s = useStore.getState();
+    const gre = live('testPlan').find((t) => t.test === 'GRE');
+    s.update('testPlan', gre.id, { examDate: '2026-12-15' });
+    const list = upcomingDeadlines(useStore.getState().collections, '2026-12-04');
+    expect(list.filter((d) => d.title.includes('NSU') || d.title.includes("Economics master's"))).toHaveLength(1);
+    expect(list.find((d) => d.source === 'testPlan')?.days).toBe(11);
+    s.update('testPlan', gre.id, { examDate: '2027-02-15' });
+    expect(upcomingDeadlines(useStore.getState().collections, '2026-12-04').some((d) => d.source === 'testPlan')).toBe(false);
+  });
+
+  it('works out a weighted score from her ratings and weights', () => {
+    expect(weightedScore({ ratings: {} })).toBe(null);
+    expect(weightedScore({ ratings: { cost: 5, funding: 5 } }, { cost: 3, funding: 3 })).toBe(100);
+    expect(weightedScore({ ratings: { cost: 5, funding: 1 } }, { cost: 5, funding: 0 })).toBe(100);
+    expect(weightedScore({ ratings: { cost: 4, funding: 2 } }, { cost: 1, funding: 1 })).toBe(60);
+  });
+});
+
+describe('courses', () => {
+  it('turns a pasted list into modules', () => {
+    expect(parseModules('Week 1: Happiness\n- Habits\n2. Gratitude\n\n  ')).toEqual(['Happiness', 'Habits', 'Gratitude']);
+  });
+
+  it('keeps active courses under the cap', () => {
+    const s = useStore.getState();
+    const someday = live('course').filter((c) => c.status === 'someday');
+    expect(setCourseStatus(useStore.getState().collections, someday[0], 'active', 2)).toBe(true);
+    expect(setCourseStatus(useStore.getState().collections, someday[1], 'active', 2)).toBe(false);
+    expect(s.collections.course[someday[1].id].status).toBe('someday');
+  });
+
+  it('counts hours from the focus timer, and books get reading sessions', () => {
+    const course = live('course').find((c) => c.title === 'The Science of Well-Being');
+    act(() => useFocus.getState().start({ minutes: 30, link: { kind: 'course', id: course.id, label: course.title } }));
+    act(() => useFocus.getState().complete());
+    expect(courseStats(useStore.getState().collections, course).hours).toBe(0.5);
+    const book = live('book')[0];
+    act(() => useFocus.getState().start({ minutes: 20, link: { kind: 'book', id: book.id, label: book.title } }));
+    act(() => useFocus.getState().complete());
+    expect(live('readingSession').find((r) => r.bookId === book.id)?.minutes).toBe(20);
+  });
+});
+
+describe('bookshelf', () => {
+  it('adds up pages per week and counts genres', () => {
+    const s = useStore.getState();
+    const book = live('book')[0];
+    s.add('readingSession', { bookId: book.id, date: dayKey(), pages: 12 });
+    const weeks = readingPagesPerWeek(useStore.getState().collections, dayKey());
+    expect(weeks.at(-1).pages).toBe(12);
+    expect(genreCounts(useStore.getState().collections).map((g) => g.name)).toEqual(expect.arrayContaining(['Statistics', 'Data', 'Self-growth']));
+  });
+
+  it('spine colours keep white titles readable', () => {
+    for (const c of SPINES) expect(contrastRatio('#ffffff', c)).toBeGreaterThanOrEqual(4.5);
+    expect(SPINES).toContain(spineFor('Naked Statistics'));
+  });
+
+  it('a saved quote goes to the Sanctuary in one tap', () => {
+    at('/mind/books');
+    fireEvent.click(screen.getByRole('button', { name: /Naked Statistics by Charles Wheelan/ }));
+    fireEvent.change(screen.getByLabelText('Quote or note'), { target: { value: 'Statistics cannot be any smarter than the people who use them.' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save' }).at(-1));
+    const before = live('quote').length;
+    fireEvent.click(screen.getByRole('button', { name: /Add to the Sanctuary/ }));
+    expect(live('quote').length).toBe(before + 1);
+    expect(live('quote').find((q) => q.text.startsWith('Statistics cannot'))?.author).toBe('Charles Wheelan');
+    expect(screen.getByText(/In the Sanctuary/)).toBeTruthy();
+  });
+});
+
+describe('the Mind room', () => {
+  it('shows launchers and test countdowns with line icons only', () => {
+    const { container } = at('/mind');
+    expect(screen.getByText('IELTS Writing Studio')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'GRE' })).toBeTruthy();
+    expect(EMOJI.test(container.textContent)).toBe(false);
+  });
+
+  it('the pipeline has its five stages and a button alternative to dragging', () => {
+    at('/mind/applications');
+    for (const stage of PIPELINE) expect(screen.getByText(stage)).toBeTruthy();
+    const next = screen.getAllByRole('button', { name: /^Move Stipendium Hungaricum on to/ })[0];
+    act(() => fireEvent.click(next));
+    expect(live('application').find((a) => a.name === 'Stipendium Hungaricum').stage).toBe('Preparing documents');
+  });
+
+  it('the compass, courses and debates open without emoji', () => {
+    for (const path of ['/mind/compass', '/mind/compass?s=compare', '/mind/courses', '/mind/ideas']) {
+      const { container, unmount } = at(path);
+      expect(EMOJI.test(container.textContent), path).toBe(false);
+      unmount();
+    }
+  });
+});

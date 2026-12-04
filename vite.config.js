@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => {
       },
       VitePWA({
         registerType: 'autoUpdate',
-        injectRegister: 'script',
+        injectRegister: false, // registered in src/main.jsx so updates reload the app
         includeAssets: ['favicon.svg', 'robots.txt', 'apple-touch-icon.png'],
         manifest: {
           name: 'Anchored',
@@ -53,8 +53,15 @@ export default defineConfig(({ mode }) => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           navigateFallback: `${BASE_PATH}index.html`,
-          // No runtimeCaching on purpose: replies from Supabase (your private data)
-          // are never stored in the service worker cache.
+          // Only public book covers are cached (so the shelf works offline).
+          // Replies from Supabase (your private data) are never stored in the service worker cache.
+          runtimeCaching: [
+            {
+              urlPattern: ({ url }) => url.origin === 'https://covers.openlibrary.org',
+              handler: 'CacheFirst',
+              options: { cacheName: 'book-covers', expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } },
+            },
+          ],
         },
       }),
     ],

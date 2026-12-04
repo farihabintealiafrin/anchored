@@ -11,6 +11,8 @@ import { useFocus } from '../../components/shell/focusStore.js';
 export default function FocusCard() {
   const tasks = useList('task').filter((t) => !t.done && t.list !== 'parking');
   const habits = useHabits();
+  const courses = useList('course').filter((c) => c.status === 'active');
+  const books = useList('book').filter((b) => b.shelf === 'reading' && b.title);
   const running = useFocus((s) => s.running);
   const [link, setLink] = useState('');
   const [minutes, setMinutes] = useState(25);
@@ -18,6 +20,10 @@ export default function FocusCard() {
   function start() {
     const [kind, id] = link.split(':');
     if (kind === 'quran') return useFocus.getState().start({ minutes, link: { kind: 'quran', label: 'Quran' } });
+    if (kind === 'course' || kind === 'book') {
+      const item = (kind === 'course' ? courses : books).find((x) => x.id === id);
+      return useFocus.getState().start({ minutes, link: { kind, id, label: item?.title || kind } });
+    }
     const label = kind === 'task' ? tasks.find((t) => t.id === id)?.title : kind === 'habit' ? habits.find((h) => h.id === id)?.name : 'Focus';
     useFocus.getState().start({ minutes, link: kind ? { kind, id, label } : { kind: 'other', label: 'Focus' } });
   }
@@ -25,7 +31,7 @@ export default function FocusCard() {
   return (
     <Card>
       <h2 className="font-heading text-2xl">Focus timer</h2>
-      <p className="mb-3 text-sm text-muted">Courses and books join this list when their rooms open.</p>
+      <p className="mb-3 text-sm text-muted">Minutes go to the task, habit, course, book or Quran log you choose.</p>
       <div className="flex flex-wrap items-end gap-3">
         <Field label="For">
           {(id) => (
@@ -39,6 +45,24 @@ export default function FocusCard() {
                   </option>
                 ))}
               </optgroup>
+              {courses.length > 0 && (
+                <optgroup label="Courses">
+                  {courses.map((c) => (
+                    <option key={c.id} value={`course:${c.id}`}>
+                      {c.title}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {books.length > 0 && (
+                <optgroup label="Books">
+                  {books.map((b) => (
+                    <option key={b.id} value={`book:${b.id}`}>
+                      {b.title}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
               <optgroup label="Habits">
                 {habits.map((h) => (
                   <option key={h.id} value={`habit:${h.id}`}>

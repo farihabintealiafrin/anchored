@@ -147,9 +147,9 @@ html[data-theme='paper'] .sidebar-panel {
 html[data-theme='midnight'] .sidebar-panel {
   border-right-color: color-mix(in srgb, var(--panel-edge) 80%, transparent);
 }
-/* Oxford: the gold tooling is drawn by .decor-tooling, so no plain border. */
+/* Oxford: one thin gold line, like the other themes' single edge. */
 html[data-theme='oxford'] .sidebar-panel {
-  border-right-color: transparent;
+  border-right: 1px solid rgba(201, 154, 74, 0.5);
 }
 
 .sidebar-decor,
@@ -181,7 +181,7 @@ html[data-theme='paper'] .decor-paper {
   display: block;
 }
 
-/* Oxford sidebar: leather, a distant library, lamplight and gold tooling. */
+/* Oxford sidebar: leather, a distant library and lamplight. */
 .decor-books {
   position: absolute;
   inset: -12px;
@@ -207,16 +207,6 @@ html[data-theme='paper'] .decor-paper {
   background: radial-gradient(ellipse at 50% 40%, rgba(255, 190, 110, 0.15), rgba(255, 170, 90, 0.05) 45%, transparent 70%);
   filter: blur(8px);
 }
-.decor-tooling {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 6px;
-  border-left: 1px solid rgba(201, 154, 74, 0.55);
-  border-right: 1px solid rgba(201, 154, 74, 0.3);
-}
-
 /* Oxford main page: the lamplit room. */
 .decor-shelves {
   position: absolute;

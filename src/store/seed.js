@@ -5,6 +5,7 @@ import { SEED_HABITS } from '../data/seed/habits.js';
 import { CALM_QUOTES } from '../data/seed/quotes.js';
 import { DUAS } from '../data/seed/duas.js';
 import { DHIKR_PRESETS } from '../data/seed/dhikrPresets.js';
+import { PREP_APPS, SEED_APPLICATIONS, SEED_PROGRAMMES, TEST_PLANS, READINESS, RESEARCH_SEEDS, COURSES, BOOKS } from '../data/seed/mind.js';
 import { NOTES_FROM_PAST_ME } from '../data/seed/notes.js';
 import { EXAMPLE_GOALS, LEARN_LIST, IDENTITY_EXAMPLES } from '../data/seed/goals.js';
 
@@ -23,6 +24,23 @@ export function seedBasics() {
   s.seedOnce('dua', DUAS.map((d, i) => ({ ...d, order: i, favourite: false })));
   s.seedOnce('noteFromPastMe', NOTES_FROM_PAST_ME);
   s.seedOnce('dhikrPreset', DHIKR_PRESETS);
+  seedMind();
+}
+
+/** Mind & Learning templates: placeholders only, nothing invented. */
+export function seedMind() {
+  const s = useStore.getState();
+  s.seedOnce('prepApp', PREP_APPS);
+  s.seedOnce('programme', SEED_PROGRAMMES);
+  s.seedOnce(
+    'application',
+    SEED_APPLICATIONS.map(({ programmeSeed, ...a }) => ({ ...a, programmeId: s.seedIdFor('programme', programmeSeed) }))
+  );
+  s.seedOnce('testPlan', TEST_PLANS);
+  s.seedOnce('readinessItem', READINESS);
+  s.seedOnce('researchNote', RESEARCH_SEEDS);
+  s.seedOnce('course', COURSES);
+  s.seedOnce('book', BOOKS);
 }
 
 /** Called from the welcome flow with the habits she picked. */

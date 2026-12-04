@@ -9,10 +9,14 @@ import { useCollections } from '../../store/useDerived.js';
 import { bundleUsage } from '../../store/selectors/today.js';
 import { BUNDLE_EXAMPLES } from '../../data/seed/goals.js';
 import { useFocus } from '../../components/shell/focusStore.js';
+import { Icon } from '../../components/ui/RoomIcon.jsx';
 
 /** Pair a should-do with a want-to-do; the reward unlocks when the timer ends. */
 export default function TemptationBundle() {
   const pairs = useList('bundlePair');
+  // Debates waiting on the Ideas shelf make good rewards, and active courses good should-dos.
+  const debates = useList('debate').filter((d) => d.status === 'To watch' && (d.title || d.motion));
+  const courses = useList('course').filter((c) => c.status === 'active' && c.title);
   const collections = useCollections();
   const usage = useMemo(() => bundleUsage(collections), [collections]);
   const running = useFocus((s) => s.running);
@@ -47,7 +51,7 @@ export default function TemptationBundle() {
             <>
               <input id={id} list="should-do" className={inputClass} value={shouldDo} onChange={(e) => (setShouldDo(e.target.value), setPairId(null))} placeholder="A Coursera module" />
               <datalist id="should-do">
-                {BUNDLE_EXAMPLES.shouldDo.map((x) => (
+                {[...courses.map((c) => `${c.title}: next 15 minutes`), ...BUNDLE_EXAMPLES.shouldDo].map((x) => (
                   <option key={x} value={x} />
                 ))}
               </datalist>
@@ -59,7 +63,7 @@ export default function TemptationBundle() {
             <>
               <input id={id} list="want-to" className={inputClass} value={wantTo} onChange={(e) => (setWantTo(e.target.value), setPairId(null))} placeholder="An Oxford Union video" />
               <datalist id="want-to">
-                {BUNDLE_EXAMPLES.wantTo.map((x) => (
+                {[...debates.map((d) => `Watch: ${d.title || d.motion}`), ...BUNDLE_EXAMPLES.wantTo].map((x) => (
                   <option key={x} value={x} />
                 ))}
               </datalist>
@@ -74,7 +78,7 @@ export default function TemptationBundle() {
           {running ? 'A timer is running' : 'Start'}
         </Button>
         <Button variant="soft" onClick={savePair} disabled={!shouldDo.trim() || !wantTo.trim() || !!pairId}>
-          ♡ Save pair
+          <Icon name="Heart" size={16} /> Save pair
         </Button>
       </div>
       {pairs.length > 0 && (
@@ -84,11 +88,11 @@ export default function TemptationBundle() {
             {pairs.map((p) => (
               <li key={p.id} className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-1 text-sm">
                 <button className="min-h-11 flex-1 text-left" onClick={() => pick(p)}>
-                  {p.shouldDo} → <span className="text-accent">{p.wantTo}</span>
+                  {p.shouldDo} <Icon name="ChevronRight" size={14} className="mx-1 text-muted" /> <span className="text-accent">{p.wantTo}</span>
                 </button>
                 <span className="text-xs text-muted">used {usage[p.id] || 0}×</span>
                 <button className="min-h-11 px-2 text-muted" onClick={() => useStore.getState().remove('bundlePair', p.id, { label: 'Pair removed' })} aria-label="Remove pair">
-                  ✕
+                  <Icon name="X" size={16} />
                 </button>
               </li>
             ))}

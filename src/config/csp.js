@@ -16,7 +16,8 @@ export function buildCsp(supabaseUrl) {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https://covers.openlibrary.org",
-    `connect-src 'self' ${supabase}`.trim(),
+    // Open Library is asked for a book cover only when she taps "Find cover".
+    `connect-src 'self' https://openlibrary.org ${supabase}`.trim(),
     "worker-src 'self'",
     "manifest-src 'self'",
     "media-src 'self' blob:",

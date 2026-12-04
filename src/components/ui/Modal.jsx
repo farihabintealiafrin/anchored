@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Icon } from './RoomIcon.jsx';
 
 /**
  * Accessible dialog. `variant="sheet"` slides up from the bottom on phones.
@@ -49,7 +50,7 @@ export default function Modal({ open, onClose, title, children, variant = 'cente
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="font-heading text-2xl">{title}</h2>
           <button className="min-h-11 min-w-11 rounded-full text-muted hover:bg-surface-2" onClick={onClose} aria-label="Close">
-            ✕
+            <Icon name="X" size={18} />
           </button>
         </div>
         {children}
