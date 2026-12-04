@@ -108,7 +108,6 @@ export default function SidebarDecor() {
         <Bookshelves />
         <Grain id="leather-grain" frequency={1.1} className="decor-leather" />
         <div className="decor-glow" />
-        <div className="decor-tooling" />
       </div>
       <div className="decor decor-crimson">
         <FrameCorner className="tl" />
