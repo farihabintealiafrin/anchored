@@ -33,8 +33,15 @@ export const COLLECTIONS = [
 // Collections with exactly one record per account.
 export const SINGLETONS = ['settings', 'quranBookmark', 'compassState', 'vaultMeta'];
 
-// Collections with one record per key (e.g. one dayLog per date).
-export const KEYED = { dayLog: 'date' };
+// Collections with one record per key (e.g. one dayLog per date, one check-in per habit per day).
+// The key makes the record's id the same on every device, so two devices never make duplicates.
+export const KEYED = {
+  dayLog: (r) => r.date,
+  habitEntry: (r) => r.habitId && r.date && `${r.habitId}:${r.date}`,
+  fastLog: (r) => r.date,
+  weeklyReview: (r) => r.weekStart,
+  monthlyReflection: (r) => r.month,
+};
 
 // Collections whose rows are always encrypted before leaving the device.
 export const ENCRYPTED_COLLECTIONS = ['vault'];

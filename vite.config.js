@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: BASE_PATH,
+    // Charts (Recharts) make the Goals room about 500 kB; it loads only when that room opens.
+    build: { chunkSizeWarningLimit: 600 },
     plugins: [
       react(),
       tailwindcss(),

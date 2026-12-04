@@ -91,6 +91,26 @@ export const useStore = create((set, get) => ({
     return rec;
   },
 
+  /**
+   * Adds template records once per account (on any device). A seed she has deleted
+   * is never brought back. Returns the records that were added.
+   */
+  seedOnce(collection, items) {
+    const { userId, collections } = get();
+    const fresh = [];
+    for (const item of items) {
+      const id = keyedId(userId, collection, `seed:${item.seedKey}`);
+      if (collections[collection]?.[id]) continue;
+      fresh.push(makeRecord(collection, { ...item, seeded: true }, { id }));
+    }
+    if (fresh.length) commit(fresh);
+    return fresh;
+  },
+
+  seedIdFor(collection, seedKey) {
+    return keyedId(get().userId, collection, `seed:${seedKey}`);
+  },
+
   setSingleton(collection, patch) {
     return get().upsertKeyed(collection, 'singleton', patch);
   },
@@ -153,8 +173,8 @@ export const useStore = create((set, get) => ({
 function idFor(userId, collection, fields) {
   if (fields.id) return fields.id;
   if (SINGLETONS.includes(collection)) return keyedId(userId, collection, 'singleton');
-  const keyField = KEYED[collection];
-  if (keyField && fields[keyField]) return keyedId(userId, collection, fields[keyField]);
+  const key = KEYED[collection]?.(fields);
+  if (key) return keyedId(userId, collection, key);
   return undefined;
 }
 
