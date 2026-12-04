@@ -48,6 +48,11 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - The Faith du'a bank and the Calm Sanctuary share one `dua` collection. Every du'a, Qur'an or hadith text shows "Verify before relying on this."
 - Period Mode hides prayer check-ins with no streak effect (`excusedInPeriod`). Reciting Quran is derived from `quranLog`; never write a habit check-in for it.
 
+## Mind & Learning
+- Programme and application seeds are empty placeholders marked "verify details": never pre-fill fees, deadlines or requirements.
+- A programme at Applying has exactly one pipeline card (`ensureApplication`). Deadlines and exam dates ≤ 14 days show in Do First via `upcomingDeadlines`, never as stored tasks.
+- Book covers come from Open Library only when she taps "Find cover"; otherwise the generated spine colour shows.
+
 ## Accessibility and quality
 - Mobile-first (360 px), keyboard-accessible, visible focus, 44 px touch targets, every drag action has a button alternative.
 - `npm test` and `npm run build` must pass with no console errors before every commit.

@@ -33,6 +33,7 @@ export const DEFAULT_SETTINGS = {
   proteinTarget: { min: 90, max: 110 },
   stepGoal: 7000,
   activeCourseCap: 3,
+  readingGoal: null, // books this year; she sets it on the Bookshelf
   privacyBlur: false,
   privacyBlurMinutes: 3,
   autoLockMinutes: 5,

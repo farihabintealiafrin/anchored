@@ -19,10 +19,10 @@ describe('themes and shell helpers', () => {
     expect(resolveTheme({ room: room('faith'), settings: { defaultTheme: 'paper', themePerRoom: { faith: '' } } })).toBe('paper');
   });
 
-  it('CSP allows only this site, Supabase, Google Fonts and Open Library covers', () => {
+  it('CSP allows only this site, Supabase, Google Fonts and Open Library (covers and cover search)', () => {
     const csp = buildCsp('https://abc.supabase.co');
     expect(csp).toContain("script-src 'self'");
-    expect(csp).toContain('connect-src \'self\' https://abc.supabase.co wss://abc.supabase.co');
+    expect(csp).toContain('connect-src \'self\' https://openlibrary.org https://abc.supabase.co wss://abc.supabase.co');
     expect(csp).toContain('https://covers.openlibrary.org');
     expect(buildCsp(undefined)).toContain("connect-src 'self'");
   });
