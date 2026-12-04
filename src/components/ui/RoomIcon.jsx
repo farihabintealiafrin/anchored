@@ -3,6 +3,7 @@ import {
   MessageSquareQuote, HandHeart, MailOpen, Music, Wind, Volume2, HeartPulse, CloudRain, BellRing, Waves, Headphones, PencilLine,
   SquareCheck, Hourglass, Sparkles, TrendingUp, Archive, Palette, Pin, PinOff, Smartphone, CalendarDays, Bed, Frown, Annoyed,
   Meh, Smile, Laugh, Zap, Flower2, Quote, SquareParking, MoonStar, Clock, Wallet, Smartphone as Phone,
+  ExternalLink, Bookmark, Sunrise, Check, RotateCcw, Minus, Plus, Pencil, X, Timer, Star, Undo2,
 } from 'lucide-react';
 
 // Thin line icons (1.5px stroke) that take the colour of the text around them.
@@ -12,6 +13,7 @@ const ICONS = {
   MessageSquareQuote, HandHeart, MailOpen, Music, Wind, Volume2, HeartPulse, CloudRain, BellRing, Waves, Headphones, PencilLine,
   SquareCheck, Hourglass, Sparkles, TrendingUp, Archive, Palette, Pin, PinOff, Smartphone, CalendarDays, Bed, Frown, Annoyed,
   Meh, Smile, Laugh, Zap, Flower2, Quote, SquareParking, MoonStar, Clock, Wallet, Phone,
+  ExternalLink, Bookmark, Sunrise, Check, RotateCcw, Minus, Plus, Pencil, X, Timer, Star, Undo2,
 };
 
 export const ICON_NAMES = Object.keys(ICONS);

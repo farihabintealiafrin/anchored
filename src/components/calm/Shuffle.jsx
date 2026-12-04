@@ -7,7 +7,8 @@ export function useShuffle(collection, { seed, firstSeedKey, favouritesOnly, aut
   const byId = useStore((s) => s.collections[collection]);
   // The order is fixed while the Sanctuary is open; edits show up without reshuffling everything.
   const order = useMemo(() => shuffled(Object.values(byId || {}), seed, { firstSeedKey, favouritesOnly }).map((x) => x.id), [seed, favouritesOnly, Object.keys(byId || {}).length]); // eslint-disable-line react-hooks/exhaustive-deps
-  const items = order.map((id) => byId?.[id]).filter((x) => x && !x.deletedAt);
+  // Very long texts (the istikhara du'a) live in the Faith room's bank, not the no-scroll Sanctuary.
+  const items = order.map((id) => byId?.[id]).filter((x) => x && !x.deletedAt && !x.long);
   const [i, setI] = useState(0);
   const n = items.length;
   const go = (d) => setI((x) => (n ? (x + d + n) % n : 0));

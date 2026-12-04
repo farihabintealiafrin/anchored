@@ -26,6 +26,17 @@ export const DUAS = [
   d('afw', 'dua', 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي', "Allahumma innaka 'afuwwun tuhibbul-'afwa fa'fu 'anni", 'O Allah, You are Pardoning and love to pardon, so pardon me.', 'Hadith, Tirmidhi'),
   d('bismillah-protect', 'dua', 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ', "Bismillahil-ladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama'i wa huwas-sami'ul-'alim", 'In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.', 'Hadith, Abu Dawud & Tirmidhi'),
   d('sabr', 'dua', 'رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا', "Rabbana afrigh 'alayna sabran wa thabbit aqdamana", 'Our Lord, pour patience upon us and make our steps firm.', "Qur'an 2:250"),
+  {
+    ...d(
+      'istikhara',
+      'dua',
+      'اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ. اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَٰذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَٰذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ',
+      "Allahumma inni astakhiruka bi 'ilmika, wa astaqdiruka bi qudratika, wa as'aluka min fadlikal-'azim. Fa innaka taqdiru wa la aqdir, wa ta'lamu wa la a'lam, wa anta 'allamul-ghuyub. Allahumma in kunta ta'lamu anna hadhal-amra khayrun li fi dini wa ma'ashi wa 'aqibati amri, faqdurhu li wa yassirhu li thumma barik li fih. Wa in kunta ta'lamu anna hadhal-amra sharrun li fi dini wa ma'ashi wa 'aqibati amri, fasrifhu 'anni wasrifni 'anhu, waqdur liyal-khayra haythu kana thumma ardini bih.",
+      'Istikhara, the du\'a for guidance when choosing. O Allah, I ask You to guide me by Your knowledge, and to give me ability by Your power, and I ask You of Your great bounty. You are able and I am not; You know and I do not; You are the Knower of the unseen. O Allah, if You know this matter (name it) is good for me in my religion, my life and my end, then decree it for me, make it easy for me, and bless it for me. And if You know this matter is bad for me in my religion, my life and my end, then turn it away from me and turn me away from it, and decree for me what is good wherever it may be, and make me content with it.',
+      'Hadith, Bukhari'
+    ),
+    long: true,
+  },
   d('istirja', 'dhikr', 'إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ', "Inna lillahi wa inna ilayhi raji'un", 'Indeed, we belong to Allah, and to Him we return.', "Qur'an 2:156"),
   d('subhanallah', 'dhikr', 'سُبْحَانَ اللَّهِ', 'SubhanAllah', 'Glory be to Allah.', 'Dhikr'),
   d('alhamdulillah', 'dhikr', 'الْحَمْدُ لِلَّهِ', 'Alhamdulillah', 'All praise is for Allah.', 'Dhikr'),

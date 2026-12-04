@@ -42,6 +42,12 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Each theme has a sidebar panel (`--panel`, `--panel-bg`, `--panel-edge`, `--brand`) and atmosphere in `src/components/shell/SidebarDecor.jsx`: inline SVG and CSS only, soft, blurred, low-contrast, hidden with "Reduce effects". Sidebar text must pass AA on `--panel`.
 - Respect `prefers-reduced-motion` and the "Reduce effects" setting. Motion is slow (200–400 ms) and nothing blinks.
 
+## Faith
+- Every Hijri date goes through `src/lib/hijri.js` with `settings.hijriOffset` (−1/0/+1): top bar, Ayyam al-Bid, Ramadan.
+- Quran.com always opens in a new tab (`target="_blank" rel="noopener"`), never an iframe.
+- The Faith du'a bank and the Calm Sanctuary share one `dua` collection. Every du'a, Qur'an or hadith text shows "Verify before relying on this."
+- Period Mode hides prayer check-ins with no streak effect (`excusedInPeriod`). Reciting Quran is derived from `quranLog`; never write a habit check-in for it.
+
 ## Accessibility and quality
 - Mobile-first (360 px), keyboard-accessible, visible focus, 44 px touch targets, every drag action has a button alternative.
 - `npm test` and `npm run build` must pass with no console errors before every commit.

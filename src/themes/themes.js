@@ -106,7 +106,9 @@ export const THEMES = {
     label: 'Minimal Daylight Paper',
     tokens: {
       '--bg': '#f7f5f0',
-      '--bg-effect': 'none',
+      // Cream to warm ivory, with a faint warm light from the top-left corner.
+      '--bg-effect':
+        'radial-gradient(ellipse 70% 55% at 0% 0%, rgba(255, 236, 200, 0.55), transparent 70%), linear-gradient(160deg, #faf7f0 0%, #f6f1e6 55%, #f1eadb 100%)',
       '--surface': '#ffffff',
       '--surface-2': '#f1eee7',
       '--text': '#1c1b19',

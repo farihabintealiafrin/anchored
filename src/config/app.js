@@ -25,6 +25,8 @@ export const DEFAULT_SETTINGS = {
     method: 'Karachi',
     madhab: 'Hanafi',
   },
+  hijriOffset: 0, // −1, 0 or +1 day, to match the local moon sighting
+  ramadanMode: 'auto', // 'auto' (follows the Hijri month), 'on' or 'off'
   units: 'metric',
   currency: 'BDT',
   currencySymbol: '৳',

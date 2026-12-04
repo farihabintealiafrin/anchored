@@ -7,6 +7,7 @@ import { useStore } from '../../store/index.js';
 import { THEMES } from '../../themes/themes.js';
 import { ROOMS } from '../../config/rooms.js';
 import { METHODS } from '../../lib/prayerTimes.js';
+import { hijriLabel, HIJRI_OFFSETS } from '../../lib/hijri.js';
 import { labelFor } from '../../store/schema.js';
 import { supabase } from '../../auth/supabaseClient.js';
 import { wipeThisDevice } from '../../store/persistence.js';
@@ -63,7 +64,6 @@ function VoiceChoice() {
 const LATER = [
   ['Units, currency, protein target, step goal', 7],
   ['Active-course cap', 5],
-  ['Du’a bank in the Faith room (categories, counter)', 4],
   ['Private Journal passphrase and auto-lock', 8],
   ['Reset demo data / load sample data', 9],
 ];
@@ -198,6 +198,31 @@ export default function Settings() {
               <select id={id} className={inputClass} value={s.prayer.madhab} onChange={(e) => save({ prayer: { ...s.prayer, madhab: e.target.value } })}>
                 <option value="Hanafi">Hanafi</option>
                 <option value="Shafi">Shafi'i / standard</option>
+              </select>
+            )}
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Hijri date" note="If your local moon sighting is a day ahead or behind, adjust it here. It changes the date everywhere: the top bar, the white days and Ramadan.">
+        <div className="grid gap-3 md:grid-cols-2">
+          <Field label="Adjustment" hint={`Today: ${hijriLabel(new Date(), s.hijriOffset)}`}>
+            {(id) => (
+              <select id={id} className={inputClass} value={s.hijriOffset || 0} onChange={(e) => save({ hijriOffset: Number(e.target.value) })}>
+                {HIJRI_OFFSETS.map((o) => (
+                  <option key={o} value={o}>
+                    {o === 0 ? 'No adjustment' : o > 0 ? '+1 day' : '−1 day'}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Field label="Ramadan mode" hint="Automatic turns on when the Hijri month is Ramadan.">
+            {(id) => (
+              <select id={id} className={inputClass} value={s.ramadanMode || 'auto'} onChange={(e) => save({ ramadanMode: e.target.value })}>
+                <option value="auto">Automatic</option>
+                <option value="on">On</option>
+                <option value="off">Off</option>
               </select>
             )}
           </Field>

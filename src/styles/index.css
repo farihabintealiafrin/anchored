@@ -309,7 +309,7 @@ html[data-theme='paper'] .decor-paper {
   filter: blur(0.8px);
 }
 
-/* Paper: one faint ink-wash stain from the top corner, and a fleuron under the name. */
+/* Paper: one faint ink-wash stain from the top corner. */
 .decor-ink {
   position: absolute;
   top: -40px;
@@ -322,19 +322,6 @@ html[data-theme='paper'] .decor-paper {
 @media (max-width: 767px) {
   .decor-ink { width: 320px; height: 320px; }
 }
-.sidebar-fleuron {
-  display: none;
-  flex: none;
-  width: 44px;
-  height: 22px;
-  margin: -4px 0 0 2.6rem;
-  color: var(--shell-muted);
-  opacity: 0.7;
-}
-html[data-theme='paper'] .sidebar-fleuron {
-  display: block;
-}
-
 /* The phone's bottom bar carries only a whisper of the theme. */
 .bottom-bar {
   background: linear-gradient(180deg, color-mix(in srgb, var(--panel-edge) 7%, var(--surface)), var(--surface) 60%);

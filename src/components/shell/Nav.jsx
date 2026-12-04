@@ -5,7 +5,7 @@ import { useUi } from './uiStore.js';
 import Modal from '../ui/Modal.jsx';
 import RoomIcon from '../ui/RoomIcon.jsx';
 import AnchorIcon from '../ui/AnchorIcon.jsx';
-import SidebarDecor, { Fleuron } from './SidebarDecor.jsx';
+import SidebarDecor from './SidebarDecor.jsx';
 
 const GROUPS = [
   { id: 'main', label: 'Daily' },
@@ -27,7 +27,6 @@ export function Sidebar() {
         <AnchorIcon size={26} className="text-[color:var(--brand)]" />
         {APP_NAME}
       </p>
-      <Fleuron />
       {GROUPS.map((g) => (
         <div key={g.id}>
           {g.label && <p className="px-3 pb-0.5 text-[10px] uppercase tracking-[0.18em] text-[color:var(--shell-muted)]">{g.label}</p>}

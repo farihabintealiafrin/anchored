@@ -52,11 +52,15 @@ export const useFocus = create((set, get) => ({
       shouldDo: r.bundle?.shouldDo || null,
       wantTo: r.bundle?.wantTo || null,
     });
-    if (r.link?.kind === 'habit' && r.link.id) {
+    const date = new Date(r.start);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const s = useStore.getState();
+    const linkedHabit = r.link?.kind === 'habit' ? s.collections.habit?.[r.link.id] : null;
+    if (r.link?.kind === 'quran' || linkedHabit?.autoSource === 'quranLog') {
+      // Minutes spent with the Quran land in the Quran log (which ticks Reciting Quran by itself).
+      s.add('quranLog', { date: key, minutes, fromFocus: true });
+    } else if (r.link?.kind === 'habit' && r.link.id) {
       // Minutes spent on a habit tick it off for today.
-      const date = new Date(r.start);
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-      const s = useStore.getState();
       const existing = Object.values(s.collections.habitEntry || {}).find((e) => e.habitId === r.link.id && e.date === key && !e.deletedAt);
       if (existing?.level !== 'full') {
         s.upsertKeyed('habitEntry', `${r.link.id}:${key}`, { habitId: r.link.id, date: key, level: 'full', time: r.start.slice(11, 16), note: `${minutes} focused minutes` });

@@ -3,6 +3,7 @@ import { useStore } from '../../store/index.js';
 import { useList } from '../../store/hooks.js';
 import { inputClass } from '../ui/Field.jsx';
 import Button from '../ui/Button.jsx';
+import { Icon } from '../ui/RoomIcon.jsx';
 
 const KINDS = {
   quote: {
@@ -41,13 +42,13 @@ const KINDS = {
   },
 };
 
-function blank(kind) {
+export function blank(kind) {
   if (kind === 'dua') return { kind: 'dua', arabic: '', transliteration: '', meaning: '', source: '' };
   if (kind === 'noteFromPastMe') return { text: '', showOn: ['lowEnergy', 'calm'] };
   return { text: '', author: '', topic: '' };
 }
 
-function ItemForm({ kind, initial, onSave, onCancel }) {
+export function ItemForm({ kind, initial, onSave, onCancel }) {
   const [draft, setDraft] = useState(initial);
   const set = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
   const main = kind === 'dua' ? draft.meaning || draft.arabic : draft.text;
@@ -162,7 +163,7 @@ export default function CalmLibrary({ initialKind = 'quote' }) {
                   </p>
                 )}
                 <p className="line-clamp-3 text-sm">
-                  {r.favourite && <span aria-label="Favourite">♥ </span>}
+                  {r.favourite && <Icon name="Heart" size={14} className="mr-1 align-[-2px] text-accent" />}
                   {conf.title(r)}
                 </p>
                 <p className="text-xs text-muted">
@@ -171,7 +172,7 @@ export default function CalmLibrary({ initialKind = 'quote' }) {
                 </p>
               </div>
               <button type="button" className="min-h-11 min-w-11 rounded-full text-sm text-ink hover:bg-line" onClick={() => setEditing(r.id)} aria-label={`Edit ${conf.one}`}>
-                ✎
+                <Icon name="Pencil" size={16} />
               </button>
               <button
                 type="button"
@@ -179,7 +180,7 @@ export default function CalmLibrary({ initialKind = 'quote' }) {
                 onClick={() => s().remove(kind, r.id, { label: `${conf.one[0].toUpperCase()}${conf.one.slice(1)} removed` })}
                 aria-label={`Remove ${conf.one}`}
               >
-                ✕
+                <Icon name="X" size={16} />
               </button>
             </li>
           )
