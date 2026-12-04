@@ -32,8 +32,6 @@ export const NO_VOICE = "Your device doesn't offer a reading voice right now. Th
 export default function SlowVoice({ readText, readLabel = 'Read this quote' }) {
   const { voices, voice, choose, ready, available } = useVoices();
   const [speaking, setSpeaking] = useState(false);
-  useEffect(() => () => stopSpeaking(), []);
-
   if (!ready) return <p className="text-sm text-muted">Looking for your device's voices…</p>;
   if (!available) return <p className="text-sm text-muted">{NO_VOICE}</p>;
 
@@ -65,7 +63,7 @@ export default function SlowVoice({ readText, readLabel = 'Read this quote' }) {
           </button>
         )}
       </div>
-      <p className="text-xs text-muted">Read slowly, at three-quarter speed. Your voice choice stays on this device.</p>
+      <p className="text-xs text-muted">Reads once, slowly, then stops on its own. Your voice choice stays on this device.</p>
     </div>
   );
 }

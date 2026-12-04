@@ -57,7 +57,7 @@ export default function TopBar() {
           <button
             onClick={() => open('calm')}
             aria-label="Sanctuary: open the Calm Sanctuary"
-            className="min-h-11 rounded-full bg-[#8faa8c] px-4 text-sm font-semibold text-[#1f2a24] hover:opacity-90"
+            className="min-h-11 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink hover:opacity-90"
           >
             🌿 Sanctuary
           </button>

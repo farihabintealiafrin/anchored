@@ -13,12 +13,21 @@ import { speak, pickVoice } from '../lib/speech.js';
 import { audioSupported } from '../lib/audio.js';
 import SlowVoice, { NO_VOICE } from '../components/calm/SlowVoice.jsx';
 import SoundMixer from '../components/calm/SoundMixer.jsx';
-import CalmSanctuary from '../components/shell/CalmSanctuary.jsx';
+import CalmSanctuary, { openingSection } from '../components/shell/CalmSanctuary.jsx';
 import ShutdownRitual from '../components/shell/ShutdownRitual.jsx';
 import Today from '../rooms/today/Today.jsx';
 import { useUi } from '../components/shell/uiStore.js';
 
 const rec = (x, i) => ({ ...x, id: `id${i}`, deletedAt: null });
+
+describe('opening section', () => {
+  it('is Quote or Du’a & Dhikr, chosen fresh each time', () => {
+    expect(openingSection(() => 0.1)).toBe('quote');
+    expect(openingSection(() => 0.9)).toBe('dua');
+    const seen = new Set(Array.from({ length: 200 }, () => openingSection()));
+    expect([...seen].sort()).toEqual(['dua', 'quote']);
+  });
+});
 
 describe('Sanctuary seeds', () => {
   it('has 40+ quotes, the bumblebee first, Qur’an and hadith marked verify', () => {
@@ -108,7 +117,7 @@ describe('voice and sound fall back gently', () => {
   });
   it('shows a gentle message when there are no voices or no Web Audio', async () => {
     expect(audioSupported()).toBe(false);
-    render(<SoundMixer />);
+    render(<SoundMixer sound={{ supported: false }} />);
     expect(screen.getByText(/can't make the soundscapes/)).toBeTruthy();
     render(<SlowVoice readText="x" />);
     expect(await screen.findByText(NO_VOICE)).toBeTruthy();
@@ -137,13 +146,21 @@ describe('Sanctuary, shutdown ritual and evening view', () => {
     expect(Object.keys(useStore.getState().collections.quote)).toHaveLength(CALM_QUOTES.length);
   });
 
-  it('the Sanctuary opens on the bumblebee, moves on, and hearts a quote', () => {
+  const openSanctuary = (random) => {
+    const spy = vi.spyOn(Math, 'random').mockReturnValue(random);
     act(() => useUi.getState().open('calm'));
-    render(
+    const view = render(
       <HashRouter>
         <CalmSanctuary />
       </HashRouter>
     );
+    spy.mockRestore();
+    return view;
+  };
+
+  it('opens on Quote or Du’a & Dhikr at random, the bumblebee first, and hearts a quote', () => {
+    const first = openSanctuary(0.2);
+    expect(screen.getByRole('tab', { name: /Quote/ }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByText(/bumblebee cannot fly/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Next quote' }));
     expect(screen.queryByText(/bumblebee cannot fly/)).toBeNull();
@@ -151,8 +168,46 @@ describe('Sanctuary, shutdown ritual and evening view', () => {
     fireEvent.click(screen.getByRole('button', { name: /Add this quote to favourites/ }));
     const bee = Object.values(useStore.getState().collections.quote).find((q) => q.seedKey === 'bumblebee');
     expect(bee.favourite).toBe(true);
-    expect(screen.getAllByText(/Verify before relying on this/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: "I'm okay now" }));
+    expect(useUi.getState().calm).toBe(false);
+    first.unmount();
+
+    openSanctuary(0.8);
+    expect(screen.getByRole('tab', { name: /Du'a & Dhikr/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getAllByText(/Verify before relying on this/).length).toBeGreaterThan(0);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(useUi.getState().calm).toBe(false);
+  });
+
+  it('one section at a time: tabs, arrow keys, < > and swipes move between them without clashing', () => {
+    openSanctuary(0.2);
+    const selected = () => screen.getAllByRole('tab').find((t) => t.getAttribute('aria-selected') === 'true').textContent;
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(selected()).toMatch(/Du'a/);
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    expect(selected()).toMatch(/Body check-in/);
+    fireEvent.click(screen.getByRole('button', { name: 'Next section' }));
+    expect(selected()).toMatch(/Quote/);
+    fireEvent.click(screen.getByRole('tab', { name: /Sound/ }));
+    expect(screen.getByText(/can't make the soundscapes/)).toBeTruthy();
+    // Swipe left on the card → next section; a swipe that starts on a slider would not count.
+    const card = screen.getByRole('tabpanel');
+    fireEvent.touchStart(card, { touches: [{ clientX: 300, clientY: 200 }] });
+    fireEvent.touchEnd(card, { changedTouches: [{ clientX: 120, clientY: 210 }] });
+    expect(selected()).toMatch(/Breathe/);
+    fireEvent.touchStart(card, { touches: [{ clientX: 100, clientY: 200 }] });
+    fireEvent.touchEnd(card, { changedTouches: [{ clientX: 300, clientY: 205 }] });
+    expect(selected()).toMatch(/Sound/);
+    // Arrow keys on a control (slider, menu, tick box) belong to that control.
+    fireEvent.click(screen.getByRole('tab', { name: /Quote/ }));
+    fireEvent.keyDown(screen.getByRole('switch', { name: 'Change slowly on its own' }), { key: 'ArrowRight' });
+    expect(selected()).toMatch(/Quote/);
+    // Clicking inside the card keeps it open; clicking the soft background closes it.
+    fireEvent.click(card);
+    expect(useUi.getState().calm).toBe(true);
+    fireEvent.click(screen.getByRole('dialog', { name: 'Calm Sanctuary' }));
     expect(useUi.getState().calm).toBe(false);
   });
 

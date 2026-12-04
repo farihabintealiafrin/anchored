@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { Field, inputClass } from '../../components/ui/Field.jsx';
@@ -16,11 +16,11 @@ import ThemePicker from '../../components/ui/ThemePicker.jsx';
 import DayModeTemplates from './DayModeTemplates.jsx';
 import CalmLibrary from '../../components/calm/CalmLibrary.jsx';
 import { useVoices, NO_VOICE } from '../../components/calm/SlowVoice.jsx';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
-function Section({ title, children, note }) {
+function Section({ title, children, note, id }) {
   return (
-    <Card>
+    <Card id={id}>
       <h2 className="font-heading text-2xl">{title}</h2>
       {note && <p className="mb-3 text-sm text-muted">{note}</p>}
       <div className="mt-3 flex flex-col gap-4">{children}</div>
@@ -73,6 +73,13 @@ export default function Settings() {
   const removed = useRecentlyRemoved();
   const { open } = useUi();
   const [confirmClear, setConfirmClear] = useState(false);
+  const [params] = useSearchParams();
+  const editKind = ['quote', 'dua', 'noteFromPastMe'].includes(params.get('edit')) ? params.get('edit') : null;
+
+  // Coming from the Sanctuary's "Add or edit" link: go straight to the right list.
+  useEffect(() => {
+    if (editKind) document.getElementById('calm-library')?.scrollIntoView?.({ block: 'start' });
+  }, [editKind]);
 
   async function signOutEverywhere() {
     await supabase.auth.signOut({ scope: 'global' });
@@ -140,8 +147,8 @@ export default function Settings() {
         </Field>
       </Section>
 
-      <Section title="Calm Sanctuary" note="Your quotes, du'as and Notes from past me. Edit the templates, or add your own.">
-        <CalmLibrary />
+      <Section id="calm-library" title="Calm Sanctuary" note="Your quotes, du'as and Notes from past me. Edit the templates, or add your own.">
+        <CalmLibrary key={editKind || 'quote'} initialKind={editKind || 'quote'} />
         <VoiceChoice />
       </Section>
 

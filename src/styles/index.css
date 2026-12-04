@@ -61,6 +61,18 @@ html[data-effects='reduced'] .app-bg {
     transform: none;
   }
 }
+/* The Calm Sanctuary floats over the room she was in: her theme's background, softened and blurred. */
+.sanctuary-layer {
+  background-color: color-mix(in srgb, var(--bg) 62%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(0.9);
+  backdrop-filter: blur(14px) saturate(0.9);
+}
+html[data-effects='reduced'] .sanctuary-layer {
+  background-color: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .anim-rise {
   animation: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
