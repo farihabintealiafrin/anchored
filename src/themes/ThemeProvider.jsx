@@ -4,6 +4,8 @@ import { THEMES, resolveTheme } from './themes.js';
 import { roomForPath } from '../config/rooms.js';
 import { useSettings } from '../store/hooks.js';
 import { useTodayMode } from '../store/useDerived.js';
+import { useNow } from '../hooks/useNow.js';
+import { effectiveDefaultTheme } from './followDay.js';
 
 /** Applies a theme's tokens to the page. */
 export function applyTheme(id, reduceEffects = false) {
@@ -23,7 +25,9 @@ export default function ThemeProvider({ children }) {
   const settings = useSettings();
   const room = roomForPath(pathname);
   const mode = useTodayMode();
-  const id = resolveTheme({ room, settings, softMode: !!mode?.softTheme });
+  const now = useNow();
+  const defaultTheme = effectiveDefaultTheme(settings, now);
+  const id = resolveTheme({ room, settings: { ...settings, defaultTheme }, softMode: !!mode?.softTheme });
 
   useEffect(() => {
     applyTheme(id, settings.reduceEffects);

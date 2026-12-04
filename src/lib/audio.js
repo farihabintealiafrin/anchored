@@ -3,10 +3,10 @@
 // Sounds stop on their own: after 15 seconds by default, or after the sleep timer she picks.
 
 export const SOUNDS = [
-  { key: 'rain', label: 'Rain', icon: '🌧️' },
-  { key: 'bowl', label: 'Singing bowl', icon: '🔔' },
-  { key: 'brown', label: 'Brown noise', icon: '🟤' },
-  { key: 'wind', label: 'Wind', icon: '🍃' },
+  { key: 'rain', label: 'Rain', icon: 'CloudRain' },
+  { key: 'bowl', label: 'Singing bowl', icon: 'BellRing' },
+  { key: 'brown', label: 'Brown noise', icon: 'Waves' },
+  { key: 'wind', label: 'Wind', icon: 'Wind' },
 ];
 
 /** How long sounds play before fading out. `seconds: null` means until she stops them. */

@@ -13,8 +13,9 @@ export default function Choice({ label, options, value, onChange, size = 'md' })
               key={String(v)}
               type="button"
               aria-pressed={on}
+              aria-label={typeof o === 'object' && o.name ? o.name : undefined}
               onClick={() => onChange(on ? null : v)}
-              className={`${size === 'sm' ? 'min-h-9 px-3 text-sm' : 'min-h-11 min-w-11 px-3'} rounded-full transition ${on ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-ink hover:bg-line'}`}
+              className={`${size === 'sm' ? 'min-h-11 px-3 text-sm' : 'min-h-11 min-w-11 px-3'} flex items-center justify-center rounded-full transition ${on ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-ink hover:bg-line'}`}
             >
               {text}
             </button>

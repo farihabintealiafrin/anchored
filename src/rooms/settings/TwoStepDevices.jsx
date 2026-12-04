@@ -3,6 +3,7 @@ import { supabase } from '../../auth/supabaseClient.js';
 import EnrollAuthenticator from '../../auth/EnrollAuthenticator.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { toast } from '../../components/ui/toastStore.js';
+import { Icon } from '../../components/ui/RoomIcon.jsx';
 
 /** Settings → Two-step verification: see, add and remove authenticator devices. */
 export default function TwoStepDevices() {
@@ -33,7 +34,7 @@ export default function TwoStepDevices() {
       <ul className="flex flex-col gap-2">
         {factors.map((f) => (
           <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-2">
-            <span>📱 {f.friendly_name || 'Authenticator'}</span>
+            <span className="flex items-center gap-2"><Icon name="Smartphone" className="text-muted" /> {f.friendly_name || 'Authenticator'}</span>
             {factors.length > 1 && (
               <Button variant="quiet" onClick={() => removeFactor(f)}>
                 Remove

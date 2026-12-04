@@ -2,6 +2,7 @@ import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { useStore } from '../../store/index.js';
 import { LISTS, QUADRANTS } from '../../store/selectors/today.js';
+import { Icon } from '../../components/ui/RoomIcon.jsx';
 
 /** One task: drag it anywhere, or use the "Move to" menu (the accessible way). */
 export default function TaskCard({ task, blocks = [], showMove = true }) {
@@ -32,7 +33,11 @@ export default function TaskCard({ task, blocks = [], showMove = true }) {
         aria-label={`Done: ${task.title}`}
       />
       <span className={`min-w-0 flex-1 break-words text-sm ${task.done ? 'text-muted line-through' : ''}`}>
-        {task.quadrant === 'schedule' && <span title="Growth Zone" aria-label="Growth Zone">✨ </span>}
+        {task.quadrant === 'schedule' && (
+          <span title="Growth Zone" aria-label="Growth Zone">
+            <Icon name="Sparkles" size={13} className="mr-1 text-accent" />
+          </span>
+        )}
         {task.title}
       </span>
       {showMove && (

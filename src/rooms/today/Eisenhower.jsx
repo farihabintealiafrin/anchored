@@ -10,6 +10,7 @@ import { useStore } from '../../store/index.js';
 import { useList } from '../../store/hooks.js';
 import { useCollections, useToday } from '../../store/useDerived.js';
 import { QUADRANTS, upcomingDeadlines } from '../../store/selectors/today.js';
+import { Icon } from '../../components/ui/RoomIcon.jsx';
 
 export default function Eisenhower() {
   const today = useToday();
@@ -68,14 +69,14 @@ export default function Eisenhower() {
               className={`flex min-h-32 flex-col gap-1 rounded-xl p-3 ${q.gold ? 'border-2 border-[#D4AF37] bg-[#D4AF37]/10' : 'border border-line bg-surface-2'}`}
             >
               <p className="font-semibold">
-                {q.gold && <span aria-hidden="true">✨ </span>}
+                {q.gold && <Icon name="Sparkles" size={14} className="mr-1 text-accent" />}
                 {q.label}
               </p>
               <p className="mb-1 text-xs text-muted">{q.hint}</p>
               {q.id === 'doFirst' &&
                 deadlines.map((d) => (
                   <p key={d.id} className="rounded-lg bg-surface px-2 py-1 text-sm">
-                    📅 {d.title} · {d.days === 0 ? 'today' : `in ${d.days} day${d.days === 1 ? '' : 's'}`}
+                    <Icon name="CalendarDays" size={14} className="mr-1 text-muted" />{d.title} · {d.days === 0 ? 'today' : `in ${d.days} day${d.days === 1 ? '' : 's'}`}
                   </p>
                 ))}
               {tasks

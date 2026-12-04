@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useFocus } from './focusStore.js';
 import Button from '../ui/Button.jsx';
+import { Icon } from '../ui/RoomIcon.jsx';
 
 function remaining(r) {
   return Math.max(0, Date.parse(r.start) + r.minutes * 60000 - Date.now());
@@ -29,7 +30,7 @@ export default function FocusTimer() {
     <>
       {running && (
         <div role="timer" aria-live="off" className="anim-rise fixed bottom-36 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-ink shadow-lg md:bottom-6">
-          <span aria-hidden="true">⏳</span>
+          <Icon name="Hourglass" className="text-accent" />
           <span className="font-semibold tabular-nums">{mmss(remaining(running))}</span>
           <span className="hidden max-w-40 truncate text-sm text-muted sm:inline">{running.link?.label || running.bundle?.shouldDo || 'Focus'}</span>
           <button className="min-h-11 rounded-full px-2 text-sm text-accent" onClick={() => complete({ early: true })}>
@@ -48,7 +49,7 @@ export default function FocusTimer() {
             {finished.bundle?.wantTo && (
               <div className="reward-reveal rounded-2xl border border-[#D4AF37] bg-[#4A0E17] px-6 py-4">
                 <p className="text-sm uppercase tracking-widest text-[#D4AF37]">Your reward is unlocked</p>
-                <p className="font-heading text-2xl text-[#D4AF37]">✨ {finished.bundle.wantTo}</p>
+                <p className="flex items-center justify-center gap-2 font-heading text-2xl text-[#D4AF37]"><Icon name="Sparkles" size={22} /> {finished.bundle.wantTo}</p>
               </div>
             )}
             <Button onClick={dismiss} autoFocus>

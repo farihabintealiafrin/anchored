@@ -5,7 +5,7 @@
 const SPINES = ['#6e1f1f', '#4a2a17', '#24402e', '#7a5a2a', '#5a1a24', '#3b2a1c', '#2f4a3a', '#8a6a35'];
 
 /** Rows of muted book spines, built once from a fixed pattern so it never shifts. */
-function Bookshelves() {
+export function Bookshelves({ className = 'decor-books' }) {
   const rows = [];
   for (let r = 0; r < 7; r++) {
     const y = 40 + r * 130;
@@ -22,38 +22,65 @@ function Bookshelves() {
     rows.push(<rect key={`shelf-${r}`} x="0" y={y + 108} width="256" height="7" fill="#2b1a0f" />);
   }
   return (
-    <svg className="decor-books" viewBox="0 0 256 940" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
+    <svg className={className} viewBox="0 0 256 940" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
       {rows}
     </svg>
   );
 }
 
-function Brocade({ className }) {
+/** A fine gold frame corner: a clean L with a second, inner rule. No curls. */
+function FrameCorner({ className }) {
   return (
-    <svg className={`decor-brocade ${className}`} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <g fill="none" stroke="#D4AF37" strokeWidth="1" strokeLinecap="round">
-        <path d="M2 2 H30 M2 2 V30" />
-        <path d="M2 14 C 12 14, 14 12, 14 2" />
-        <path d="M2 24 C 18 24, 24 18, 24 2" />
-        <circle cx="14" cy="14" r="3" />
-        <path d="M18 18 C 26 18, 30 24, 30 30 C 24 30, 18 26, 18 18 Z" />
-        <circle cx="34" cy="6" r="1.2" />
-        <circle cx="6" cy="34" r="1.2" />
+    <svg className={`decor-corner ${className}`} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="#D4AF37" strokeWidth="1" strokeLinecap="square">
+        <path d="M1 30 V1 H30" />
+        <path d="M5 20 V5 H20" opacity="0.7" />
       </g>
     </svg>
   );
 }
 
-function Leaf() {
+/** Fine noise from SVG feTurbulence: leather on the Oxford sidebar, paper on the main page. */
+export function Grain({ id, frequency = 0.9, className }) {
   return (
-    <svg className="decor-leaf" viewBox="0 0 120 160" aria-hidden="true" focusable="false">
-      <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M60 154 C 58 120, 60 70, 92 14" />
-        <path d="M92 14 C 40 30, 20 80, 44 122 C 70 110, 100 70, 92 14 Z" />
-        <path d="M66 100 C 56 92, 48 84, 42 72" />
-        <path d="M74 76 C 66 70, 60 62, 56 50" />
-        <path d="M82 52 C 76 46, 72 40, 70 32" />
-        <path d="M60 120 C 74 112, 82 102, 86 92" />
+    <svg className={className} aria-hidden="true" focusable="false" preserveAspectRatio="none">
+      <filter id={id} x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency={frequency} numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="100%" height="100%" filter={`url(#${id})`} />
+    </svg>
+  );
+}
+
+/** A small cluster of line-drawn leaves and eucalyptus sprigs. */
+export function Sprigs({ className = 'decor-sprigs' }) {
+  return (
+    <svg className={className} viewBox="0 0 240 180" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+        {/* eucalyptus sprig, round leaves along a curved stem */}
+        <path d="M40 178 C 50 140, 62 100, 92 60" />
+        {[[52, 146, 9], [60, 124, 8], [70, 104, 7.5], [80, 86, 6.5], [90, 68, 5.5]].map(([x, y, r], i) => (
+          <g key={i}>
+            <ellipse cx={x - 10} cy={y - 2} rx={r} ry={r * 0.8} />
+            <ellipse cx={x + 9} cy={y - 6} rx={r * 0.9} ry={r * 0.72} />
+          </g>
+        ))}
+        {/* long leaf */}
+        <path d="M120 178 C 118 140, 124 100, 150 50" />
+        <path d="M150 50 C 110 70, 98 120, 120 160 C 146 140, 160 100, 150 50 Z" />
+        <path d="M126 140 C 120 132, 116 124, 114 114" />
+        <path d="M132 112 C 128 104, 124 96, 124 88" />
+        {/* second eucalyptus sprig, leaning right */}
+        <path d="M170 178 C 176 150, 190 120, 222 96" />
+        {[[178, 156, 7], [188, 136, 6.5], [200, 120, 6], [212, 106, 5]].map(([x, y, r], i) => (
+          <g key={i}>
+            <ellipse cx={x - 8} cy={y - 4} rx={r} ry={r * 0.8} />
+            <ellipse cx={x + 8} cy={y + 2} rx={r * 0.9} ry={r * 0.72} />
+          </g>
+        ))}
+        {/* small leaf in front */}
+        <path d="M92 178 C 92 166, 96 156, 106 146 C 108 160, 102 172, 92 178 Z" />
       </g>
     </svg>
   );
@@ -79,20 +106,34 @@ export default function SidebarDecor() {
     <div className="sidebar-decor" aria-hidden="true">
       <div className="decor decor-oxford">
         <Bookshelves />
+        <Grain id="leather-grain" frequency={1.1} className="decor-leather" />
         <div className="decor-glow" />
+        <div className="decor-tooling" />
       </div>
       <div className="decor decor-crimson">
-        <Brocade className="tl" />
-        <Brocade className="tr" />
-        <Brocade className="bl" />
-        <Brocade className="br" />
+        <FrameCorner className="tl" />
+        <FrameCorner className="tr" />
+        <FrameCorner className="bl" />
+        <FrameCorner className="br" />
       </div>
       <div className="decor decor-botanical">
-        <Leaf />
+        <Sprigs />
       </div>
       <div className="decor decor-midnight">
         <Stars />
       </div>
     </div>
+  );
+}
+
+/** The paper theme's printed fleuron (❦, drawn as SVG), shown just under the name. */
+export function Fleuron() {
+  return (
+    <svg className="sidebar-fleuron" viewBox="0 0 64 32" aria-hidden="true" focusable="false">
+      {/* A hedera leaf on its side, with a curling stem, like a printer's ❦ */}
+      <path d="M30 16 C 26 8, 32 2, 40 4 C 48 6, 54 12, 58 16 C 54 20, 48 26, 40 28 C 32 30, 26 24, 30 16 Z" fill="currentColor" />
+      <path d="M34 16 L 52 16" stroke="var(--panel)" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M30 16 C 20 16, 12 14, 10 9 C 8.5 4.5, 14 3, 15 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
   );
 }

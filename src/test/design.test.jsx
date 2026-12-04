@@ -5,6 +5,7 @@ import { render, screen } from '@testing-library/react';
 import { HashRouter } from 'react-router-dom';
 import { ROOMS } from '../config/rooms.js';
 import { Sidebar, BottomBar } from '../components/shell/Nav.jsx';
+import TopBar from '../components/shell/TopBar.jsx';
 
 const EMOJI = /\p{Extended_Pictographic}/u;
 
@@ -34,6 +35,22 @@ describe('line icons and the anchor', () => {
     for (const nav of navs) expect(EMOJI.test(nav.textContent)).toBe(false);
     expect(container.querySelectorAll('nav svg.lucide').length).toBeGreaterThanOrEqual(ROOMS.length + 4);
     expect(screen.getByText('Anchored').closest('p').querySelector('svg')).toBeTruthy();
+  });
+
+  it('the top bar uses line icons, keeps its controls on one line and gives the theme picker a fixed width', () => {
+    render(
+      <HashRouter>
+        <TopBar />
+      </HashRouter>
+    );
+    const header = screen.getByRole('banner');
+    expect(EMOJI.test(header.textContent)).toBe(false);
+    const controls = screen.getByTestId('topbar-controls');
+    expect(controls.className).toContain('flex-nowrap');
+    const picker = screen.getByRole('button', { name: /^Theme:/ });
+    expect(picker.className).toMatch(/w-\[4\.5rem\]/);
+    expect(picker.className).toMatch(/lg:w-52/);
+    expect(picker.getAttribute('title')).toBeTruthy();
   });
 
   it('no anchor emoji anywhere in the app or the public files', () => {

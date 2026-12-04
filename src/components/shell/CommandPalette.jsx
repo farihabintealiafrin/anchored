@@ -23,19 +23,19 @@ export default function CommandPalette() {
   const commands = useMemo(
     () => [
       ...ROOMS.map((r) => ({ id: `go-${r.id}`, label: `Go to ${r.label}`, roomIcon: r.icon, run: () => navigate(r.path) })),
-      { id: 'task', label: 'Add a task', icon: '✏️', run: () => open('capture', 'task') },
-      { id: 'parking', label: 'Park a thought', icon: '🅿️', run: () => open('capture', 'parking') },
-      { id: 'habit', label: 'Log a habit', icon: '✅', run: () => open('capture', 'habit') },
-      { id: 'focus', label: 'Start a focus timer (25 min)', icon: '⏳', run: () => (useFocus.getState().running ? toast({ message: 'A timer is already running.' }) : useFocus.getState().start({ minutes: 25 })) },
-      { id: 'review', label: 'Weekly review', icon: '🌿', run: () => navigate('/goals/reviews') },
-      { id: 'deep', label: 'Habit deep dive', icon: '📈', run: () => navigate('/goals/deep-dive') },
-      { id: 'calm', label: 'Open the Calm Sanctuary', icon: '🌿', run: () => open('calm') },
-      { id: 'shutdown', label: 'Shutdown ritual (clock out)', icon: '🌙', run: () => open('shutdown') },
-      { id: 'backup', label: 'Back up my data', icon: '💾', run: () => open('backup') },
+      { id: 'task', label: 'Add a task', icon: 'PencilLine', run: () => open('capture', 'task') },
+      { id: 'parking', label: 'Park a thought', icon: 'SquareParking', run: () => open('capture', 'parking') },
+      { id: 'habit', label: 'Log a habit', icon: 'SquareCheck', run: () => open('capture', 'habit') },
+      { id: 'focus', label: 'Start a focus timer (25 min)', icon: 'Hourglass', run: () => (useFocus.getState().running ? toast({ message: 'A timer is already running.' }) : useFocus.getState().start({ minutes: 25 })) },
+      { id: 'review', label: 'Weekly review', icon: 'Leaf', run: () => navigate('/goals/reviews') },
+      { id: 'deep', label: 'Habit deep dive', icon: 'TrendingUp', run: () => navigate('/goals/deep-dive') },
+      { id: 'calm', label: 'Open the Calm Sanctuary', icon: 'Sprout', run: () => open('calm') },
+      { id: 'shutdown', label: 'Shutdown ritual (clock out)', icon: 'Sunset', run: () => open('shutdown') },
+      { id: 'backup', label: 'Back up my data', icon: 'Save', run: () => open('backup') },
       ...Object.entries(THEMES).map(([id, t]) => ({
         id: `theme-${id}`,
         label: `Theme: ${t.label}`,
-        icon: '🎨',
+        icon: 'Palette',
         run: () => useStore.getState().setSingleton('settings', { defaultTheme: id }),
       })),
     ],
@@ -78,7 +78,7 @@ export default function CommandPalette() {
         {results.map((c) => (
           <li key={c.id}>
             <button onClick={() => choose(c)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-surface-2">
-              {c.roomIcon ? <RoomIcon name={c.roomIcon} className="text-accent" /> : <span aria-hidden="true">{c.icon}</span>}
+              <RoomIcon name={c.roomIcon || c.icon} className="text-accent" />
               {c.label}
             </button>
           </li>

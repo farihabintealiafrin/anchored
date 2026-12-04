@@ -19,7 +19,7 @@ export const THEMES = {
       '--shell-text': '#f3e9d2',
       '--shell-muted': '#cdb894',
       '--panel': '#1f150e', // sidebar colour (solid, used for the contrast check)
-      '--panel-bg': 'linear-gradient(180deg, rgba(255,196,120,0.10), transparent 30%), repeating-linear-gradient(92deg, rgba(255,255,255,0.01) 0 2px, transparent 2px 11px), #1f150e',
+      '--panel-bg': 'linear-gradient(180deg, #24180f, #1d130c)',
       '--panel-edge': '#b8893b',
       '--brand': '#c99a4a', // the anchor and other line marks on the sidebar
       '--font-heading': "'Cormorant Garamond', 'EB Garamond', Georgia, serif",
@@ -42,7 +42,7 @@ export const THEMES = {
       '--border': '#d3ddd0',
       '--ring': '#4f7360',
       '--shell-text': '#24332a',
-      '--shell-muted': '#5a6b5f',
+      '--shell-muted': '#3f4d44',
       '--panel': '#e3ebde', // sidebar colour (solid, used for the contrast check)
       '--panel-bg': 'rgba(227,235,222,0.8)',
       '--panel-edge': '#a9bca3',
@@ -142,7 +142,7 @@ export const THEMES = {
       '--border': '#ead8dc',
       '--ring': '#8a5f8f',
       '--shell-text': '#3a2d3f',
-      '--shell-muted': '#6e5f73',
+      '--shell-muted': '#5c4e61',
       '--panel': '#f6e7e6', // sidebar colour (solid, used for the contrast check)
       '--panel-bg': 'rgba(255,247,244,0.5)',
       '--panel-edge': '#e5cfd6',

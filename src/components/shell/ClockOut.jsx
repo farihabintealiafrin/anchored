@@ -1,6 +1,7 @@
 import { useClockOut } from '../../store/useDerived.js';
 import { timeLabel } from '../../lib/dates.js';
 import { useUi } from './uiStore.js';
+import { Icon } from '../ui/RoomIcon.jsx';
 
 /** Clock-out status for the top bar. Tap it to start the shutdown ritual. */
 export function ClockOutStatus() {
@@ -11,10 +12,11 @@ export function ClockOutStatus() {
     <button
       type="button"
       onClick={() => open('shutdown')}
-      className="min-h-11 rounded-full px-2 text-xs text-[color:var(--shell-muted)] hover:bg-white/10"
+      className="flex min-h-11 items-center gap-1.5 rounded-full px-2 text-xs text-[color:var(--shell-muted)] hover:bg-[color:color-mix(in_srgb,var(--shell-text)_10%,transparent)]"
       aria-label={`${text}. Open the shutdown ritual`}
     >
-      🌙 {text}
+      <Icon name="Sunset" size={14} />
+      {text}
     </button>
   );
 }

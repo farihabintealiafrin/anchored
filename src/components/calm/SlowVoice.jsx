@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { loadVoices, pickVoice, saveVoiceURI, speak, stopSpeaking, speechSupported } from '../../lib/speech.js';
 import { GUIDED_SCRIPT } from '../../data/seed/notes.js';
+import { Icon } from '../ui/RoomIcon.jsx';
 
 /** Hook: the device's voices and her choice (remembered on this device). */
 export function useVoices() {
@@ -49,12 +50,12 @@ export default function SlowVoice({ readText, readLabel = 'Read this quote' }) {
         </select>
       </label>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => say(GUIDED_SCRIPT)} className="min-h-11 rounded-full bg-surface-2 px-4 text-ink">
-          🎧 Guided pause
+        <button type="button" onClick={() => say(GUIDED_SCRIPT)} className="flex min-h-11 items-center gap-2 rounded-full bg-surface-2 px-4 text-ink">
+          <Icon name="Headphones" size={16} /> Guided pause
         </button>
         {readText && (
-          <button type="button" onClick={() => say(readText)} className="min-h-11 rounded-full bg-surface-2 px-4 text-ink">
-            🔈 {readLabel}
+          <button type="button" onClick={() => say(readText)} className="flex min-h-11 items-center gap-2 rounded-full bg-surface-2 px-4 text-ink">
+            <Icon name="Volume2" size={16} /> {readLabel}
           </button>
         )}
         {speaking && (

@@ -1,12 +1,28 @@
-import { House, Sun, Target, Moon, BookOpen, Flame, Leaf, Heart, Lock, Settings, Menu } from 'lucide-react';
+import {
+  House, Sun, Target, Moon, BookOpen, Flame, Leaf, Heart, Lock, Settings, Menu, Search, Save, Sprout, Sunset, Cloud, CloudOff,
+  MessageSquareQuote, HandHeart, MailOpen, Music, Wind, Volume2, HeartPulse, CloudRain, BellRing, Waves, Headphones, PencilLine,
+  SquareCheck, Hourglass, Sparkles, TrendingUp, Archive, Palette, Pin, PinOff, Smartphone, CalendarDays, Bed, Frown, Annoyed,
+  Meh, Smile, Laugh, Zap, Flower2, Quote, SquareParking, MoonStar, Clock, Wallet, Smartphone as Phone,
+} from 'lucide-react';
 
 // Thin line icons (1.5px stroke) that take the colour of the text around them.
-const ICONS = { House, Sun, Target, Moon, BookOpen, Flame, Leaf, Heart, Lock, Settings, Menu };
+// Every icon in the app's chrome comes from here, so the look stays consistent. No emoji.
+const ICONS = {
+  House, Sun, Target, Moon, BookOpen, Flame, Leaf, Heart, Lock, Settings, Menu, Search, Save, Sprout, Sunset, Cloud, CloudOff,
+  MessageSquareQuote, HandHeart, MailOpen, Music, Wind, Volume2, HeartPulse, CloudRain, BellRing, Waves, Headphones, PencilLine,
+  SquareCheck, Hourglass, Sparkles, TrendingUp, Archive, Palette, Pin, PinOff, Smartphone, CalendarDays, Bed, Frown, Annoyed,
+  Meh, Smile, Laugh, Zap, Flower2, Quote, SquareParking, MoonStar, Clock, Wallet, Phone,
+};
+
+export const ICON_NAMES = Object.keys(ICONS);
 
 export default function RoomIcon({ name, size = 18, className = '', strokeWidth = 1.5 }) {
-  const Icon = ICONS[name] || House;
-  return <Icon size={size} strokeWidth={strokeWidth} absoluteStrokeWidth aria-hidden="true" focusable="false" className={`shrink-0 ${className}`} />;
+  const I = ICONS[name] || House;
+  return <I size={size} strokeWidth={strokeWidth} absoluteStrokeWidth aria-hidden="true" focusable="false" className={`inline-block shrink-0 ${className}`} />;
 }
+
+/** The same thing under a general name, for icons that aren't rooms. */
+export const Icon = RoomIcon;
 
 /** A room's page heading: the room's line icon and its name. */
 export function RoomHeading({ icon, children }) {

@@ -105,7 +105,7 @@ export default function Settings() {
 
       <Section title="Look and feel">
         <div>
-          <p className="mb-1 text-sm font-semibold">Default theme</p>
+          <p className="mb-1 text-sm font-semibold">{s.followDay ? 'Your afternoon theme' : 'Default theme'}</p>
           <ThemePicker value={s.defaultTheme} onChange={(id) => save({ defaultTheme: id })} label="Default theme" />
         </div>
         <details>
@@ -138,6 +138,12 @@ export default function Settings() {
           hint="Re-run the four first-run steps."
           checked={false}
           onChange={() => save({ onboardingDone: false })}
+        />
+        <Toggle
+          label="Theme follows the day"
+          hint="Fajr Dawn from Fajr until midday, your default theme in the afternoon, Midnight Starlight after Maghrib. Choosing a theme in the top bar pauses this until tomorrow."
+          checked={s.followDay}
+          onChange={(v) => save({ followDay: v, followDayPause: null })}
         />
         <Toggle label="Reduce effects" hint="Plain backgrounds and almost no motion." checked={s.reduceEffects} onChange={(v) => save({ reduceEffects: v })} />
       </Section>

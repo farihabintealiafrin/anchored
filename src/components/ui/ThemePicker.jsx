@@ -52,12 +52,17 @@ export default function ThemePicker({ value, onChange, label = 'Theme', compact 
         aria-expanded={open}
         aria-controls={listId}
         aria-label={`${label}: ${THEMES[value]?.label}`}
+        title={THEMES[value]?.label}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm text-ink"
+        className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm text-ink ${
+          compact ? 'w-[4.5rem] lg:w-52' : 'w-full max-w-xs'
+        }`}
       >
         {swatch(THEMES[value] || THEMES.oxford)}
-        <span className={compact ? 'hidden lg:inline' : ''}>{THEMES[value]?.label}</span>
-        <span aria-hidden="true">▾</span>
+        <span className={`min-w-0 flex-1 truncate text-left ${compact ? 'hidden lg:block' : ''}`}>{THEMES[value]?.label}</span>
+        <span aria-hidden="true" className="ml-auto">
+          ▾
+        </span>
       </button>
       {open && (
         <ul
@@ -68,7 +73,7 @@ export default function ThemePicker({ value, onChange, label = 'Theme', compact 
           aria-label={label}
           aria-activedescendant={`${listId}-${ids[active]}`}
           onKeyDown={onKey}
-          className="anim-rise absolute right-0 z-50 mt-2 w-72 rounded-soft border border-line bg-surface p-2 text-ink shadow-xl"
+          className="anim-rise absolute right-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-soft border border-line bg-surface p-2 text-ink shadow-xl"
         >
           {ids.map((id, i) => (
             <li
@@ -81,7 +86,7 @@ export default function ThemePicker({ value, onChange, label = 'Theme', compact 
               className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 ${i === active ? 'bg-surface-2' : ''} ${value === id ? 'font-semibold' : ''}`}
             >
               {swatch(THEMES[id])}
-              {THEMES[id].label}
+              <span title={THEMES[id].label}>{THEMES[id].label}</span>
               {value === id && <span className="ml-auto" aria-hidden="true">✓</span>}
             </li>
           ))}

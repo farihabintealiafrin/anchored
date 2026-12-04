@@ -6,6 +6,7 @@ import { useToday, useTodayMode } from '../../store/useDerived.js';
 import { countdownLabel } from '../../lib/dates.js';
 import DuaOfTheDay from './DuaOfTheDay.jsx';
 import { useStore } from '../../store/index.js';
+import { Icon } from '../../components/ui/RoomIcon.jsx';
 
 export default function FaithStrip() {
   const settings = useSettings();
@@ -24,17 +25,17 @@ export default function FaithStrip() {
           ) : (
             prayer && (
               <p>
-                🕌 <strong>{prayer.name}</strong> {countdownLabel(prayer.msLeft)}
+                <Icon name="Moon" size={16} className="mr-1 text-accent" /><strong>{prayer.name}</strong> {countdownLabel(prayer.msLeft)}
               </p>
             )
           )}
         </div>
         <div>
           {quran.length ? (
-            <p>📖 Quran today: logged ✓</p>
+            <p className="flex items-center gap-2"><Icon name="BookOpen" className="text-accent" /> Quran today: logged ✓</p>
           ) : (
             <Button variant="soft" onClick={() => useStore.getState().add('quranLog', { date: today, quick: true })}>
-              📖 I read Quran today
+              <Icon name="BookOpen" /> I read Quran today
             </Button>
           )}
         </div>

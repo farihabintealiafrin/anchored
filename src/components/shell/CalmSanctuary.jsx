@@ -12,15 +12,16 @@ import SlowVoice from '../calm/SlowVoice.jsx';
 import SomaticCheckIn from '../calm/SomaticCheckIn.jsx';
 import { useShuffle, ShuffleControls } from '../calm/Shuffle.jsx';
 import { useSoundscape, countdownText } from '../calm/useSoundscape.js';
+import { Icon } from '../ui/RoomIcon.jsx';
 
 export const SECTIONS = [
-  { key: 'quote', label: 'Quote', icon: '💬' },
-  { key: 'dua', label: "Du'a & Dhikr", icon: '🤲' },
-  { key: 'notes', label: 'Notes', icon: '💌' },
-  { key: 'sound', label: 'Sound', icon: '🎵' },
-  { key: 'breathe', label: 'Breathe', icon: '🌬️' },
-  { key: 'voice', label: 'Voice', icon: '🔈' },
-  { key: 'body', label: 'Body check-in', icon: '🫶' },
+  { key: 'quote', label: 'Quote', icon: 'MessageSquareQuote' },
+  { key: 'dua', label: "Du'a & Dhikr", icon: 'HandHeart' },
+  { key: 'notes', label: 'Notes', icon: 'MailOpen' },
+  { key: 'sound', label: 'Sound', icon: 'Music' },
+  { key: 'breathe', label: 'Breathe', icon: 'Wind' },
+  { key: 'voice', label: 'Voice', icon: 'Volume2' },
+  { key: 'body', label: 'Body check-in', icon: 'HeartPulse' },
 ];
 
 /** Each opening starts on Quote or Du'a & Dhikr, at random. Nothing is remembered between openings. */
@@ -33,7 +34,7 @@ function ownsArrows(el) {
   return !!el?.closest?.('input, select, textarea, [role="listbox"], [contenteditable="true"]');
 }
 
-/** The 🌿 Calm Sanctuary: a soft, blurred layer over whatever she was doing, one calm card at a time. */
+/** The Calm Sanctuary: a soft, blurred layer over whatever she was doing, one calm card at a time. */
 export default function CalmSanctuary() {
   const { calm, close } = useUi();
   if (!calm) return null;
@@ -149,9 +150,9 @@ function Sanctuary({ onClose }) {
               >
                 <span
                   aria-hidden="true"
-                  className={`flex h-11 w-11 items-center justify-center rounded-full text-xl transition duration-300 ${on ? 'bg-accent text-accent-ink ring-2 ring-[var(--ring)] ring-offset-2 ring-offset-[var(--surface)]' : 'bg-surface-2'}`}
+                  className={`flex h-11 w-11 items-center justify-center rounded-full transition duration-300 ${on ? 'bg-accent text-accent-ink ring-2 ring-[var(--ring)] ring-offset-2 ring-offset-[var(--surface)]' : 'bg-surface-2'}`}
                 >
-                  {s.icon}
+                  <Icon name={s.icon} size={20} />
                 </span>
                 <span className={`text-center text-[11px] leading-tight ${on ? 'font-semibold text-ink' : 'text-muted'}`}>{s.label}</span>
               </button>
@@ -275,7 +276,7 @@ function Sanctuary({ onClose }) {
       <div data-keep-open className="flex w-full max-w-sm flex-col items-center gap-2">
         {sound.playing && (
           <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm text-ink shadow-sm">
-            <span aria-live="off">🎵 {sound.remaining !== null ? countdownText(sound.remaining) : 'playing'}</span>
+            <span aria-live="off" className="flex items-center gap-1.5"><Icon name="Music" size={14} /> {sound.remaining !== null ? countdownText(sound.remaining) : 'playing'}</span>
             <button type="button" onClick={sound.stopAll} className="min-h-11 px-2 text-muted underline underline-offset-4" aria-label="Stop the sounds">
               Stop
             </button>
