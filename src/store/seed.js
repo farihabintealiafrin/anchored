@@ -6,6 +6,7 @@ import { CALM_QUOTES } from '../data/seed/quotes.js';
 import { DUAS } from '../data/seed/duas.js';
 import { DHIKR_PRESETS } from '../data/seed/dhikrPresets.js';
 import { PREP_APPS, SEED_APPLICATIONS, SEED_PROGRAMMES, TEST_PLANS, READINESS, RESEARCH_SEEDS, COURSES, BOOKS } from '../data/seed/mind.js';
+import { DARE_IDEAS } from '../data/seed/courage.js';
 import { NOTES_FROM_PAST_ME } from '../data/seed/notes.js';
 import { EXAMPLE_GOALS, LEARN_LIST, IDENTITY_EXAMPLES } from '../data/seed/goals.js';
 
@@ -25,6 +26,7 @@ export function seedBasics() {
   s.seedOnce('noteFromPastMe', NOTES_FROM_PAST_ME);
   s.seedOnce('dhikrPreset', DHIKR_PRESETS);
   seedMind();
+  s.seedOnce('dareIdea', DARE_IDEAS);
 }
 
 /** Mind & Learning templates: placeholders only, nothing invented. */

@@ -53,6 +53,12 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - A programme at Applying has exactly one pipeline card (`ensureApplication`). Deadlines and exam dates ≤ 14 days show in Do First via `upcomingDeadlines`, never as stored tasks.
 - Book covers come from Open Library only when she taps "Find cover"; otherwise the generated spine colour shows.
 
+## Courage & Clarity
+- The room always uses Crimson & Gold (`fixedTheme` in `src/config/rooms.js`).
+- Brave-thing counts, XP, level, badges and the fear chart come from `src/store/selectors/courage.js`; never store them. A Rejected dare earns +10 XP and a gold Badge of Courage; Started counts as courage too.
+- Values (top 5, ranked) become the first criteria of every new decision. Decision reviews and life-direction decide-by dates reach Do First through `upcomingDeadlines`, never as stored tasks.
+- The istikhara du'a shown in the Decision Desk comes from the shared `dua` collection with "Verify before relying on this."
+
 ## Accessibility and quality
 - Mobile-first (360 px), keyboard-accessible, visible focus, 44 px touch targets, every drag action has a button alternative.
 - `npm test` and `npm run build` must pass with no console errors before every commit.
