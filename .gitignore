@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+dev-dist/
+coverage/
+
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+
+# Personal data — never commit these
+/private/
+/import/
+*.local.json
+journalArchive*.json
+archive.local.json
+*.xlsx
+
+# Editor / OS clutter
+.DS_Store
+*.log
+.vscode/
+.idea/

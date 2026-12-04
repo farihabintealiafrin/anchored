@@ -1,0 +1,241 @@
+import { useState } from 'react';
+import Card from '../../components/ui/Card.jsx';
+import Button from '../../components/ui/Button.jsx';
+import { Field, inputClass } from '../../components/ui/Field.jsx';
+import { useSettings, useRecentlyRemoved } from '../../store/hooks.js';
+import { useStore } from '../../store/index.js';
+import { THEMES } from '../../themes/themes.js';
+import { ROOMS } from '../../config/rooms.js';
+import { METHODS } from '../../lib/prayerTimes.js';
+import { labelFor } from '../../store/schema.js';
+import { supabase } from '../../auth/supabaseClient.js';
+import { wipeThisDevice } from '../../store/persistence.js';
+import { useUi } from '../../components/shell/uiStore.js';
+import TwoStepDevices from './TwoStepDevices.jsx';
+
+function Section({ title, children, note }) {
+  return (
+    <Card>
+      <h2 className="font-heading text-2xl">{title}</h2>
+      {note && <p className="mb-3 text-sm text-muted">{note}</p>}
+      <div className="mt-3 flex flex-col gap-4">{children}</div>
+    </Card>
+  );
+}
+
+function Toggle({ label, checked, onChange, hint }) {
+  return (
+    <label className="flex min-h-11 items-start gap-3">
+      <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--accent)]" checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
+      <span>
+        {label}
+        {hint && <span className="block text-xs text-muted">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+const LATER = [
+  ['Units, currency, protein target, step goal', 7],
+  ['Active-course cap', 5],
+  ['Habit editor and day-mode templates', 2],
+  ['Calm quote editor', 3],
+  ['Du’a editor', 4],
+  ['Private Journal passphrase and auto-lock', 8],
+  ['Reset demo data / load sample data', 9],
+];
+
+export default function Settings() {
+  const s = useSettings();
+  const save = (patch) => useStore.getState().setSingleton('settings', patch);
+  const removed = useRecentlyRemoved();
+  const { open } = useUi();
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  async function signOutEverywhere() {
+    await supabase.auth.signOut({ scope: 'global' });
+  }
+
+  async function signOutAndClear() {
+    await useStore.getState().clearDevice();
+    await supabase.auth.signOut({ scope: 'local' });
+    await wipeThisDevice();
+    window.location.reload();
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="font-heading text-4xl text-[color:var(--shell-text)]">⚙️ Settings</h1>
+
+      <Section title="You">
+        <Field label="Your name" hint="Used in the greeting.">
+          {(id) => <input id={id} className={inputClass} defaultValue={s.name} onBlur={(e) => save({ name: e.target.value.trim() })} />}
+        </Field>
+      </Section>
+
+      <Section title="Look and feel">
+        <Field label="Default theme">
+          {(id) => (
+            <select id={id} className={inputClass} value={s.defaultTheme} onChange={(e) => save({ defaultTheme: e.target.value })}>
+              {Object.entries(THEMES).map(([tid, t]) => (
+                <option key={tid} value={tid}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+        <details>
+          <summary className="cursor-pointer text-sm font-semibold">Theme per room</summary>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            {ROOMS.filter((r) => !r.fixedTheme).map((r) => (
+              <Field key={r.id} label={`${r.icon} ${r.label}`}>
+                {(id) => (
+                  <select
+                    id={id}
+                    className={inputClass}
+                    value={s.themePerRoom[r.id] || ''}
+                    onChange={(e) => save({ themePerRoom: { ...s.themePerRoom, [r.id]: e.target.value } })}
+                  >
+                    <option value="">Same as default</option>
+                    {Object.entries(THEMES).map(([tid, t]) => (
+                      <option key={tid} value={tid}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted">Courage & Clarity always wears Crimson & Gold.</p>
+        </details>
+        <Toggle label="Reduce effects" hint="Plain backgrounds and almost no motion." checked={s.reduceEffects} onChange={(v) => save({ reduceEffects: v })} />
+      </Section>
+
+      <Section title="Rhythm">
+        <Field label="Clock-out time" hint="Thirty minutes before, a gentle banner reminds you.">
+          {(id) => <input id={id} type="time" className={inputClass} value={s.clockOutTime} onChange={(e) => save({ clockOutTime: e.target.value })} />}
+        </Field>
+      </Section>
+
+      <Section title="Prayer times" note="Worked out on your device, no internet needed.">
+        <div className="grid gap-3 md:grid-cols-3">
+          <Field label="City">
+            {(id) => <input id={id} className={inputClass} defaultValue={s.prayer.city} onBlur={(e) => save({ prayer: { ...s.prayer, city: e.target.value } })} />}
+          </Field>
+          <Field label="Latitude">
+            {(id) => (
+              <input id={id} inputMode="decimal" className={inputClass} defaultValue={s.prayer.latitude} onBlur={(e) => save({ prayer: { ...s.prayer, latitude: Number(e.target.value) } })} />
+            )}
+          </Field>
+          <Field label="Longitude">
+            {(id) => (
+              <input id={id} inputMode="decimal" className={inputClass} defaultValue={s.prayer.longitude} onBlur={(e) => save({ prayer: { ...s.prayer, longitude: Number(e.target.value) } })} />
+            )}
+          </Field>
+          <Field label="Method">
+            {(id) => (
+              <select id={id} className={inputClass} value={s.prayer.method} onChange={(e) => save({ prayer: { ...s.prayer, method: e.target.value } })}>
+                {METHODS.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Field label="Asr">
+            {(id) => (
+              <select id={id} className={inputClass} value={s.prayer.madhab} onChange={(e) => save({ prayer: { ...s.prayer, madhab: e.target.value } })}>
+                <option value="Hanafi">Hanafi</option>
+                <option value="Shafi">Shafi'i / standard</option>
+              </select>
+            )}
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Privacy">
+        <Toggle
+          label="Blur when idle"
+          hint="Covers the screen after a few quiet minutes. The app always hides itself in the phone's app switcher."
+          checked={s.privacyBlur}
+          onChange={(v) => save({ privacyBlur: v })}
+        />
+        {s.privacyBlur && (
+          <Field label="Minutes before blurring">
+            {(id) => (
+              <input id={id} type="number" min="1" max="60" className={inputClass} value={s.privacyBlurMinutes} onChange={(e) => save({ privacyBlurMinutes: Number(e.target.value) || 3 })} />
+            )}
+          </Field>
+        )}
+      </Section>
+
+      <Section title="Two-step verification">
+        <TwoStepDevices />
+      </Section>
+
+      <Section title="Backup & import">
+        <Button variant="soft" onClick={() => open('backup')}>
+          Open backup
+        </Button>
+      </Section>
+
+      <Section title="Recently removed" note="Things you remove wait here for 30 days, in case you change your mind.">
+        {removed.length ? (
+          <ul className="flex flex-col gap-2">
+            {removed.slice(0, 50).map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-2">
+                <span className="min-w-0 truncate">
+                  <span className="text-xs text-muted">{labelFor(r.collection)} · </span>
+                  {r.title || r.text || r.name || r.note || 'An item'}
+                </span>
+                <Button variant="quiet" onClick={() => useStore.getState().restore(r.collection, r.id)}>
+                  Bring back
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">Nothing here. Everything is where you left it.</p>
+        )}
+      </Section>
+
+      <Section title="Signing out">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="soft" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
+            Sign out
+          </Button>
+          <Button variant="soft" onClick={signOutEverywhere}>
+            Sign out everywhere
+          </Button>
+          {confirmClear ? (
+            <>
+              <Button onClick={signOutAndClear}>Yes, sign out and clear</Button>
+              <Button variant="ghost" onClick={() => setConfirmClear(false)}>
+                Keep it
+              </Button>
+            </>
+          ) : (
+            <Button variant="soft" onClick={() => setConfirmClear(true)}>
+              Sign out & clear this device
+            </Button>
+          )}
+        </div>
+        <p className="text-sm text-muted">
+          “Clear this device” is for a shared or borrowed computer. Your data stays safe in your account; only this device's copy is removed.
+          Anything not yet synced would be lost, so wait for “Saved · synced” first.
+        </p>
+      </Section>
+
+      <Section title="Coming in later phases">
+        <ul className="list-disc pl-5 text-sm text-muted">
+          {LATER.map(([label, phase]) => (
+            <li key={label}>
+              {label} — phase {phase}
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </div>
+  );
+}

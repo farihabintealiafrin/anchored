@@ -1,0 +1,42 @@
+# Anchored — rules for every future edit
+
+Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored-Master-Prompt.md` (kept in the project, not the repo). Build in the phases it lists, one at a time. Never drop a feature; only improve.
+
+## Voice (every label, empty state, toast and prompt)
+- Warm, soft and direct, like a note she'd write to herself. Never corporate.
+- Never punish: no red "FAILED", no "streak lost", no guilt counters. A missed day: "Rest is part of the rhythm." A broken streak: "Welcome back. Day 1 again is still a day."
+- A habit done at its 2-minute floor counts as done for streaks (shown in a softer shade).
+- Empty states are invitations: "Nothing here yet. Want to write one small thing?"
+- No calorie-shaming or scale-anxiety language anywhere.
+
+## One connected store
+- All data lives in one Zustand store (`src/store/`), one record per item, grouped into collections listed in `src/store/schema.js`.
+- Charts, streaks, totals, progress and lists are worked out by selectors in `src/store/selectors/`. Never store a copy of derived data.
+- Write through the store actions only (`add`, `update`, `upsertKeyed`, `setSingleton`, `remove`, `restore`). They save to IndexedDB and queue the cloud sync.
+- Deletes are soft for 30 days ("Recently removed") with an undo toast.
+
+## Privacy (non-negotiable)
+- Nothing personal in `src/` or anywhere in the repo. Seed data in `src/data/seed/` is templates only.
+- Never commit `.env`, `.env.*`, `/import/`, `/private/`, `*.local.json`, `journalArchive*.json` or `.xlsx` files (all gitignored).
+- The only keys the app uses are `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, from env vars. Never use or ask for the Supabase secret key.
+- Every table has Row Level Security, and every policy requires `user_id = auth.uid()` AND `(auth.jwt() ->> 'aal') = 'aal2'`.
+- Nothing renders and no data loads until the session is `aal2` (`src/auth/AuthGate.jsx`).
+- Private Journal content is encrypted on the device (Web Crypto, PBKDF2 ≥ 600,000 → AES-GCM 256) before it is saved or synced. It is never logged, synced, searched, exported or shown in insights in plain text. All encrypted items use the `vault` collection; `toRow` in `src/store/sync.js` refuses to sync an unencrypted vault record.
+- No analytics or trackers. Third-party calls only when she starts them (Open Library covers, external links).
+- Keep the CSP in `src/config/csp.js` strict. Add an origin only when a feature truly needs it.
+
+## Data changes
+- Any change to a record's shape needs a migration in `src/store/migrations.js`, a bump of `SCHEMA_VERSION`, and a test.
+- Never delete or overwrite user data; prefer additive changes.
+
+## Themes
+- Six themes in `src/themes/themes.js`, each a set of CSS variables. Components use the tokens (`bg-surface`, `text-ink`, `text-muted`, `bg-accent`, `border-line`…), never raw colours.
+- Courage & Clarity always uses Crimson & Gold. Faith defaults to Fajr Dawn. She can set a theme per room.
+- Respect `prefers-reduced-motion` and the "Reduce effects" setting. Motion is slow (200–400 ms) and nothing blinks.
+
+## Accessibility and quality
+- Mobile-first (360 px), keyboard-accessible, visible focus, 44 px touch targets, every drag action has a button alternative.
+- `npm test` and `npm run build` must pass with no console errors before every commit.
+
+## Hosting
+- GitHub Pages only, deployed by `.github/workflows/deploy.yml` on push to `main`. `HashRouter`. Base path set once in `vite.config.js` (`BASE_PATH`).
