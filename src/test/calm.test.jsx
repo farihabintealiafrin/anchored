@@ -202,7 +202,7 @@ describe('Sanctuary, shutdown ritual and evening view', () => {
     expect(selected()).toMatch(/Sound/);
     // Arrow keys on a control (slider, menu, tick box) belong to that control.
     fireEvent.click(screen.getByRole('tab', { name: /Quote/ }));
-    fireEvent.keyDown(screen.getByRole('switch', { name: 'Change slowly on its own' }), { key: 'ArrowRight' });
+    fireEvent.keyDown(screen.getByRole('switch', { name: /Auto/ }), { key: 'ArrowRight' });
     expect(selected()).toMatch(/Quote/);
     // Clicking inside the card keeps it open; clicking the soft background closes it.
     fireEvent.click(card);

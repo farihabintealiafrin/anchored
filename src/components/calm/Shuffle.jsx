@@ -50,10 +50,10 @@ export function ShuffleControls({ what, shuffle, item, collection, auto, onAuto,
         </button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-1.5">
-        <button type="button" role="switch" aria-checked={!!auto} onClick={() => onAuto(!auto)} className={chip(auto)} title="Change slowly on its own">
+        <button type="button" role="switch" aria-checked={!!auto} onClick={() => onAuto(!auto)} className={chip(auto)} aria-label="Auto: change slowly on its own">
           ⟳ Auto
         </button>
-        <button type="button" role="switch" aria-checked={!!favOnly} onClick={() => onFavOnly(!favOnly)} className={chip(favOnly)} title="Only my favourites">
+        <button type="button" role="switch" aria-checked={!!favOnly} onClick={() => onFavOnly(!favOnly)} className={chip(favOnly)}>
           ♥ Only favourites
         </button>
         {onEdit && (
