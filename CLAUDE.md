@@ -78,3 +78,9 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 
 ## Hosting
 - GitHub Pages only, deployed by `.github/workflows/deploy.yml` on push to `main`. `HashRouter`. Base path set once in `vite.config.js` (`BASE_PATH`).
+
+## Home, search and sample data
+- Home's summary comes from `src/store/selectors/insights.js` (`homeInsights`). Cross-room curiosities need at least 5 days on each side and are worded as observations, never verdicts.
+- Global search (Ctrl-K) indexes plain records through `searchIndex` in `src/store/selectors/search.js`. It never reads `vault`, skips private archive entries and shows only the title of a sealed letter.
+- Sample data (`src/data/demo.js`) tags every record `demo: true`, never writes over a date she already has, and `purgeDemo` clears it for good. Editing a sample record clears its tag, so it becomes hers.
+- The skip link focuses `#main` by script (a plain `#main` link would change the HashRouter route). Big overlays (Sanctuary, shutdown ritual, backup) load lazily in `AppShell`. Libraries are split into `react`, `supabase` and `charts` chunks in `vite.config.js`.

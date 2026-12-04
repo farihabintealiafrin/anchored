@@ -18,6 +18,7 @@ export const PAIRS = [
   ['--muted', '--surface'],
   ['--muted', '--surface-2'],
   ['--accent', '--surface'],
+  ['--accent', '--surface-2'], // accent links and labels inside soft tiles
   ['--accent-ink', '--accent'],
   ['--shell-text', '--bg'],
   ['--shell-muted', '--bg'],

@@ -11,7 +11,7 @@ export default function Modal({ open, onClose, title, children, variant = 'cente
     if (!open) return;
     const prev = document.activeElement;
     const el = ref.current;
-    el?.querySelector('input, textarea, select, button, [href]')?.focus();
+    (el?.querySelector('[autofocus], input:not([type=hidden]), textarea, select') || el?.querySelector('button, [href]'))?.focus(); // the first field, not the Close button
     const onKey = (e) => {
       if (e.key === 'Escape') onClose?.();
       if (e.key === 'Tab' && el) {

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import FocusTimer from './FocusTimer.jsx';
 import Welcome from './Welcome.jsx';
@@ -7,14 +7,37 @@ import { Sidebar, BottomBar } from './Nav.jsx';
 import TopBar from './TopBar.jsx';
 import CommandPalette from './CommandPalette.jsx';
 import QuickCapture from './QuickCapture.jsx';
-import CalmSanctuary from './CalmSanctuary.jsx';
-import ShutdownRitual from './ShutdownRitual.jsx';
-import BackupMenu from './BackupMenu.jsx';
+import { useUi } from './uiStore.js';
 import PrivacyScreen from './PrivacyScreen.jsx';
 import VaultGuard from './VaultGuard.jsx';
 import { ClockOutBanner } from './ClockOut.jsx';
 import Toasts from '../ui/Toasts.jsx';
 import MainDecor from './MainDecor.jsx';
+
+// The big overlays load the first time she opens them, so the app starts lighter on a phone.
+const OVERLAYS = {
+  calm: lazy(() => import('./CalmSanctuary.jsx')),
+  shutdown: lazy(() => import('./ShutdownRitual.jsx')),
+  backup: lazy(() => import('./BackupMenu.jsx')),
+};
+
+function Overlay({ name }) {
+  const isOpen = useUi((s) => s[name]);
+  const Comp = OVERLAYS[name];
+  return isOpen ? (
+    <Suspense fallback={null}>
+      <Comp />
+    </Suspense>
+  ) : null;
+}
+
+/** Moves focus to the main content. A plain #main link would change the route under HashRouter. */
+function skipToMain(e) {
+  e.preventDefault();
+  const main = document.getElementById('main');
+  main?.focus();
+  main?.scrollIntoView();
+}
 
 export default function AppShell() {
   useEffect(() => {
@@ -22,7 +45,7 @@ export default function AppShell() {
   }, []);
   return (
     <div className="app-bg flex min-h-dvh">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[90] focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">
+      <a href="#main" onClick={skipToMain} className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[90] focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">
         Skip to content
       </a>
       <MainDecor />
@@ -30,16 +53,16 @@ export default function AppShell() {
       <div id="app-content" className="relative z-[1] flex min-w-0 flex-1 flex-col pb-24 md:pb-8">
         <TopBar />
         <ClockOutBanner />
-        <main id="main" className="anim-rise mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-8">
+        <main id="main" tabIndex={-1} className="anim-rise outline-none mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-8">
           <Outlet />
         </main>
       </div>
       <BottomBar />
       <QuickCapture />
       <CommandPalette />
-      <BackupMenu />
-      <CalmSanctuary />
-      <ShutdownRitual />
+      <Overlay name="backup" />
+      <Overlay name="calm" />
+      <Overlay name="shutdown" />
       <PrivacyScreen />
       <VaultGuard />
       <FocusTimer />
