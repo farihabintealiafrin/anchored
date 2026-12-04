@@ -1,4 +1,4 @@
-# ⚓ Anchored
+# Anchored
 
 *A quiet place to come back to.*
 

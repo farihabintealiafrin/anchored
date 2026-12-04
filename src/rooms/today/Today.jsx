@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RoomHeading } from '../../components/ui/RoomIcon.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
 import DayModeSwitcher from './DayModeSwitcher.jsx';
@@ -24,7 +25,7 @@ export default function Today() {
   if (evening && !peeking) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="font-heading text-4xl text-[color:var(--shell-text)]">🌙 This evening</h1>
+        <RoomHeading icon="Moon">This evening</RoomHeading>
         <EveningView onPeek={() => setPeekedOn(nightKey)} />
       </div>
     );
@@ -34,7 +35,7 @@ export default function Today() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="font-heading text-4xl text-[color:var(--shell-text)]">☀️ Today</h1>
+          <RoomHeading icon="Sun">Today</RoomHeading>
           <p className="text-[color:var(--shell-muted)]">{mode ? `${mode.icon} ${mode.name}` : 'Choose how today feels, and the day will shape itself around it.'}</p>
         </div>
         {peeking && (

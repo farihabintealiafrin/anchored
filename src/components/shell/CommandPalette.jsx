@@ -4,6 +4,7 @@ import Fuse from 'fuse.js';
 import Modal from '../ui/Modal.jsx';
 import { inputClass } from '../ui/Field.jsx';
 import { ROOMS } from '../../config/rooms.js';
+import RoomIcon from '../ui/RoomIcon.jsx';
 import { THEMES } from '../../themes/themes.js';
 import { useUi } from './uiStore.js';
 import { useStore } from '../../store/index.js';
@@ -21,7 +22,7 @@ export default function CommandPalette() {
 
   const commands = useMemo(
     () => [
-      ...ROOMS.map((r) => ({ id: `go-${r.id}`, label: `Go to ${r.label}`, icon: r.icon, run: () => navigate(r.path) })),
+      ...ROOMS.map((r) => ({ id: `go-${r.id}`, label: `Go to ${r.label}`, roomIcon: r.icon, run: () => navigate(r.path) })),
       { id: 'task', label: 'Add a task', icon: '✏️', run: () => open('capture', 'task') },
       { id: 'parking', label: 'Park a thought', icon: '🅿️', run: () => open('capture', 'parking') },
       { id: 'habit', label: 'Log a habit', icon: '✅', run: () => open('capture', 'habit') },
@@ -77,7 +78,7 @@ export default function CommandPalette() {
         {results.map((c) => (
           <li key={c.id}>
             <button onClick={() => choose(c)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-surface-2">
-              <span aria-hidden="true">{c.icon}</span>
+              {c.roomIcon ? <RoomIcon name={c.roomIcon} className="text-accent" /> : <span aria-hidden="true">{c.icon}</span>}
               {c.label}
             </button>
           </li>

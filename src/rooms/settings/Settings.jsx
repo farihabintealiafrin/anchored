@@ -12,6 +12,7 @@ import { supabase } from '../../auth/supabaseClient.js';
 import { wipeThisDevice } from '../../store/persistence.js';
 import { useUi } from '../../components/shell/uiStore.js';
 import TwoStepDevices from './TwoStepDevices.jsx';
+import { RoomHeading } from '../../components/ui/RoomIcon.jsx';
 import ThemePicker from '../../components/ui/ThemePicker.jsx';
 import DayModeTemplates from './DayModeTemplates.jsx';
 import CalmLibrary from '../../components/calm/CalmLibrary.jsx';
@@ -94,7 +95,7 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-heading text-4xl text-[color:var(--shell-text)]">⚙️ Settings</h1>
+      <RoomHeading icon="Settings">Settings</RoomHeading>
 
       <Section title="You">
         <Field label="Your name" hint="Used in the greeting.">
@@ -111,7 +112,7 @@ export default function Settings() {
           <summary className="cursor-pointer text-sm font-semibold">Theme per room</summary>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             {ROOMS.filter((r) => !r.fixedTheme).map((r) => (
-              <Field key={r.id} label={`${r.icon} ${r.label}`}>
+              <Field key={r.id} label={r.label}>
                 {(id) => (
                   <select
                     id={id}

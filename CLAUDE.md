@@ -35,6 +35,8 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Every theme sets `colorScheme` ('light' or 'dark'); `applyTheme` puts it on `<html>` so native controls match.
 - Dropdowns and form controls always take theme colours: `select` uses `--surface-2`/`--text` and its `option`s use `--surface`/`--text` (see `src/styles/index.css`). Never leave a native control on browser defaults. The theme chooser is the swatch picker in `src/components/ui/ThemePicker.jsx`.
 - Every theme must pass WCAG AA (4.5:1) for each text/background pair in `src/lib/contrast.js`. `src/test/contrast.test.js` checks this: when adding or changing a theme colour, run it.
+- Rooms use thin line icons (lucide-react, 1.5px stroke) through `src/components/ui/RoomIcon.jsx`, never emoji. The anchor is `src/components/ui/AnchorIcon.jsx` (currentColor), the same drawing as `public/favicon.svg` and the app icons.
+- Each theme has a sidebar panel (`--panel`, `--panel-bg`, `--panel-edge`, `--brand`) and atmosphere in `src/components/shell/SidebarDecor.jsx`: inline SVG and CSS only, soft, blurred, low-contrast, hidden with "Reduce effects". Sidebar text must pass AA on `--panel`.
 - Respect `prefers-reduced-motion` and the "Reduce effects" setting. Motion is slow (200–400 ms) and nothing blinks.
 
 ## Accessibility and quality

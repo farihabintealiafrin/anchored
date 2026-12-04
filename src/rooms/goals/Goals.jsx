@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import Tabs from '../../components/ui/Tabs.jsx';
+import { RoomHeading } from '../../components/ui/RoomIcon.jsx';
 import GoalsBoard from './GoalsBoard.jsx';
 import HabitsPage from './HabitsPage.jsx';
 import HabitDeepDive from './HabitDeepDive.jsx';
@@ -17,7 +18,7 @@ const TABS = [
 export default function Goals() {
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-heading text-4xl text-[color:var(--shell-text)]">🎯 Goals, Habits & Reviews</h1>
+      <RoomHeading icon="Target">Goals, Habits & Reviews</RoomHeading>
       <Tabs tabs={TABS} />
       <Routes>
         <Route index element={<GoalsBoard />} />

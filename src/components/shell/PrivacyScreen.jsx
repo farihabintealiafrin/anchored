@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSettings } from '../../store/hooks.js';
 import { useIdle } from '../../hooks/useIdle.js';
+import AnchorIcon from '../ui/AnchorIcon.jsx';
 
 /**
  * Hides content when the app goes to the background (so the phone's app-switcher
@@ -33,7 +34,10 @@ export default function PrivacyScreen() {
   if (!covered) return null;
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/30 text-center" aria-hidden={hidden}>
-      <p className="font-heading text-3xl text-[color:var(--shell-text)]">⚓ Resting. Tap to come back.</p>
+      <p className="flex items-center gap-3 font-heading text-3xl text-[color:var(--shell-text)]">
+        <AnchorIcon size={30} />
+        Resting. Tap to come back.
+      </p>
     </div>
   );
 }

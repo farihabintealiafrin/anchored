@@ -245,7 +245,7 @@ describe('Sanctuary, shutdown ritual and evening view', () => {
         <Today />
       </HashRouter>
     );
-    expect(screen.getByText('🌙 This evening')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'This evening' })).toBeTruthy();
     expect(screen.queryByText('Eisenhower Matrix')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Peek anyway' }));
     expect(screen.getByText('Eisenhower Matrix')).toBeTruthy();

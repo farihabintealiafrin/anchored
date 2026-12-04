@@ -18,6 +18,10 @@ export const THEMES = {
       '--ring': '#b8893b',
       '--shell-text': '#f3e9d2',
       '--shell-muted': '#cdb894',
+      '--panel': '#1f150e', // sidebar colour (solid, used for the contrast check)
+      '--panel-bg': 'linear-gradient(180deg, rgba(255,196,120,0.10), transparent 30%), repeating-linear-gradient(92deg, rgba(255,255,255,0.01) 0 2px, transparent 2px 11px), #1f150e',
+      '--panel-edge': '#b8893b',
+      '--brand': '#c99a4a', // the anchor and other line marks on the sidebar
       '--font-heading': "'Cormorant Garamond', 'EB Garamond', Georgia, serif",
       '--font-body': "'Nunito Sans', Inter, system-ui, sans-serif",
     },
@@ -39,6 +43,10 @@ export const THEMES = {
       '--ring': '#4f7360',
       '--shell-text': '#24332a',
       '--shell-muted': '#5a6b5f',
+      '--panel': '#e3ebde', // sidebar colour (solid, used for the contrast check)
+      '--panel-bg': 'rgba(227,235,222,0.8)',
+      '--panel-edge': '#a9bca3',
+      '--brand': '#4f7360', // the anchor and other line marks on the sidebar
       '--font-heading': "'Cormorant Garamond', Georgia, serif",
       '--font-body': "'Nunito Sans', system-ui, sans-serif",
     },
@@ -60,6 +68,10 @@ export const THEMES = {
       '--ring': '#D4AF37',
       '--shell-text': '#f6e9d0',
       '--shell-muted': '#d9bf94',
+      '--panel': '#20050a', // sidebar colour (solid, used for the contrast check)
+      '--panel-bg': 'radial-gradient(ellipse at 30% 20%, rgba(120,20,35,0.35), transparent 60%), #20050a',
+      '--panel-edge': '#D4AF37',
+      '--brand': '#D4AF37', // the anchor and other line marks on the sidebar
       '--font-heading': "'Cormorant Garamond', Georgia, serif",
       '--font-body': "'Nunito Sans', system-ui, sans-serif",
     },
@@ -81,6 +93,10 @@ export const THEMES = {
       '--ring': '#9fb3ff',
       '--shell-text': '#e8e9f5',
       '--shell-muted': '#a9acc9',
+      '--panel': '#0b0d1f', // sidebar colour (solid, used for the contrast check)
+      '--panel-bg': 'linear-gradient(180deg, #0b0d1f, #0e1026)',
+      '--panel-edge': '#2b2f55',
+      '--brand': '#9fb3ff', // the anchor and other line marks on the sidebar
       '--font-heading': "'Cormorant Garamond', Georgia, serif",
       '--font-body': "'Nunito Sans', system-ui, sans-serif",
     },
@@ -102,6 +118,10 @@ export const THEMES = {
       '--ring': '#1c1b19',
       '--shell-text': '#1c1b19',
       '--shell-muted': '#5f5b53',
+      '--panel': '#efe9dc', // sidebar colour (solid, used for the contrast check)
+      '--panel-bg': '#efe9dc',
+      '--panel-edge': '#1c1b19',
+      '--brand': '#1c1b19', // the anchor and other line marks on the sidebar
       '--font-heading': "'Cormorant Garamond', Georgia, serif",
       '--font-body': "'Nunito Sans', system-ui, sans-serif",
     },
@@ -123,6 +143,10 @@ export const THEMES = {
       '--ring': '#8a5f8f',
       '--shell-text': '#3a2d3f',
       '--shell-muted': '#6e5f73',
+      '--panel': '#f6e7e6', // sidebar colour (solid, used for the contrast check)
+      '--panel-bg': 'rgba(255,247,244,0.5)',
+      '--panel-edge': '#e5cfd6',
+      '--brand': '#8a5f8f', // the anchor and other line marks on the sidebar
       '--font-heading': "'Cormorant Garamond', Georgia, serif",
       '--font-body': "'Nunito Sans', system-ui, sans-serif",
     },
