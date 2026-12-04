@@ -4,6 +4,7 @@ import { DAY_MODES } from '../data/seed/dayModes.js';
 import { SEED_HABITS } from '../data/seed/habits.js';
 import { CALM_QUOTES } from '../data/seed/quotes.js';
 import { DUAS } from '../data/seed/duas.js';
+import { DHIKR_PRESETS } from '../data/seed/dhikrPresets.js';
 import { NOTES_FROM_PAST_ME } from '../data/seed/notes.js';
 import { EXAMPLE_GOALS, LEARN_LIST, IDENTITY_EXAMPLES } from '../data/seed/goals.js';
 
@@ -21,6 +22,7 @@ export function seedBasics() {
   s.seedOnce('quote', CALM_QUOTES.map((q, i) => ({ ...q, order: i, favourite: false })));
   s.seedOnce('dua', DUAS.map((d, i) => ({ ...d, order: i, favourite: false })));
   s.seedOnce('noteFromPastMe', NOTES_FROM_PAST_ME);
+  s.seedOnce('dhikrPreset', DHIKR_PRESETS);
 }
 
 /** Called from the welcome flow with the habits she picked. */

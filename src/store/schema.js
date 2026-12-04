@@ -39,6 +39,8 @@ export const KEYED = {
   dayLog: (r) => r.date,
   habitEntry: (r) => r.habitId && r.date && `${r.habitId}:${r.date}`,
   fastLog: (r) => r.date,
+  prayerLog: (r) => r.date && r.prayer && `${r.date}:${r.prayer}`,
+  dhikrCount: (r) => r.date && r.presetId && `${r.date}:${r.presetId}`,
   weeklyReview: (r) => r.weekStart,
   monthlyReflection: (r) => r.month,
 };
@@ -51,7 +53,8 @@ export const COLLECTION_LABELS = {
   task: 'Tasks', dare: 'Dares', wellbeingEntry: 'Well-being entries', bookQuote: 'Book quotes',
   transaction: 'Transactions', quote: 'Calm quotes', noteFromPastMe: 'Notes from past me',
   settings: 'Settings', dayLog: 'Day logs', habit: 'Habits', habitEntry: 'Habit check-ins',
-  goal: 'Goals', letter: 'Letters', archiveEntry: 'Journal archive', vault: 'Private Journal (encrypted)',
+  goal: 'Goals', letter: 'Letters', quranLog: 'Quran log', prayerLog: 'Prayer check-ins', dua: "Du'as & dhikr",
+  dhikrPreset: 'Dhikr presets', dhikrCount: 'Dhikr counts', fastLog: 'Fasts', islamicReflection: 'Islamic reflections', archiveEntry: 'Journal archive', vault: 'Private Journal (encrypted)',
 };
 
 export function labelFor(collection) {

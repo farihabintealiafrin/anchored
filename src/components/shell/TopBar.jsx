@@ -39,7 +39,7 @@ export default function TopBar() {
             {greeting(settings.name, now, { clockedOut, lowEnergy: !!mode?.floorsOn })}
           </p>
           <p className="text-sm text-[color:var(--shell-muted)]">
-            {gregorianLabel(now)} · <span lang="en">{hijriLabel(now)}</span>
+            {gregorianLabel(now)} · <span lang="en">{hijriLabel(now, settings.hijriOffset)}</span>
           </p>
         </div>
         <div className="flex shrink-0 flex-nowrap items-center gap-1" data-testid="topbar-controls">

@@ -4,7 +4,8 @@ import { duaOfTheDay, DUAS, VERIFY_NOTE } from '../../data/seed/duas.js';
 /** The du'a of the day, from her own bank (falls back to the templates before they load). */
 export default function DuaOfTheDay({ date = new Date() }) {
   const bank = useList('dua', 'order');
-  const dua = duaOfTheDay(date, bank.length ? bank : DUAS);
+  const short = (list) => list.filter((d) => !d.long);
+  const dua = duaOfTheDay(date, short(bank.length ? bank : DUAS));
   if (!dua) return <p className="text-sm text-muted">Your du'a bank is empty. Add one that comforts you in the Sanctuary.</p>;
   return (
     <div>

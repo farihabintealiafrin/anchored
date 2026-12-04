@@ -10,6 +10,7 @@ const BUILT = {
   home: Home,
   today: lazy(() => import('./rooms/today/Today.jsx')),
   goals: lazy(() => import('./rooms/goals/Goals.jsx')),
+  faith: lazy(() => import('./rooms/faith/Faith.jsx')),
   settings: lazy(() => import('./rooms/settings/Settings.jsx')),
 };
 

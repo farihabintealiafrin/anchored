@@ -17,6 +17,7 @@ export default function FocusCard() {
 
   function start() {
     const [kind, id] = link.split(':');
+    if (kind === 'quran') return useFocus.getState().start({ minutes, link: { kind: 'quran', label: 'Quran' } });
     const label = kind === 'task' ? tasks.find((t) => t.id === id)?.title : kind === 'habit' ? habits.find((h) => h.id === id)?.name : 'Focus';
     useFocus.getState().start({ minutes, link: kind ? { kind, id, label } : { kind: 'other', label: 'Focus' } });
   }
@@ -30,6 +31,7 @@ export default function FocusCard() {
           {(id) => (
             <select id={id} className={`${inputClass} max-w-64`} value={link} onChange={(e) => setLink(e.target.value)}>
               <option value="">Just focus</option>
+              <option value="quran">Quran (minutes go to your Quran log)</option>
               <optgroup label="Tasks">
                 {tasks.map((t) => (
                   <option key={t.id} value={`task:${t.id}`}>
