@@ -62,7 +62,6 @@ function VoiceChoice() {
 }
 
 const LATER = [
-  ['Private Journal passphrase and auto-lock', 8],
   ['Reset demo data / load sample data', 9],
 ];
 
@@ -277,6 +276,12 @@ export default function Settings() {
             )}
           </Field>
         )}
+      </Section>
+
+      <Section title="Private Journal" note="Passphrase, auto-lock, passkeys and the recovery sheet live inside the Private Journal, so they are only changed while it is open.">
+        <Link to="/private" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+          Open the Private Journal
+        </Link>
       </Section>
 
       <Section title="Two-step verification">

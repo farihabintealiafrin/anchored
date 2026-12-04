@@ -339,3 +339,21 @@ html[data-effects='reduced'] .sidebar-panel {
     opacity: 0.06;
   }
 }
+
+/* Printing the Private Journal recovery sheet: only the sheet shows. */
+@media print {
+  body.printing-sheet * {
+    visibility: hidden !important;
+  }
+  body.printing-sheet .print-sheet,
+  body.printing-sheet .print-sheet * {
+    visibility: visible !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+  body.printing-sheet .print-sheet {
+    position: absolute;
+    inset: 0;
+    padding: 2rem;
+  }
+}

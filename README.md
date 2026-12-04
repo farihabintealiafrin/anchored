@@ -36,6 +36,24 @@ Open the site, sign in, and scan the QR code with Google Authenticator, Microsof
 ## Backups
 Header **💾 Backup**: export everything as JSON, export CSVs, or import a backup (merge or replace, with a preview first). A gentle dot appears when it's been 7 days.
 
+## Import your old journals
+You can bring old journals from Word, Google Docs, Penzu, Dabble Me, Google Keep or Thyself into **Heart → Journal archive**.
+
+1. Export your journals as `.docx`, `.txt`, `.md` or `.csv` files.
+2. On your computer, put them in a folder called `import` inside this project. That folder is never committed.
+3. Run `python3 scripts/compile-archive.py`. You can add `--source "Penzu"`, `--era "Year one"` or `--private` if you like.
+4. It splits entries on date headings like `2023-08-22` and writes `archive.local.json`, which is never committed either.
+5. In Anchored, open **Heart → Journal archive → Import your journals** and choose that file. You'll see a preview before anything is saved.
+
+Entries marked private go straight into the **Private Journal**, encrypted on your device, so unlock it before you import. Anchored can also read a plain JSON, CSV or Markdown file directly.
+
+## Private Journal
+The Private Journal is locked with its own passphrase, separate from your sign-in.
+- Entries are encrypted on your device before they are saved or synced, using PBKDF2 with 600,000 rounds, then AES-GCM 256 with a new random IV for each entry.
+- The passphrase is never stored or sent anywhere, so **it can't be recovered**. Write it on paper.
+- The journal locks after a few quiet minutes, when you leave the app, and when you sign out.
+- Backups keep the Private Journal encrypted.
+
 ## Running it on a computer (optional)
 ```bash
 npm install

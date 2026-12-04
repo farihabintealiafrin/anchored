@@ -11,6 +11,7 @@ import CalmSanctuary from './CalmSanctuary.jsx';
 import ShutdownRitual from './ShutdownRitual.jsx';
 import BackupMenu from './BackupMenu.jsx';
 import PrivacyScreen from './PrivacyScreen.jsx';
+import VaultGuard from './VaultGuard.jsx';
 import { ClockOutBanner } from './ClockOut.jsx';
 import Toasts from '../ui/Toasts.jsx';
 import MainDecor from './MainDecor.jsx';
@@ -40,6 +41,7 @@ export default function AppShell() {
       <CalmSanctuary />
       <ShutdownRitual />
       <PrivacyScreen />
+      <VaultGuard />
       <FocusTimer />
       <Welcome />
       <Toasts />
