@@ -1,0 +1,85 @@
+import { useCallback, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Fuse from 'fuse.js';
+import Modal from '../ui/Modal.jsx';
+import { inputClass } from '../ui/Field.jsx';
+import { ROOMS } from '../../config/rooms.js';
+import { THEMES } from '../../themes/themes.js';
+import { useUi } from './uiStore.js';
+import { useStore } from '../../store/index.js';
+import { useHotkey } from '../../hooks/useHotkey.js';
+import { toast } from '../ui/toastStore.js';
+
+/** ⌘/Ctrl-K: jump to a room, add a task, log a habit, start a focus timer, and more. */
+export default function CommandPalette() {
+  const { palette, open, close } = useUi();
+  const navigate = useNavigate();
+  const [q, setQ] = useState('');
+  const toggle = useCallback(() => (useUi.getState().palette ? close('palette') : open('palette')), [open, close]);
+  useHotkey('k', toggle);
+
+  const commands = useMemo(
+    () => [
+      ...ROOMS.map((r) => ({ id: `go-${r.id}`, label: `Go to ${r.label}`, icon: r.icon, run: () => navigate(r.path) })),
+      { id: 'task', label: 'Add a task', icon: '✏️', run: () => open('capture', 'task') },
+      { id: 'parking', label: 'Park a thought', icon: '🅿️', run: () => open('capture', 'parking') },
+      { id: 'habit', label: 'Log a habit', icon: '✅', run: () => open('capture', 'habit') },
+      { id: 'focus', label: 'Start a focus timer', icon: '⏳', run: () => toast({ message: 'The focus timer arrives with Today in the next phase.' }) },
+      { id: 'calm', label: 'Open Calm', icon: '🌿', run: () => open('calm') },
+      { id: 'backup', label: 'Back up my data', icon: '💾', run: () => open('backup') },
+      ...Object.entries(THEMES).map(([id, t]) => ({
+        id: `theme-${id}`,
+        label: `Theme: ${t.label}`,
+        icon: '🎨',
+        run: () => useStore.getState().setSingleton('settings', { defaultTheme: id }),
+      })),
+    ],
+    [navigate, open]
+  );
+
+  const fuse = useMemo(() => new Fuse(commands, { keys: ['label'], threshold: 0.4 }), [commands]);
+  const results = q.trim() ? fuse.search(q).map((r) => r.item) : commands.slice(0, 12);
+  const looksLikeTask = q.trim().length > 2 && !results.length;
+
+  function choose(cmd) {
+    close('palette');
+    setQ('');
+    cmd.run();
+  }
+
+  function onSubmit(e) {
+    e.preventDefault();
+    if (results[0]) return choose(results[0]);
+    if (looksLikeTask) {
+      useStore.getState().add('task', { title: q.trim(), list: 'today', done: false });
+      toast({ message: 'Added to today. One thing at a time.' });
+      close('palette');
+      setQ('');
+    }
+  }
+
+  return (
+    <Modal open={palette} onClose={() => close('palette')} title="Where to?">
+      <form onSubmit={onSubmit}>
+        <input
+          className={inputClass}
+          placeholder="Type a room, an action, or a new task…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          aria-label="Search rooms and actions"
+        />
+      </form>
+      <ul className="mt-3 flex flex-col gap-1" role="listbox" aria-label="Results">
+        {results.map((c) => (
+          <li key={c.id}>
+            <button onClick={() => choose(c)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-surface-2">
+              <span aria-hidden="true">{c.icon}</span>
+              {c.label}
+            </button>
+          </li>
+        ))}
+        {looksLikeTask && <li className="px-3 py-2 text-sm text-muted">Press Enter to add “{q.trim()}” as a task for today.</li>}
+      </ul>
+    </Modal>
+  );
+}

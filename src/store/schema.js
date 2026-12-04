@@ -1,0 +1,56 @@
+// The shape of Anchored's data. Bump SCHEMA_VERSION and add a migration in
+// migrations.js whenever a record's shape changes. Never remove a collection.
+export const SCHEMA_VERSION = 1;
+
+export const COLLECTIONS = [
+  // Shared
+  'settings', 'dayLog', 'quote', 'noteFromPastMe',
+  // Today
+  'dayModeTemplate', 'timeBlock', 'task', 'bundlePair', 'focusSession',
+  // Goals, habits & reviews
+  'goal', 'milestone', 'goalChangeLog', 'takeaway', 'learnItem', 'identityStatement',
+  'habit', 'habitEntry', 'weeklyReview', 'monthlyReflection',
+  // Faith
+  'quranLog', 'quranBookmark', 'prayerLog', 'dua', 'dhikrPreset', 'dhikrCount', 'fastLog',
+  'islamicReflection',
+  // Mind & learning
+  'prepApp', 'application', 'testPlan', 'practiceScore', 'programme', 'compassState',
+  'readinessItem', 'researchNote', 'document', 'lorRequest', 'course', 'module',
+  'studySession', 'debate', 'book', 'shelf', 'bookQuote', 'readingSession',
+  // Courage & clarity
+  'dare', 'dareIdea', 'value', 'decision', 'lifeDirection',
+  // Body, home & money
+  'bodyLog', 'cycle', 'measurement', 'exerciseTemplate', 'workoutTemplate', 'workout',
+  'meal', 'mealPlanWeek', 'groceryItem', 'pantryItem', 'budgetCategory', 'budgetMonth',
+  'transaction', 'savingsGoal',
+  // Heart
+  'person', 'letter', 'appreciationPost', 'wellbeingEntry', 'strength', 'strengthCheck',
+  'connectionNudge', 'reflection', 'archiveEntry',
+  // Private Journal (encrypted on the device; arrives in Phase 8)
+  'vault', 'vaultMeta',
+];
+
+// Collections with exactly one record per account.
+export const SINGLETONS = ['settings', 'quranBookmark', 'compassState', 'vaultMeta'];
+
+// Collections with one record per key (e.g. one dayLog per date).
+export const KEYED = { dayLog: 'date' };
+
+// Collections whose rows are always encrypted before leaving the device.
+export const ENCRYPTED_COLLECTIONS = ['vault'];
+
+// Human labels for backup, CSV export and "Recently removed".
+export const COLLECTION_LABELS = {
+  task: 'Tasks', dare: 'Dares', wellbeingEntry: 'Well-being entries', bookQuote: 'Book quotes',
+  transaction: 'Transactions', quote: 'Calm quotes', noteFromPastMe: 'Notes from past me',
+  settings: 'Settings', dayLog: 'Day logs', habit: 'Habits', habitEntry: 'Habit check-ins',
+  goal: 'Goals', letter: 'Letters', archiveEntry: 'Journal archive', vault: 'Private Journal (encrypted)',
+};
+
+export function labelFor(collection) {
+  return COLLECTION_LABELS[collection] || collection.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
+}
+
+export function emptyCollections() {
+  return Object.fromEntries(COLLECTIONS.map((c) => [c, {}]));
+}

@@ -1,0 +1,31 @@
+// Change the name or tagline here and the whole app follows.
+export const APP_NAME = 'Anchored';
+export const TAGLINE = 'A quiet place to come back to.';
+
+// Gentle defaults. Everything here can be changed in Settings.
+export const DEFAULT_SETTINGS = {
+  name: '',
+  defaultTheme: 'oxford',
+  themePerRoom: { faith: 'fajr' },
+  reduceEffects: false,
+  clockOutTime: '21:30',
+  prayer: {
+    city: 'Dhaka',
+    latitude: 23.8103,
+    longitude: 90.4125,
+    method: 'Karachi',
+    madhab: 'Hanafi',
+  },
+  units: 'metric',
+  currency: 'BDT',
+  currencySymbol: '৳',
+  proteinTarget: { min: 90, max: 110 },
+  stepGoal: 7000,
+  activeCourseCap: 3,
+  privacyBlur: false,
+  privacyBlurMinutes: 3,
+  autoLockMinutes: 5,
+};
+
+export const BACKUP_REMINDER_DAYS = 7;
+export const SOFT_DELETE_DAYS = 30;

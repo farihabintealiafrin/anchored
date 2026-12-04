@@ -1,0 +1,65 @@
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { VitePWA } from 'vite-plugin-pwa';
+import { buildCsp } from './src/config/csp.js';
+
+// The one place to change the site's path. On GitHub Pages it's the repo name.
+// For a custom domain later, change this to '/'.
+export const BASE_PATH = '/anchored/';
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
+
+  return {
+    base: BASE_PATH,
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        // Strict Content-Security-Policy, added only to the built site
+        // (the dev server needs inline scripts for hot reload).
+        name: 'anchored-csp',
+        apply: 'build',
+        transformIndexHtml(html) {
+          const csp = buildCsp(env.VITE_SUPABASE_URL);
+          return html.replace(
+            '<!--CSP-->',
+            `<meta http-equiv="Content-Security-Policy" content="${csp}" />`
+          );
+        },
+      },
+      VitePWA({
+        registerType: 'autoUpdate',
+        injectRegister: 'script',
+        includeAssets: ['favicon.svg', 'robots.txt', 'apple-touch-icon.png'],
+        manifest: {
+          name: 'Anchored',
+          short_name: 'Anchored',
+          description: 'A quiet place to come back to.',
+          start_url: BASE_PATH,
+          scope: BASE_PATH,
+          display: 'standalone',
+          background_color: '#f6f1e7',
+          theme_color: '#3b2a20',
+          icons: [
+            { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
+            { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
+            { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          ],
+        },
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+          navigateFallback: `${BASE_PATH}index.html`,
+          // No runtimeCaching on purpose: replies from Supabase (your private data)
+          // are never stored in the service worker cache.
+        },
+      }),
+    ],
+    test: {
+      environment: 'jsdom',
+      setupFiles: ['./src/test/setup.js'],
+      include: ['src/**/*.test.{js,jsx}'],
+    },
+  };
+});

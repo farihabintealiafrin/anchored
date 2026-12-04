@@ -1,0 +1,35 @@
+import { Outlet } from 'react-router-dom';
+import { Sidebar, BottomBar } from './Nav.jsx';
+import TopBar from './TopBar.jsx';
+import CommandPalette from './CommandPalette.jsx';
+import QuickCapture from './QuickCapture.jsx';
+import CalmSanctuary from './CalmSanctuary.jsx';
+import BackupMenu from './BackupMenu.jsx';
+import PrivacyScreen from './PrivacyScreen.jsx';
+import { ClockOutBanner } from './ClockOut.jsx';
+import Toasts from '../ui/Toasts.jsx';
+
+export default function AppShell() {
+  return (
+    <div className="app-bg flex min-h-dvh">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[90] focus:rounded-full focus:bg-surface focus:px-4 focus:py-2">
+        Skip to content
+      </a>
+      <Sidebar />
+      <div id="app-content" className="flex min-w-0 flex-1 flex-col pb-24 md:pb-8">
+        <TopBar />
+        <ClockOutBanner />
+        <main id="main" className="anim-rise mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-8">
+          <Outlet />
+        </main>
+      </div>
+      <BottomBar />
+      <QuickCapture />
+      <CommandPalette />
+      <BackupMenu />
+      <CalmSanctuary />
+      <PrivacyScreen />
+      <Toasts />
+    </div>
+  );
+}
