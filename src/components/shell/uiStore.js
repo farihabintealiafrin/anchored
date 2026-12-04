@@ -1,10 +1,11 @@
-// Which overlays are open (palette, quick capture, calm, backup). Not saved anywhere.
+// Which overlays are open (palette, quick capture, calm, shutdown ritual, backup). Not saved anywhere.
 import { create } from 'zustand';
 
 export const useUi = create((set) => ({
   palette: false,
   capture: null, // null or the capture type to open with
   calm: false,
+  shutdown: false,
   backup: false,
   navMore: false,
   open: (key, value = true) => set({ [key]: value }),

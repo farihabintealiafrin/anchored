@@ -12,7 +12,10 @@ import { supabase } from '../../auth/supabaseClient.js';
 import { wipeThisDevice } from '../../store/persistence.js';
 import { useUi } from '../../components/shell/uiStore.js';
 import TwoStepDevices from './TwoStepDevices.jsx';
+import ThemePicker from '../../components/ui/ThemePicker.jsx';
 import DayModeTemplates from './DayModeTemplates.jsx';
+import CalmLibrary from '../../components/calm/CalmLibrary.jsx';
+import { useVoices, NO_VOICE } from '../../components/calm/SlowVoice.jsx';
 import { Link } from 'react-router-dom';
 
 function Section({ title, children, note }) {
@@ -37,11 +40,29 @@ function Toggle({ label, checked, onChange, hint }) {
   );
 }
 
+function VoiceChoice() {
+  const { voices, voice, choose, ready, available } = useVoices();
+  if (!ready) return null;
+  if (!available) return <p className="text-sm text-muted">{NO_VOICE}</p>;
+  return (
+    <Field label="Slow voice" hint="The voice that reads in the Sanctuary. Remembered on this device only.">
+      {(id) => (
+        <select id={id} className={inputClass} value={voice?.voiceURI || ''} onChange={(e) => choose(e.target.value)}>
+          {voices.map((v) => (
+            <option key={v.voiceURI} value={v.voiceURI}>
+              {v.name} ({v.lang})
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  );
+}
+
 const LATER = [
   ['Units, currency, protein target, step goal', 7],
   ['Active-course cap', 5],
-  ['Calm quote editor', 3],
-  ['Du’a editor', 4],
+  ['Du’a bank in the Faith room (categories, counter)', 4],
   ['Private Journal passphrase and auto-lock', 8],
   ['Reset demo data / load sample data', 9],
 ];
@@ -75,17 +96,10 @@ export default function Settings() {
       </Section>
 
       <Section title="Look and feel">
-        <Field label="Default theme">
-          {(id) => (
-            <select id={id} className={inputClass} value={s.defaultTheme} onChange={(e) => save({ defaultTheme: e.target.value })}>
-              {Object.entries(THEMES).map(([tid, t]) => (
-                <option key={tid} value={tid}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
+        <div>
+          <p className="mb-1 text-sm font-semibold">Default theme</p>
+          <ThemePicker value={s.defaultTheme} onChange={(id) => save({ defaultTheme: id })} label="Default theme" />
+        </div>
         <details>
           <summary className="cursor-pointer text-sm font-semibold">Theme per room</summary>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -121,9 +135,14 @@ export default function Settings() {
       </Section>
 
       <Section title="Rhythm">
-        <Field label="Clock-out time" hint="Thirty minutes before, a gentle banner reminds you.">
+        <Field label="Clock-out time" hint="Thirty minutes before, a gentle banner reminds you. After it, Today turns into its evening view.">
           {(id) => <input id={id} type="time" className={inputClass} value={s.clockOutTime} onChange={(e) => save({ clockOutTime: e.target.value })} />}
         </Field>
+      </Section>
+
+      <Section title="Calm Sanctuary" note="Your quotes, du'as and Notes from past me. Edit the templates, or add your own.">
+        <CalmLibrary />
+        <VoiceChoice />
       </Section>
 
       <Section title="Habits" note="Add, edit, reorder or rest habits, with their floors, stacks and four laws.">

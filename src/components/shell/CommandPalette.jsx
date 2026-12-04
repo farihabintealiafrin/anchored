@@ -28,7 +28,8 @@ export default function CommandPalette() {
       { id: 'focus', label: 'Start a focus timer (25 min)', icon: '⏳', run: () => (useFocus.getState().running ? toast({ message: 'A timer is already running.' }) : useFocus.getState().start({ minutes: 25 })) },
       { id: 'review', label: 'Weekly review', icon: '🌿', run: () => navigate('/goals/reviews') },
       { id: 'deep', label: 'Habit deep dive', icon: '📈', run: () => navigate('/goals/deep-dive') },
-      { id: 'calm', label: 'Open Calm', icon: '🌿', run: () => open('calm') },
+      { id: 'calm', label: 'Open the Calm Sanctuary', icon: '🌿', run: () => open('calm') },
+      { id: 'shutdown', label: 'Shutdown ritual (clock out)', icon: '🌙', run: () => open('shutdown') },
       { id: 'backup', label: 'Back up my data', icon: '💾', run: () => open('backup') },
       ...Object.entries(THEMES).map(([id, t]) => ({
         id: `theme-${id}`,

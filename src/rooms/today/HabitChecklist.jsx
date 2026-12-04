@@ -76,15 +76,17 @@ function HabitRow({ habit, today, ctx, floorsOn }) {
 }
 
 /** Today's habits as quick checks. Hold (or tap "Floor") for the 2-minute version. */
-export default function HabitChecklist() {
+export default function HabitChecklist({ filter, empty } = {}) {
   const today = useToday();
-  const habits = useHabits();
+  const all = useHabits();
+  const habits = filter ? all.filter(filter) : all;
   const ctx = useHabitContext();
   const mode = useTodayMode();
   const floorsOn = !!mode?.floorsOn;
   const shown = habits.filter((h) => isScheduled(h, today) && !isExcused(h, today, ctx));
   const excused = habits.filter((h) => isExcused(h, today, ctx));
 
+  if (!habits.length && empty) return <p className="text-sm text-muted">{empty}</p>;
   if (!habits.length) return <p className="text-muted">No habits yet. Add one in Goals & Habits, and it will appear here.</p>;
   return (
     <div className="flex flex-col gap-2">

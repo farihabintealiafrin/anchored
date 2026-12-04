@@ -4,7 +4,7 @@ import { useSettings, useList } from '../../store/hooks.js';
 import { useNextPrayer } from '../../hooks/useNextPrayer.js';
 import { useToday, useTodayMode } from '../../store/useDerived.js';
 import { countdownLabel } from '../../lib/dates.js';
-import { duaOfTheDay, VERIFY_NOTE } from '../../data/seed/duas.js';
+import DuaOfTheDay from './DuaOfTheDay.jsx';
 import { useStore } from '../../store/index.js';
 
 export default function FaithStrip() {
@@ -13,7 +13,6 @@ export default function FaithStrip() {
   const today = useToday();
   const mode = useTodayMode();
   const quran = useList('quranLog').filter((q) => q.date === today);
-  const dua = duaOfTheDay(new Date());
 
   return (
     <Card>
@@ -39,17 +38,7 @@ export default function FaithStrip() {
             </Button>
           )}
         </div>
-        <div>
-          <p className="text-xs uppercase tracking-widest text-muted">Du'a of the day</p>
-          <p className="font-arabic text-xl leading-loose" lang="ar" dir="rtl">
-            {dua.arabic}
-          </p>
-          <p className="text-sm italic">{dua.transliteration}</p>
-          <p className="text-sm">{dua.meaning}</p>
-          <p className="text-xs text-muted">
-            {dua.source} · {VERIFY_NOTE}
-          </p>
-        </div>
+        <DuaOfTheDay />
       </div>
     </Card>
   );

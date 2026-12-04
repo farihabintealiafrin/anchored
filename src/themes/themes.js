@@ -2,6 +2,7 @@
 // Components only ever use the tokens, so a theme switch is instant.
 export const THEMES = {
   oxford: {
+    colorScheme: 'light',
     label: 'Candlelit Oxford Library',
     tokens: {
       '--bg': '#2a1d16',
@@ -22,6 +23,7 @@ export const THEMES = {
     },
   },
   botanical: {
+    colorScheme: 'light',
     label: 'Serene Botanical Sanctuary',
     tokens: {
       '--bg': '#e7ece3',
@@ -42,6 +44,7 @@ export const THEMES = {
     },
   },
   crimson: {
+    colorScheme: 'dark',
     label: 'Crimson & Gold Atelier',
     tokens: {
       '--bg': '#2a070d',
@@ -62,6 +65,7 @@ export const THEMES = {
     },
   },
   midnight: {
+    colorScheme: 'dark',
     label: 'Midnight Starlight Focus',
     tokens: {
       '--bg': '#12142a',
@@ -82,6 +86,7 @@ export const THEMES = {
     },
   },
   paper: {
+    colorScheme: 'light',
     label: 'Minimal Daylight Paper',
     tokens: {
       '--bg': '#f7f5f0',
@@ -102,6 +107,7 @@ export const THEMES = {
     },
   },
   fajr: {
+    colorScheme: 'light',
     label: 'Fajr Dawn',
     tokens: {
       '--bg': '#f3dfe0',

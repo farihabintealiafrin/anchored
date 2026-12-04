@@ -2,6 +2,9 @@
 import { useStore } from './index.js';
 import { DAY_MODES } from '../data/seed/dayModes.js';
 import { SEED_HABITS } from '../data/seed/habits.js';
+import { CALM_QUOTES } from '../data/seed/quotes.js';
+import { DUAS } from '../data/seed/duas.js';
+import { NOTES_FROM_PAST_ME } from '../data/seed/notes.js';
 import { EXAMPLE_GOALS, LEARN_LIST, IDENTITY_EXAMPLES } from '../data/seed/goals.js';
 
 export function seedBasics() {
@@ -15,6 +18,9 @@ export function seedBasics() {
     DAY_MODES.flatMap((m) => m.blocks.map(([start, end, label], i) => ({ seedKey: `${m.key}-${i}`, modeKey: m.key, date: null, start, end, label, order: i })))
   );
   s.seedOnce('learnItem', LEARN_LIST);
+  s.seedOnce('quote', CALM_QUOTES.map((q, i) => ({ ...q, order: i, favourite: false })));
+  s.seedOnce('dua', DUAS.map((d, i) => ({ ...d, order: i, favourite: false })));
+  s.seedOnce('noteFromPastMe', NOTES_FROM_PAST_ME);
 }
 
 /** Called from the welcome flow with the habits she picked. */
