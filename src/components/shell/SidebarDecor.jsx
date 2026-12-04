@@ -125,15 +125,3 @@ export default function SidebarDecor() {
     </div>
   );
 }
-
-/** The paper theme's printed fleuron (❦, drawn as SVG), shown just under the name. */
-export function Fleuron() {
-  return (
-    <svg className="sidebar-fleuron" viewBox="0 0 64 32" aria-hidden="true" focusable="false">
-      {/* A hedera leaf on its side, with a curling stem, like a printer's ❦ */}
-      <path d="M30 16 C 26 8, 32 2, 40 4 C 48 6, 54 12, 58 16 C 54 20, 48 26, 40 28 C 32 30, 26 24, 30 16 Z" fill="currentColor" />
-      <path d="M34 16 L 52 16" stroke="var(--panel)" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M30 16 C 20 16, 12 14, 10 9 C 8.5 4.5, 14 3, 15 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
