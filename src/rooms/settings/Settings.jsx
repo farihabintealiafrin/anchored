@@ -19,6 +19,60 @@ import DayModeTemplates from './DayModeTemplates.jsx';
 import CalmLibrary from '../../components/calm/CalmLibrary.jsx';
 import { useVoices, NO_VOICE } from '../../components/calm/SlowVoice.jsx';
 import { Link, useSearchParams } from 'react-router-dom';
+import { loadSampleData, clearSampleData, hasSampleData } from '../../data/demo.js';
+import { toast } from '../../components/ui/toastStore.js';
+import { useToday } from '../../store/useDerived.js';
+
+/** Load or clear made-up sample data, to see the charts before her own logs fill them. */
+function SampleData() {
+  const loaded = useStore((st) => hasSampleData(st.collections));
+  const today = useToday();
+  const [confirm, setConfirm] = useState(false);
+  return (
+    <Section
+      title="Sample data"
+      id="sample-data"
+      note="Six weeks of made-up logs, so you can see how charts, streaks and the home insights look. Days you have already logged are never touched, and clearing removes only the sample."
+    >
+      {loaded ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {confirm ? (
+            <>
+              <Button
+                onClick={() => {
+                  const n = clearSampleData();
+                  setConfirm(false);
+                  toast({ message: `Sample data cleared (${n} items). Everything of yours is just as it was.` });
+                }}
+              >
+                Yes, clear sample data
+              </Button>
+              <Button variant="ghost" onClick={() => setConfirm(false)}>
+                Keep it for now
+              </Button>
+            </>
+          ) : (
+            <Button variant="soft" onClick={() => setConfirm(true)}>
+              Clear sample data
+            </Button>
+          )}
+          <p className="w-full text-sm text-muted">Anything sample you edited has become yours and stays.</p>
+        </div>
+      ) : (
+        <Button
+          variant="soft"
+          className="self-start"
+          onClick={() => {
+            const n = loadSampleData(today);
+            toast({ message: `Sample data loaded (${n} items). Have a wander, then clear it here whenever you like.` });
+          }}
+        >
+          Load sample data
+        </Button>
+      )}
+    </Section>
+  );
+}
 
 function Section({ title, children, note, id }) {
   return (
@@ -60,10 +114,6 @@ function VoiceChoice() {
     </Field>
   );
 }
-
-const LATER = [
-  ['Reset demo data / load sample data', 9],
-];
 
 export default function Settings() {
   const s = useSettings();
@@ -341,15 +391,7 @@ export default function Settings() {
         </p>
       </Section>
 
-      <Section title="Coming in later phases">
-        <ul className="list-disc pl-5 text-sm text-muted">
-          {LATER.map(([label, phase]) => (
-            <li key={label}>
-              {label} — phase {phase}
-            </li>
-          ))}
-        </ul>
-      </Section>
+      <SampleData />
     </div>
   );
 }

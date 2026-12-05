@@ -13,8 +13,22 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: BASE_PATH,
-    // Charts (Recharts) make the Goals room about 500 kB; it loads only when that room opens.
-    build: { chunkSizeWarningLimit: 600 },
+    // Libraries get their own files, so an app update doesn't make her phone download
+    // React or Supabase again. Charts load only when a room with a chart opens.
+    build: {
+      chunkSizeWarningLimit: 600,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/, priority: 30 },
+              { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/, priority: 20 },
+              { name: 'charts', test: /node_modules[\\/](recharts|d3-[a-z-]+|victory-vendor|decimal\.js-light|es-toolkit|immer|reselect|@reduxjs|react-redux|redux)[\\/]/, priority: 10 },
+            ],
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       tailwindcss(),

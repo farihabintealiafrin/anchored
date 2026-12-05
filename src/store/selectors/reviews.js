@@ -57,6 +57,7 @@ export function onThisDay(collections, today) {
   for (const [c, dateOf, textOf] of sources) {
     for (const r of liveOf(collections, c)) {
       if (r.private) continue;
+      if (c === 'letter' && r.kind === 'future' && r.sealed && r.openOn > today) continue; // still sealed
       const d = dateOf(r);
       if (d && d.slice(5) === md && d.slice(0, 4) < year) out.push({ collection: c, date: d, text: textOf(r), id: r.id });
     }

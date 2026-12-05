@@ -12,6 +12,9 @@ import { toast } from '../components/ui/toastStore.js';
 let device = null;
 let sync = null;
 
+// Once she edits a sample record, it is hers: clearing sample data leaves it alone.
+const ownIt = (current, patch) => (current.demo && !('demo' in patch) ? { ...patch, demo: false } : patch);
+
 export const useStore = create((set, get) => ({
   status: 'idle', // idle → loading → ready
   userId: null,
@@ -77,7 +80,7 @@ export const useStore = create((set, get) => ({
   update(collection, id, patch) {
     const current = get().collections[collection]?.[id];
     if (!current) return null;
-    const rec = patchRecord(current, patch);
+    const rec = patchRecord(current, ownIt(current, patch));
     commit([rec]);
     return rec;
   },
@@ -86,7 +89,7 @@ export const useStore = create((set, get) => ({
   upsertKeyed(collection, key, patch) {
     const id = keyedId(get().userId, collection, key);
     const current = get().collections[collection]?.[id];
-    const rec = current ? patchRecord(restored(current), patch) : makeRecord(collection, patch, { id });
+    const rec = current ? patchRecord(restored(current), ownIt(current, patch)) : makeRecord(collection, patch, { id });
     commit([rec]);
     return rec;
   },
@@ -148,6 +151,27 @@ export const useStore = create((set, get) => ({
     });
     device?.removeRecords(list);
     sync?.enqueue(list, { purge: true });
+  },
+
+  /**
+   * Clears sample data for good (records tagged `demo: true`). Sample data is never hers,
+   * so it skips "Recently removed". Anything she edited lost its demo tag and stays.
+   */
+  purgeDemo() {
+    const list = [];
+    for (const byId of Object.values(get().collections)) for (const r of Object.values(byId || {})) if (r.demo === true) list.push(r);
+    if (!list.length) return 0;
+    set((s) => {
+      const next = { ...s.collections };
+      for (const r of list) {
+        next[r.collection] = { ...next[r.collection] };
+        delete next[r.collection][r.id];
+      }
+      return { collections: next };
+    });
+    device?.removeRecords(list);
+    sync?.enqueue(list, { purge: true });
+    return list.length;
   },
 
   /** Writes many records at once (used by import). */

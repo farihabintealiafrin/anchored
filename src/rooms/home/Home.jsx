@@ -6,8 +6,9 @@ import { useList, useSettings } from '../../store/hooks.js';
 import { useUi } from '../../components/shell/uiStore.js';
 import { useStore } from '../../store/index.js';
 import { TAGLINE } from '../../config/app.js';
+import Glance from './Glance.jsx';
 
-/** The home summary. Phase 9 fills it with cross-room insights. */
+/** The home summary: today across every room, this week, and gentle cross-room insights. */
 export default function Home() {
   const settings = useSettings();
   const tasks = useList('task');
@@ -28,6 +29,7 @@ export default function Home() {
           <p className="mt-1 text-muted">Add your name in Settings and the greeting will know you.</p>
         </Card>
       )}
+      <Glance />
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <h2 className="font-heading text-2xl">For today</h2>
