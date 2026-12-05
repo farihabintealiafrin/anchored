@@ -35,6 +35,8 @@ export default function QuickCapture() {
   const settings = useSettings();
   const [text, setText] = useState('');
   const [extra, setExtra] = useState('');
+  const [category, setCategory] = useState('');
+  const categories = useStore((st) => st.collections.budgetCategory);
   const type = TYPES.find((t) => t.id === capture);
 
   function save(e) {
@@ -51,7 +53,7 @@ export default function QuickCapture() {
     if (capture === 'expense') {
       const amount = Number(extra);
       if (!amount) return;
-      add('transaction', { date, type: 'expense', amount, note: t, currency: settings.currency });
+      add('transaction', { date, type: 'expense', amount, note: t, categoryId: category || null, currency: settings.currency });
     }
     toast({ message: THANKS[capture] });
     setText('');
@@ -94,6 +96,23 @@ export default function QuickCapture() {
             {type.id === 'expense' && (
               <Field label={`Amount (${settings.currencySymbol})`}>
                 {(id) => <input id={id} inputMode="decimal" className={inputClass} value={extra} onChange={(e) => setExtra(e.target.value.replace(/[^\d.]/g, ''))} />}
+              </Field>
+            )}
+            {type.id === 'expense' && (
+              <Field label="Category">
+                {(id) => (
+                  <select id={id} className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>
+                    <option value="">Not sorted yet</option>
+                    {Object.values(categories || {})
+                      .filter((c) => !c.deletedAt && !c.savings)
+                      .sort((a, b) => (a.order ?? 99) - (b.order ?? 99))
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                  </select>
+                )}
               </Field>
             )}
             {type.id === 'quote' && (

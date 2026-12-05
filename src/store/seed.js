@@ -6,6 +6,7 @@ import { CALM_QUOTES } from '../data/seed/quotes.js';
 import { DUAS } from '../data/seed/duas.js';
 import { DHIKR_PRESETS } from '../data/seed/dhikrPresets.js';
 import { PREP_APPS, SEED_APPLICATIONS, SEED_PROGRAMMES, TEST_PLANS, READINESS, RESEARCH_SEEDS, COURSES, BOOKS } from '../data/seed/mind.js';
+import { EXERCISES, WORKOUT_TEMPLATES, RECIPES, BUDGET_CATEGORIES } from '../data/seed/body.js';
 import { DARE_IDEAS } from '../data/seed/courage.js';
 import { NOTES_FROM_PAST_ME } from '../data/seed/notes.js';
 import { EXAMPLE_GOALS, LEARN_LIST, IDENTITY_EXAMPLES } from '../data/seed/goals.js';
@@ -27,6 +28,19 @@ export function seedBasics() {
   s.seedOnce('dhikrPreset', DHIKR_PRESETS);
   seedMind();
   s.seedOnce('dareIdea', DARE_IDEAS);
+  seedBody();
+}
+
+/** Body, Home & Money templates: exercises, workout splits, recipes and budget categories. */
+export function seedBody() {
+  const s = useStore.getState();
+  s.seedOnce('exerciseTemplate', EXERCISES);
+  s.seedOnce(
+    'workoutTemplate',
+    WORKOUT_TEMPLATES.map(({ items, ...t }) => ({ ...t, items: items.map(({ exerciseSeed, ...i }) => ({ ...i, exerciseId: s.seedIdFor('exerciseTemplate', exerciseSeed) })) }))
+  );
+  s.seedOnce('meal', RECIPES);
+  s.seedOnce('budgetCategory', BUDGET_CATEGORIES);
 }
 
 /** Mind & Learning templates: placeholders only, nothing invented. */

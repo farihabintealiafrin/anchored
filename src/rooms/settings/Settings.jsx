@@ -62,7 +62,6 @@ function VoiceChoice() {
 }
 
 const LATER = [
-  ['Units, currency, protein target, step goal', 7],
   ['Private Journal passphrase and auto-lock', 8],
   ['Reset demo data / load sample data', 9],
 ];
@@ -207,6 +206,36 @@ export default function Settings() {
         <Field label="Active-course cap">
           {(id) => <input id={id} type="number" min={1} max={10} inputMode="numeric" className={`${inputClass} w-24`} defaultValue={s.activeCourseCap} onBlur={(e) => save({ activeCourseCap: Math.max(1, Number(e.target.value) || 3) })} />}
         </Field>
+      </Section>
+
+      <Section title="Body & money" note="Units, currency and the gentle targets on the Body page.">
+        <Field label="Units">
+          {(id) => (
+            <select id={id} className={inputClass} value={s.units} onChange={(e) => save({ units: e.target.value })}>
+              <option value="metric">Metric (kg, cm)</option>
+              <option value="imperial">Imperial (lb, in)</option>
+            </select>
+          )}
+        </Field>
+        <div className="flex flex-wrap gap-3">
+          <Field label="Currency code">
+            {(id) => <input id={id} className={`${inputClass} !w-28`} defaultValue={s.currency} onBlur={(e) => e.target.value.trim() && save({ currency: e.target.value.trim().toUpperCase() })} />}
+          </Field>
+          <Field label="Symbol">
+            {(id) => <input id={id} className={`${inputClass} !w-20`} defaultValue={s.currencySymbol} onBlur={(e) => save({ currencySymbol: e.target.value.trim() })} />}
+          </Field>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Field label="Protein target from (g)">
+            {(id) => <input id={id} type="number" min={0} inputMode="numeric" className={`${inputClass} !w-28`} defaultValue={s.proteinTarget?.min} onBlur={(e) => save({ proteinTarget: { ...s.proteinTarget, min: Math.max(0, Number(e.target.value) || 90) } })} />}
+          </Field>
+          <Field label="to (g)">
+            {(id) => <input id={id} type="number" min={0} inputMode="numeric" className={`${inputClass} !w-28`} defaultValue={s.proteinTarget?.max} onBlur={(e) => save({ proteinTarget: { ...s.proteinTarget, max: Math.max(0, Number(e.target.value) || 110) } })} />}
+          </Field>
+          <Field label="Step goal">
+            {(id) => <input id={id} type="number" min={0} inputMode="numeric" className={`${inputClass} !w-32`} defaultValue={s.stepGoal} onBlur={(e) => save({ stepGoal: Math.max(0, Number(e.target.value) || 7000) })} />}
+          </Field>
+        </div>
       </Section>
 
       <Section title="Hijri date" note="If your local moon sighting is a day ahead or behind, adjust it here. It changes the date everywhere: the top bar, the white days and Ramadan.">

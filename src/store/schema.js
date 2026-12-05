@@ -43,6 +43,9 @@ export const KEYED = {
   dhikrCount: (r) => r.date && r.presetId && `${r.date}:${r.presetId}`,
   weeklyReview: (r) => r.weekStart,
   monthlyReflection: (r) => r.month,
+  bodyLog: (r) => r.date,
+  mealPlanWeek: (r) => r.weekStart,
+  budgetMonth: (r) => r.month,
 };
 
 // Collections whose rows are always encrypted before leaving the device.

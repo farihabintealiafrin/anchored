@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS = {
   currencySymbol: '৳',
   proteinTarget: { min: 90, max: 110 },
   stepGoal: 7000,
+  showMeasurements: false, // waist & hip are optional and hidden until she asks
   activeCourseCap: 3,
   readingGoal: null, // books this year; she sets it on the Bookshelf
   privacyBlur: false,
