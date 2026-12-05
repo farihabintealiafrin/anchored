@@ -65,6 +65,13 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Grocery lists, prep lists, week protein, budget totals and savings progress are derived (`groceryList`, `prepList`, `monthSummary`, `savingsProgress`). Savings are `transaction`s with `type: 'saving'`.
 - A workout counts for habits only when `done !== false`; the 10-minute floor counts as a floor-level workout. Measurements stay hidden until she turns them on.
 
+## Heart & Private Journal
+- Crypto lives in `src/lib/vaultCrypto.js`; the unlocked key and readable entries live only in memory in `src/store/vault.js`. Save private items only through `saveVaultEntry`; never put their text in any other collection.
+- Moving something into the Private Journal scrubs its text from the plain record before the soft delete (`scrubAndRemove`).
+- `VaultGuard` locks after `settings.autoLockMinutes`, when the page is hidden, and on sign-out. Private items never appear in the archive, On this day, search, insights or CSV exports. Backups keep them encrypted.
+- Archive imports that are marked private go to the vault and are skipped while it is locked. `scripts/compile-archive.py` reads `/import/` and writes `archive.local.json`; both are gitignored.
+- Letters to Future Fariha stay sealed (`isSealed`) until their open-on date once she seals them.
+
 ## Accessibility and quality
 - Mobile-first (360 px), keyboard-accessible, visible focus, 44 px touch targets, every drag action has a button alternative.
 - `npm test` and `npm run build` must pass with no console errors before every commit.

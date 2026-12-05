@@ -7,6 +7,7 @@ import { DUAS } from '../data/seed/duas.js';
 import { DHIKR_PRESETS } from '../data/seed/dhikrPresets.js';
 import { PREP_APPS, SEED_APPLICATIONS, SEED_PROGRAMMES, TEST_PLANS, READINESS, RESEARCH_SEEDS, COURSES, BOOKS } from '../data/seed/mind.js';
 import { EXERCISES, WORKOUT_TEMPLATES, RECIPES, BUDGET_CATEGORIES } from '../data/seed/body.js';
+import { TOP_STRENGTHS } from '../data/seed/heart.js';
 import { DARE_IDEAS } from '../data/seed/courage.js';
 import { NOTES_FROM_PAST_ME } from '../data/seed/notes.js';
 import { EXAMPLE_GOALS, LEARN_LIST, IDENTITY_EXAMPLES } from '../data/seed/goals.js';
@@ -29,6 +30,7 @@ export function seedBasics() {
   seedMind();
   s.seedOnce('dareIdea', DARE_IDEAS);
   seedBody();
+  s.seedOnce('strength', TOP_STRENGTHS);
 }
 
 /** Body, Home & Money templates: exercises, workout splits, recipes and budget categories. */

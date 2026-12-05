@@ -14,6 +14,8 @@ const BUILT = {
   mind: lazy(() => import('./rooms/mind/Mind.jsx')),
   courage: lazy(() => import('./rooms/courage/Courage.jsx')),
   body: lazy(() => import('./rooms/body/Body.jsx')),
+  heart: lazy(() => import('./rooms/heart/Heart.jsx')),
+  private: lazy(() => import('./rooms/private/PrivateJournal.jsx')),
   settings: lazy(() => import('./rooms/settings/Settings.jsx')),
 };
 
