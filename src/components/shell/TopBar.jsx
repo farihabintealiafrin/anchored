@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { format } from 'date-fns';
 import { useSettings } from '../../store/hooks.js';
 import { useStore } from '../../store/index.js';
 import { useNow } from '../../hooks/useNow.js';
@@ -13,7 +15,21 @@ import { useUi } from './uiStore.js';
 import { ClockOutStatus } from './ClockOut.jsx';
 import SyncIndicator from './SyncIndicator.jsx';
 
+// A different greeting each time the app opens; tapping it shows another.
+const OPEN_SHUFFLE = Math.floor(Math.random() * 1000);
+
+/** The time right now, ticking quietly. */
+export function Clock() {
+  const now = useNow(1000);
+  return (
+    <time dateTime={format(now, 'HH:mm')} className="tabular-nums" data-testid="topbar-clock">
+      {format(now, 'h:mm a')}
+    </time>
+  );
+}
+
 export default function TopBar() {
+  const [shuffle, setShuffle] = useState(OPEN_SHUFFLE);
   const settings = useSettings();
   const now = useNow();
   const prayer = useNextPrayer(settings.prayer);
@@ -35,11 +51,16 @@ export default function TopBar() {
       {/* One layout for every theme: greeting takes the space, controls never wrap. */}
       <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-4">
         <div className="min-w-0 md:flex-1">
-          <p className="font-heading text-2xl leading-tight text-[color:var(--shell-text)] md:text-3xl">
-            {greeting(settings.name, now, { clockedOut, lowEnergy: !!mode?.floorsOn })}
-          </p>
+          <button
+            type="button"
+            onClick={() => setShuffle((x) => x + 1)}
+            title="Tap for another greeting"
+            className="block text-left font-heading text-2xl leading-tight text-[color:var(--shell-text)] md:text-3xl"
+          >
+            {greeting(settings.name, now, { clockedOut, lowEnergy: !!mode?.floorsOn, shuffle })}
+          </button>
           <p className="text-sm text-[color:var(--shell-muted)]">
-            {gregorianLabel(now)} · <span lang="en">{hijriLabel(now, settings.hijriOffset)}</span>
+            {gregorianLabel(now)} · <span lang="en">{hijriLabel(now, settings.hijriOffset)}</span> · <Clock />
           </p>
         </div>
         <div className="flex shrink-0 flex-nowrap items-center gap-1" data-testid="topbar-controls">

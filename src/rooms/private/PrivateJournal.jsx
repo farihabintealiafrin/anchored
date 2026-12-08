@@ -15,6 +15,7 @@ import { passphraseHint, passkeySupported, addPasskey } from '../../lib/vaultCry
 import { ARCHIVE_THEMES } from '../../data/seed/heart.js';
 import { words } from '../../store/selectors/heart.js';
 import { chip } from '../mind/shared.jsx';
+import ImageAttach from '../../components/ui/ImageAttach.jsx';
 
 export const WARNING = 'No one — not even you with help — can recover these entries without this passphrase. Write it on paper and keep it somewhere safe.';
 
@@ -133,7 +134,7 @@ const KINDS = [
   ['archive', 'Archive'],
   ['letter', 'Letters'],
 ];
-const blank = (today) => ({ kind: 'journal', date: today, title: '', body: '', mood: '', themes: [] });
+const blank = (today) => ({ kind: 'journal', date: today, title: '', body: '', mood: '', themes: [], images: [] });
 
 function Editor({ entry, onClose }) {
   const { archiveThemes } = useSettings();
@@ -175,6 +176,11 @@ function Editor({ entry, onClose }) {
           Writing
           <textarea rows={14} className={`${inputClass} font-heading text-lg font-normal leading-relaxed`} value={d.body || ''} onChange={(e) => set('body', e.target.value)} />
         </label>
+      </div>
+      <div className="mt-3 flex flex-col gap-1">
+        <span className="text-sm font-semibold">Pictures</span>
+        <ImageAttach id="vault-pictures" images={d.images || []} onChange={(list) => set('images', list)} />
+        <p className="text-xs text-muted">Pictures are locked with the same passphrase as your words.</p>
       </div>
       <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label="Themes">
         {themes.map((t) => {
@@ -382,6 +388,11 @@ function Open({ meta }) {
                 </span>
                 {e.title && <span className="font-heading text-lg">{e.title}</span>}
                 <span className="line-clamp-2 text-sm">{e.body}</span>
+                {(e.images || []).length > 0 && (
+                  <span className="flex items-center gap-1 text-xs text-muted">
+                    <Icon name="Images" size={12} /> {e.images.length} picture{e.images.length === 1 ? '' : 's'}
+                  </span>
+                )}
               </button>
             </li>
           ))}

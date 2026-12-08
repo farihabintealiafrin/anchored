@@ -18,7 +18,7 @@ export function lettersSorted(collections) {
 export function lastWrittenTo(collections) {
   const out = {};
   for (const l of live(collections.letter)) {
-    const d = String(l.sentOn || l.updatedAt || '').slice(0, 10);
+    const d = String(l.sentOn || l.writtenOn || l.updatedAt || '').slice(0, 10);
     for (const p of l.personIds || []) if (!out[p] || d > out[p]) out[p] = d;
   }
   return out;

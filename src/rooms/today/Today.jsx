@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import Tabs from '../../components/ui/Tabs.jsx';
 import { RoomHeading } from '../../components/ui/RoomIcon.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -16,6 +18,48 @@ import EveningView from './EveningView.jsx';
 import NoteFromPastMe from './NoteFromPastMe.jsx';
 import { useTodayMode, useClockOut } from '../../store/useDerived.js';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
+
+const TABS = [
+  { to: '/today', label: 'My day', end: true },
+  { to: '/today/focus', label: 'Priorities & rewards' },
+];
+
+/** Everything for the day itself. */
+function MyDay() {
+  const mode = useTodayMode();
+  return (
+    <div className="flex flex-col gap-5">
+      <DayModeSwitcher />
+      {mode?.floorsOn && <NoteFromPastMe />}
+      <CheckInStrip />
+      <div className="grid gap-5 md:grid-cols-2">
+        <TopThree />
+        <Card>
+          <h2 className="font-heading text-2xl">Today's habits</h2>
+          <p className="mb-3 text-sm text-muted">Tap to tick. Hold for the floor version. Both count.</p>
+          <HabitChecklist />
+        </Card>
+      </div>
+      <PlanBoard />
+      <FocusCard />
+      <FaithStrip />
+      <OneGoodThing />
+    </div>
+  );
+}
+
+/** The Eisenhower matrix and temptation bundling, side by side with a focus timer. */
+function Priorities() {
+  return (
+    <div className="flex flex-col gap-5">
+      <Eisenhower />
+      <div className="grid gap-5 md:grid-cols-2">
+        <TemptationBundle />
+        <FocusCard />
+      </div>
+    </div>
+  );
+}
 
 export default function Today() {
   const mode = useTodayMode();
@@ -45,25 +89,11 @@ export default function Today() {
           </Button>
         )}
       </div>
-      <DayModeSwitcher />
-      {mode?.floorsOn && <NoteFromPastMe />}
-      <CheckInStrip />
-      <div className="grid gap-5 md:grid-cols-2">
-        <TopThree />
-        <Card>
-          <h2 className="font-heading text-2xl">Today's habits</h2>
-          <p className="mb-3 text-sm text-muted">Tap to tick. Hold for the floor version. Both count.</p>
-          <HabitChecklist />
-        </Card>
-      </div>
-      <PlanBoard />
-      <Eisenhower />
-      <div className="grid gap-5 md:grid-cols-2">
-        <TemptationBundle />
-        <FocusCard />
-      </div>
-      <FaithStrip />
-      <OneGoodThing />
+      <Tabs tabs={TABS} />
+      <Routes>
+        <Route index element={<MyDay />} />
+        <Route path="focus" element={<Priorities />} />
+      </Routes>
     </div>
   );
 }

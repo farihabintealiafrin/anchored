@@ -31,11 +31,19 @@ describe('rooms render from the one store', () => {
     expect(before).toBe(5);
   });
 
-  it('Today shows modes, schedule, matrix and habits', () => {
-    wrap(<Today />);
+  it('Today shows modes, schedule and habits, with the matrix on its own tab', () => {
+    window.location.hash = '#/';
+    const { unmount } = wrap(<Today />);
     expect(screen.getByText('Period / Low-Energy Day')).toBeTruthy();
-    expect(screen.getByText('Eisenhower Matrix')).toBeTruthy();
+    expect(screen.queryByText('Eisenhower Matrix')).toBeNull();
     expect(screen.getAllByText('Reading').length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: 'Priorities & rewards' })).toBeTruthy();
+    unmount();
+    window.location.hash = '#/focus';
+    wrap(<Today />);
+    expect(screen.getByText('Eisenhower Matrix')).toBeTruthy();
+    expect(screen.getByText(/Temptation bundl/i)).toBeTruthy();
+    window.location.hash = '#/';
   });
 
   it('ticking a habit on Today writes one check-in for today', () => {

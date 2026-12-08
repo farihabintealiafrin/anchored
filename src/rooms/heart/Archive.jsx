@@ -6,6 +6,7 @@ import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { inputClass } from '../../components/ui/Field.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
+import { ImageStrip } from '../../components/ui/ImageAttach.jsx';
 import { toast } from '../../components/ui/toastStore.js';
 import { useStore } from '../../store/index.js';
 import { useVault, saveVaultEntry } from '../../store/vault.js';
@@ -25,35 +26,73 @@ export function searchArchive(entries, q) {
   return fuse.search(q.trim()).map((r) => r.item);
 }
 
-/** Adds new entries; anything marked private goes into the encrypted Private Journal instead. */
-export async function importEntries(collections, entries, { vaultOpen }) {
+/** Finds people by name (any case), adding the ones she hasn't added yet. Returns their ids. */
+export function peopleFor(names) {
+  const s = useStore.getState();
+  return names.map((name) => {
+    const found = Object.values(s.collections.person || {}).find((p) => !p.deletedAt && p.name.trim().toLowerCase() === name.trim().toLowerCase());
+    return (found || s.add('person', { name: name.trim(), groups: [], notes: '' })).id;
+  });
+}
+
+const letterKey = (l) => `${l.writtenOn || ''}|${(l.title || '').slice(0, 40)}|${String(l.body || '').slice(0, 80)}`;
+
+/**
+ * Adds new entries. Journal pieces go to the archive, letters to Letters (with their recipients,
+ * and "to myself" when it is both). Anything marked private goes into the encrypted Private Journal.
+ */
+export async function importEntries(collections, entries, { vaultOpen, status = 'Ready' }) {
   const seen = new Set(Object.values(collections.archiveEntry || {}).filter((e) => !e.deletedAt).map((e) => entryKey(e)));
+  const seenLetters = new Set(Object.values(collections.letter || {}).filter((l) => !l.deletedAt).map(letterKey));
   let added = 0;
+  let letters = 0;
   let privateAdded = 0;
   let skipped = 0;
   let privateSkipped = 0;
   const fresh = [];
+  const s = useStore.getState();
   for (const e of entries) {
-    if (seen.has(entryKey(e))) {
+    const isLetter = e.type === 'letter';
+    const letterTitle = e.title || (e.to?.length ? `For ${e.to.join(', ')}` : 'A letter');
+    const key = isLetter ? letterKey({ writtenOn: e.date, title: letterTitle, body: e.body }) : entryKey(e);
+    const pool = isLetter ? seenLetters : seen;
+    if (pool.has(key)) {
       skipped++;
       continue;
     }
-    seen.add(entryKey(e));
+    pool.add(key);
     if (e.private) {
       if (!vaultOpen) {
         privateSkipped++;
         continue;
       }
-      await saveVaultEntry({ ...e, kind: 'archive' });
+      const to = [...(e.to || []), ...(e.toSelf ? ['myself'] : [])].join(', ');
+      await saveVaultEntry(isLetter ? { ...e, kind: 'letter', to, history: [] } : { ...e, kind: 'archive' });
       privateAdded++;
+    } else if (isLetter) {
+      s.add('letter', {
+        title: letterTitle,
+        body: e.body,
+        personIds: peopleFor(e.to || []),
+        groups: [],
+        toSelf: !!e.toSelf,
+        status,
+        kind: 'letter',
+        openOn: '',
+        history: [],
+        source: e.source || '',
+        writtenOn: e.date,
+        themes: e.themes || [],
+        imported: true,
+      });
+      letters++;
     } else fresh.push(e);
   }
-  const s = useStore.getState();
-  for (const e of fresh) {
+  for (const { type: _t, to: _to, toSelf: _s, ...e } of fresh) {
     s.add('archiveEntry', { ...e, private: false, thenNow: [] });
     added++;
   }
-  return { added, privateAdded, skipped, privateSkipped };
+  return { added, letters, privateAdded, skipped, privateSkipped };
 }
 
 function Importer() {
@@ -196,6 +235,11 @@ function Reader({ list, index, setIndex, onEdit }) {
           </p>
           {e.title && <h2 className="mt-2 font-heading text-3xl">{e.title}</h2>}
           <div className="mt-4 whitespace-pre-wrap font-heading text-xl leading-relaxed">{e.body}</div>
+          {(e.images || []).length > 0 && (
+            <div className="mt-4">
+              <ImageStrip images={e.images} />
+            </div>
+          )}
           {(e.themes || []).length > 0 && <p className="mt-4 text-sm text-muted">{e.themes.join(' · ')}</p>}
           <section className="mt-8 border-t border-line pt-4" aria-label="Then and now">
             <h3 className="font-heading text-2xl">Then & Now</h3>
@@ -260,6 +304,7 @@ export default function Archive() {
     { key: 'era', label: 'Era', placeholder: 'e.g. a place, a year of study' },
     { key: 'mood', label: 'Mood (optional)', type: 'select', options: ['', '1', '2', '3', '4', '5'] },
     { key: 'themes', label: 'Themes', type: 'tags', options: [...new Set([...themes, ...(editing?.themes || [])])] },
+    { key: 'images', label: 'Pictures', type: 'images' },
   ];
   const sel = (key, label, options) => (
     <label className="flex min-w-32 flex-1 flex-col gap-1 text-xs font-semibold">
@@ -298,7 +343,7 @@ export default function Archive() {
           icon="Library"
           sub={`${all.length} entries${facets.years.length ? `, ${facets.years[0]} to ${facets.years.at(-1)}` : ''}. Private entries live in the Private Journal and never appear here.`}
           action={
-            <Button variant="soft" onClick={() => setEditing({ new: true, date: today, time: '', title: '', body: '', source: 'Anchored', era: '', mood: '', themes: [], private: false, thenNow: [] })}>
+            <Button variant="soft" onClick={() => setEditing({ new: true, date: today, time: '', title: '', body: '', source: 'Anchored', era: '', mood: '', themes: [], images: [], private: false, thenNow: [] })}>
               <Icon name="Plus" size={16} /> Entry
             </Button>
           }
@@ -343,6 +388,7 @@ export default function Archive() {
                       {format(parseISO(e.date), 'd MMM')}
                       {[e.source, e.era].filter(Boolean).length ? ` · ${[e.source, e.era].filter(Boolean).join(' · ')}` : ''}
                       {(e.thenNow || []).length ? ' · Then & Now' : ''}
+                      {(e.images || []).length ? ` · ${e.images.length} picture${e.images.length === 1 ? '' : 's'}` : ''}
                     </span>
                     {e.title && <span className="font-heading text-lg">{e.title}</span>}
                     <span className="line-clamp-2 text-sm">{e.body}</span>
@@ -361,7 +407,7 @@ export default function Archive() {
       </Card>
       <Importer />
       <Themes />
-      {reading != null && <Reader list={list} index={reading} setIndex={setReading} onEdit={(e) => setEditing({ ...e, themes: e.themes || [], mood: e.mood ? String(e.mood) : '' })} />}
+      {reading != null && <Reader list={list} index={reading} setIndex={setReading} onEdit={(e) => setEditing({ ...e, themes: e.themes || [], images: e.images || [], mood: e.mood ? String(e.mood) : '' })} />}
       <EditSheet collection="archiveEntry" editing={editing} onClose={() => setEditing(null)} fields={fields} title={editing?.new ? 'Add an entry' : 'Edit entry'} removeLabel="Entry removed" />
     </div>
   );

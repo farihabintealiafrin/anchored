@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { resolveTheme, THEME_IDS } from '../themes/themes.js';
 import { ROOMS } from '../config/rooms.js';
 import { buildCsp } from '../config/csp.js';
-import { greeting } from '../lib/dates.js';
+import { greeting, GREETINGS } from '../lib/dates.js';
 import { nextPrayer } from '../lib/prayerTimes.js';
 import { DEFAULT_SETTINGS } from '../config/app.js';
 
@@ -28,8 +28,12 @@ describe('themes and shell helpers', () => {
   });
 
   it('greets gently by time of day', () => {
-    expect(greeting('Fariha', new Date('2026-01-01T08:00:00'))).toMatch(/Good morning, Fariha\. Bismillah/);
-    expect(greeting('Fariha', new Date('2026-01-01T23:30:00'))).toMatch(/It's late, love/);
+    expect(greeting('Fariha', new Date('2026-01-01T08:00:00'))).toMatch(/morning, Fariha\.|Rise and shine, Fariha\./);
+    expect(GREETINGS.late.map((l) => l.replace('{n}', ', Fariha'))).toContain(greeting('Fariha', new Date('2026-01-01T23:30:00')));
+    // It rotates: shuffling walks through every afternoon line, none of them consoling.
+    const seen = new Set(GREETINGS.afternoon.map((_, i) => greeting('Fariha', new Date('2026-01-01T14:00:00'), { shuffle: i })));
+    expect(seen.size).toBe(GREETINGS.afternoon.length);
+    expect([...seen].join(' ')).not.toMatch(/better than you think/);
   });
 
   it('works out the next prayer offline, rolling over to Fajr after Isha', () => {

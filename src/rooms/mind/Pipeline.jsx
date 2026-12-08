@@ -7,15 +7,20 @@ import RecordForm from '../../components/ui/RecordForm.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
 import Droppable from '../today/Droppable.jsx';
 import { useStore } from '../../store/index.js';
-import { PIPELINE, APP_KINDS, DOC_CHECKLIST, pipelineColumns, docProgress, linkedDocs } from '../../store/selectors/mind.js';
+import { PIPELINE, APP_KINDS, DOC_CHECKLIST, pipelineColumns, docProgress, linkedDocs, currentIntake, intakeOptions, masterDocs } from '../../store/selectors/mind.js';
+import { MASTER_DOC_GROUPS } from '../../data/seed/mind.js';
+import { inputClass } from '../../components/ui/Field.jsx';
 import { useMind, SectionTitle, Countdown, IconButton } from './shared.jsx';
+import { format, parseISO } from 'date-fns';
 
 const kindLabel = (k) => APP_KINDS.find((x) => x.value === k)?.label || 'Application';
-const fields = [
+const fieldsFor = (intakes) => [
   { key: 'name', label: 'Name (programme, scholarship or job)' },
   { key: 'kind', label: 'Kind', type: 'select', options: APP_KINDS },
   { key: 'stage', label: 'Stage', type: 'select', options: PIPELINE },
+  { key: 'intake', label: 'Intake (year you would start)', type: 'select', options: intakes.map((y) => ({ value: y, label: `${y} intake` })) },
   { key: 'deadline', label: 'Deadline', type: 'date' },
+  { key: 'checkedOn', label: 'Details checked on', type: 'date' },
   { key: 'links', label: 'Links (one per line)', type: 'textarea', rows: 2 },
   { key: 'notes', label: 'Notes', type: 'textarea' },
 ];
@@ -63,6 +68,7 @@ function AppCard({ app, onOpen }) {
 
 function AppDetail({ app, onClose }) {
   const { collections, today } = useMind();
+  const fields = fieldsFor(intakeOptions(collections, today));
   const linked = useMemo(() => linkedDocs(collections, app.id), [collections, app.id]);
   const s = useStore.getState;
   const docs = app.docs || {};
@@ -71,7 +77,14 @@ function AppDetail({ app, onClose }) {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Countdown date={app.deadline} today={today} />
         <span className="text-sm text-muted">{app.stage}</span>
+        {app.intake && <span className="text-sm text-muted">· {app.intake} intake</span>}
       </div>
+      {app.notes && <p className="mb-3 whitespace-pre-wrap rounded-2xl bg-surface-2 p-3 text-sm">{app.notes}</p>}
+      {app.checkedOn && (
+        <p className="mb-4 text-xs text-muted">
+          Details checked on {format(parseISO(app.checkedOn), 'd MMMM yyyy')}. Calls change every year, so verify on the official page before relying on a date.
+        </p>
+      )}
       <fieldset className="mb-4">
         <legend className="mb-1 text-sm font-semibold">Document checklist</legend>
         <div className="flex flex-wrap gap-2">
@@ -114,9 +127,9 @@ function AppDetail({ app, onClose }) {
       )}
       <RecordForm
         fields={fields}
-        initial={app}
+        initial={{ ...app, intake: app.intake || currentIntake(today), checkedOn: app.checkedOn || '' }}
         onSave={(d) => {
-          s().update('application', app.id, { name: d.name, kind: d.kind, stage: d.stage, deadline: d.deadline, links: d.links, notes: d.notes });
+          s().update('application', app.id, { name: d.name, kind: d.kind, stage: d.stage, intake: d.intake, deadline: d.deadline, checkedOn: d.checkedOn, links: d.links, notes: d.notes });
           onClose();
         }}
         onCancel={onClose}
@@ -126,9 +139,96 @@ function AppDetail({ app, onClose }) {
   );
 }
 
-export default function Pipeline() {
+/** One master list of the documents applications ask for, to gather once and tick as a whole. */
+function MasterDocs() {
   const { collections } = useMind();
-  const cols = useMemo(() => pipelineColumns(collections), [collections]);
+  const { docs, done, total } = useMemo(() => masterDocs(collections), [collections]);
+  const [name, setName] = useState('');
+  const [group, setGroup] = useState(MASTER_DOC_GROUPS[0]);
+  const s = useStore.getState;
+  const groups = [...MASTER_DOC_GROUPS, ...new Set(docs.map((d) => d.group).filter((g) => !MASTER_DOC_GROUPS.includes(g)))];
+  return (
+    <Card>
+      <SectionTitle icon="ClipboardList" sub="Everything most applications ask for, in one place. Gather each once and tick it off for all of them.">
+        Documents I'll need
+      </SectionTitle>
+      {total > 0 && (
+        <div className="mb-3">
+          <p className="mb-1 text-sm">
+            <strong>{done}</strong> of {total} ready
+          </p>
+          <div className="h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-label="Documents ready" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+            <div className="h-full rounded-full bg-accent transition-all duration-300" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+          </div>
+        </div>
+      )}
+      {!total && <p className="text-sm text-muted">Nothing here yet. Want to add the first document?</p>}
+      <div className="grid gap-3 md:grid-cols-2">
+        {groups.map((g) => {
+          const list = docs.filter((d) => (d.group || 'Other') === g);
+          if (!list.length) return null;
+          return (
+            <section key={g} aria-label={g} className="rounded-2xl bg-surface-2 p-3">
+              <h3 className="text-sm font-semibold">{g}</h3>
+              <ul className="flex flex-col">
+                {list.map((d) => (
+                  <li key={d.id} className="flex items-start gap-2">
+                    <label className="flex min-h-11 flex-1 items-start gap-2 py-2 text-sm">
+                      <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]" checked={!!d.done} onChange={(e) => s().update('masterDoc', d.id, { done: e.target.checked })} />
+                      <span>
+                        <span className={d.done ? 'line-through opacity-70' : ''}>{d.name}</span>
+                        {d.hint && <span className="block text-xs text-muted">{d.hint}</span>}
+                        {d.openIn > 0 && !d.done && (
+                          <span className="block text-xs text-muted">
+                            Still unticked on {d.openIn} application {d.openIn === 1 ? 'card' : 'cards'}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                    <IconButton icon="X" label={`Remove ${d.name}`} onClick={() => s().remove('masterDoc', d.id, { label: 'Document removed' })} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+      <form
+        className="mt-3 flex flex-wrap gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!name.trim()) return;
+          s().add('masterDoc', { name: name.trim(), group, hint: '', done: false, notes: '', order: Date.now() });
+          setName('');
+        }}
+      >
+        <label htmlFor="mdoc-add" className="sr-only">
+          Another document
+        </label>
+        <input id="mdoc-add" className={`${inputClass} min-w-0 flex-1`} placeholder="Another document" value={name} onChange={(e) => setName(e.target.value)} />
+        <label htmlFor="mdoc-group" className="sr-only">
+          Group
+        </label>
+        <select id="mdoc-group" className={`${inputClass} !w-auto`} value={group} onChange={(e) => setGroup(e.target.value)}>
+          {MASTER_DOC_GROUPS.map((g) => (
+            <option key={g}>{g}</option>
+          ))}
+        </select>
+        <Button type="submit" variant="soft">
+          Add
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+export default function Pipeline() {
+  const { collections, today } = useMind();
+  const intakes = useMemo(() => intakeOptions(collections, today), [collections, today]);
+  const thisIntake = currentIntake(today);
+  const [intake, setIntake] = useState(thisIntake);
+  const cols = useMemo(() => pipelineColumns(collections, intake, today), [collections, intake, today]);
+  const fields = fieldsFor(intakes);
   const [open, setOpen] = useState(null);
   const [adding, setAdding] = useState(false);
   const sensors = useSensors(
@@ -152,6 +252,17 @@ export default function Pipeline() {
         >
           Applications pipeline
         </SectionTitle>
+        <label htmlFor="intake" className="mb-3 flex max-w-xs flex-col gap-1 text-sm font-semibold">
+          Intake
+          <select id="intake" className={inputClass} value={intake} onChange={(e) => setIntake(e.target.value)}>
+            {intakes.map((y) => (
+              <option key={y} value={y}>
+                {y} intake{y === thisIntake ? ' (this round)' : Number(y) === Number(thisIntake) + 1 ? ' (next year)' : ''}
+              </option>
+            ))}
+            <option value="">All intakes</option>
+          </select>
+        </label>
         <DndContext
           sensors={sensors}
           onDragEnd={({ active, over }) => {
@@ -178,12 +289,13 @@ export default function Pipeline() {
           </div>
         </DndContext>
       </Card>
+      <MasterDocs />
       {openApp && <AppDetail app={openApp} onClose={() => setOpen(null)} />}
       {adding && (
         <Modal open onClose={() => setAdding(false)} title="Add an application" variant="sheet" wide>
           <RecordForm
             fields={fields}
-            initial={{ name: '', kind: 'programme', stage: 'Researching', deadline: '', links: '', notes: '' }}
+            initial={{ name: '', kind: 'programme', stage: 'Researching', intake: intake || thisIntake, deadline: '', checkedOn: '', links: '', notes: '' }}
             onCancel={() => setAdding(false)}
             onSave={(d) => {
               useStore.getState().add('application', { ...d, docs: {}, order: Date.now() });

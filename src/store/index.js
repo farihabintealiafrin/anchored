@@ -110,6 +110,25 @@ export const useStore = create((set, get) => ({
     return fresh;
   },
 
+  /**
+   * Fills newer template fields into seeded records she still has, only where they are empty.
+   * Her own text always wins.
+   */
+  fillSeeded(collection, items, keys) {
+    const { userId, collections } = get();
+    const out = [];
+    for (const item of items) {
+      const id = keyedId(userId, collection, `seed:${item.seedKey}`);
+      const cur = collections[collection]?.[id];
+      if (!cur || cur.deletedAt) continue;
+      const patch = {};
+      for (const k of keys) if ((cur[k] == null || cur[k] === '') && item[k] != null) patch[k] = item[k];
+      if (Object.keys(patch).length) out.push(patchRecord(cur, patch));
+    }
+    if (out.length) commit(out);
+    return out;
+  },
+
   seedIdFor(collection, seedKey) {
     return keyedId(get().userId, collection, `seed:${seedKey}`);
   },
