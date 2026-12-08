@@ -198,16 +198,49 @@ export function groceryList(collections, weekStart) {
   };
 }
 
-/** Prep-day checklist: each planned recipe's prep step, once. */
+/**
+ * Prep-day checklist: each planned recipe's prep step, once (section "recipes"),
+ * plus her own steps, each in a prep section (soak, batch cook, chop…).
+ */
 export function prepList(collections, weekStart) {
   const plan = planFor(collections, weekStart);
   const steps = new Map();
   for (const mealId of Object.values(plan?.slots || {})) {
     const r = collections.meal?.[mealId];
-    if (r && !r.deletedAt && r.prep) steps.set(`${r.id}`, { key: r.id, text: `${r.prep} (${r.name})`, done: !!plan?.prepDone?.[r.id] });
+    if (r && !r.deletedAt && r.prep) steps.set(`${r.id}`, { key: r.id, text: `${r.prep} (${r.name})`, done: !!plan?.prepDone?.[r.id], section: 'recipes' });
   }
-  for (const x of plan?.extraPrep || []) steps.set(x.id, { key: x.id, text: x.text, done: !!plan?.prepDone?.[x.id], extra: true });
+  for (const x of plan?.extraPrep || []) steps.set(x.id, { key: x.id, text: x.text, done: !!plan?.prepDone?.[x.id], extra: true, section: x.section || 'other' });
   return [...steps.values()];
+}
+
+/** Recipes in the library, filtered by category ('' for all) and words. */
+export function recipesIn(recipes, category = '', q = '') {
+  const words = String(q).trim().toLowerCase();
+  return recipes.filter(
+    (r) =>
+      (!category || (r.category || 'Other') === category) &&
+      (!words || [r.name, ...(r.tags || []), ...(r.ingredients || []).map((i) => i.name)].join(' ').toLowerCase().includes(words))
+  );
+}
+
+/** "Breakfast" → 6, for the category dropdown. */
+export function recipeCategoryCounts(recipes) {
+  const m = new Map();
+  for (const r of recipes) m.set(r.category || 'Other', (m.get(r.category || 'Other') || 0) + 1);
+  return m;
+}
+
+/** Steps as a clean list, from the one-step-per-line text. */
+export const recipeSteps = (r) =>
+  String(r?.instructions || '')
+    .split('\n')
+    .map((l) => l.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim())
+    .filter(Boolean);
+
+/** Which weekday a date falls on in a plan week (0 = Monday), or 0 when outside it. */
+export function dayIndexIn(weekStart, today) {
+  const d = Math.round((Date.parse(today) - Date.parse(weekStart)) / 86400000);
+  return d >= 0 && d < 7 ? d : 0;
 }
 
 export function weekProtein(collections, weekStart) {

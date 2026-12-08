@@ -1,11 +1,13 @@
 import { useId, useState } from 'react';
 import Button from './Button.jsx';
 import { inputClass } from './Field.jsx';
+import ImageAttach from './ImageAttach.jsx';
 
 /**
  * A simple form drawn from a list of fields, so every editable card in a room looks and
- * behaves the same. Field: { key, label, type, options, hint, wide, placeholder }.
- * Types: text, url, textarea, date, number, select, checkbox, tags (options to toggle).
+ * behaves the same. Field: { key, label, type, options, hint, wide, placeholder, step }.
+ * Number fields accept decimals (step "any") unless a field sets its own step.
+ * Types: text, url, textarea, date, number, select, checkbox, tags (options to toggle), images (attach pictures).
  */
 export default function RecordForm({ fields, initial, onSave, onCancel, saveLabel = 'Save', onRemove, removeLabel = 'Remove' }) {
   const [d, setD] = useState(initial);
@@ -24,6 +26,14 @@ export default function RecordForm({ fields, initial, onSave, onCancel, saveLabe
         const id = `${base}-${f.key}`;
         const wide = f.wide || f.type === 'textarea' || f.type === 'tags';
         const v = d[f.key] ?? '';
+        if (f.type === 'images') {
+          return (
+            <div key={f.key} className="flex flex-col gap-1 sm:col-span-2">
+              <span className="text-sm font-semibold">{f.label}</span>
+              <ImageAttach id={id} images={d[f.key] || []} onChange={(list) => set(f.key, list)} />
+            </div>
+          );
+        }
         if (f.type === 'checkbox') {
           return (
             <label key={f.key} htmlFor={id} className={`flex min-h-11 items-center gap-2 text-sm font-semibold ${wide ? 'sm:col-span-2' : ''}`}>
@@ -72,6 +82,7 @@ export default function RecordForm({ fields, initial, onSave, onCancel, saveLabe
                 id={id}
                 type={f.type === 'url' ? 'url' : f.type || 'text'}
                 inputMode={f.type === 'number' ? 'decimal' : undefined}
+                step={f.type === 'number' ? f.step || 'any' : undefined}
                 className={inputClass}
                 value={v}
                 placeholder={f.placeholder}

@@ -4,7 +4,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { useStore } from '../store/index.js';
 import { seedBasics } from '../store/seed.js';
 import { upcomingDeadlines } from '../store/selectors/today.js';
-import { weightedScore, parseModules, courseStats, readingPagesPerWeek, genreCounts, PIPELINE, applicationFor, spineFor, SPINES } from '../store/selectors/mind.js';
+import { weightedScore, parseModules, courseStats, readingPagesPerWeek, genreCounts, PIPELINE, applicationFor, spineFor, SPINES, currentIntake, pipelineColumns, masterDocs } from '../store/selectors/mind.js';
 import { contrast as contrastRatio } from '../lib/contrast.js';
 import { ensureApplication } from '../rooms/mind/Compass.jsx';
 import { setCourseStatus } from '../rooms/mind/Courses.jsx';
@@ -51,9 +51,42 @@ describe('Mind & Learning templates', () => {
       expect(p.verifiedOn).toBe('');
     }
     expect(progs.map((p) => p.university)).toEqual(expect.arrayContaining(['North South University (NSU)', 'University of Dhaka', 'Stipendium Hungaricum', 'Lund University', 'EPOG-JM', 'EGEI']));
-    expect(live('application').filter((a) => a.stage === 'Researching')).toHaveLength(4);
+    const cards = live('application');
+    expect(cards.filter((a) => a.stage === 'Researching')).toHaveLength(11);
+    // Researched deadlines always come with a source link, the day they were checked, and an intake.
+    for (const a of cards) {
+      expect(a.links).toMatch(/^https:\/\//);
+      expect(a.checkedOn).toBe('2026-12-08');
+      expect(['2027', '2028']).toContain(a.intake);
+    }
+    expect(cards.find((a) => a.name === 'EPOG-JM').deadline).toBe('2027-01-27');
     expect(live('course').find((c) => c.title === 'The Science of Well-Being')).toMatchObject({ provider: 'Yale', platform: 'Coursera', status: 'active' });
     expect(live('book').filter((b) => b.shelf === 'want' && b.title).map((b) => b.title)).toEqual(['Naked Statistics', 'Data Smart', 'Atomic Habits']);
+  });
+
+  it('splits the pipeline by intake and keeps one master document list', () => {
+    const c = useStore.getState().collections;
+    expect(currentIntake('2026-12-08')).toBe('2027');
+    expect(currentIntake('2026-05-01')).toBe('2026');
+    const y27 = Object.values(pipelineColumns(c, '2027', '2026-12-08')).flat();
+    const y28 = Object.values(pipelineColumns(c, '2028', '2026-12-08')).flat();
+    expect(y27.some((a) => a.name.startsWith('Chevening'))).toBe(false);
+    expect(y28.some((a) => a.name.startsWith('Chevening'))).toBe(true);
+    expect(y27.length + y28.length).toBe(Object.values(pipelineColumns(c)).flat().length);
+    const md = masterDocs(c);
+    expect(md.total).toBeGreaterThan(10);
+    expect(md.docs.find((d) => d.name === 'CV').openIn).toBe(11);
+  });
+
+  it('fills researched details into older cards only where they are empty', () => {
+    const s = useStore.getState();
+    const id = s.seedIdFor('application', 'lund');
+    s.update('application', id, { deadline: '2027-03-03', links: '', notes: 'My own note' });
+    seedBasics();
+    const a = useStore.getState().collections.application[id];
+    expect(a.deadline).toBe('2027-03-03');
+    expect(a.links).toMatch(/lusem/);
+    expect(a.notes).toBe('My own note');
   });
 
   it('seeding again adds nothing', () => {

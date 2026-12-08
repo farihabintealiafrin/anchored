@@ -51,10 +51,42 @@ export function countdownText(days) {
   return `In ${days} days`;
 }
 
-export function pipelineColumns(collections) {
+/** The intake she is applying for now: from September on, next year's. */
+export function currentIntake(today) {
+  const y = Number(String(today).slice(0, 4));
+  return String(Number(String(today).slice(5, 7)) >= 9 ? y + 1 : y);
+}
+
+/** A card without an intake belongs to the current one. */
+export const intakeOf = (app, today) => String(app.intake || currentIntake(today));
+
+/** Intakes to offer: this one, the next, and any others her cards use. */
+export function intakeOptions(collections, today) {
+  const cur = Number(currentIntake(today));
+  const set = new Set([String(cur), String(cur + 1)]);
+  for (const a of live(collections.application)) if (a.intake) set.add(String(a.intake));
+  return [...set].sort();
+}
+
+/** Pipeline columns; pass an intake year to see only that intake ('' for all). */
+export function pipelineColumns(collections, intake = '', today = '') {
   const cols = Object.fromEntries(PIPELINE.map((s) => [s, []]));
-  for (const a of live(collections.application).sort(byOrder)) (cols[a.stage] || cols.Researching).push(a);
+  for (const a of live(collections.application).sort(byOrder)) {
+    if (intake && intakeOf(a, today) !== intake) continue;
+    (cols[a.stage] || cols.Researching).push(a);
+  }
   return cols;
+}
+
+/** The master document list, grouped, with how many open application cards still need each one. */
+export function masterDocs(collections) {
+  const apps = live(collections.application).filter((a) => a.stage !== 'Result');
+  const docs = live(collections.masterDoc).sort(byOrder);
+  return {
+    docs: docs.map((d) => ({ ...d, openIn: d.appKey ? apps.filter((a) => !a.docs?.[d.appKey]).length : 0 })),
+    done: docs.filter((d) => d.done).length,
+    total: docs.length,
+  };
 }
 
 export function docProgress(app) {
@@ -89,6 +121,40 @@ export function latestScores(collections, testPlanId) {
   const out = {};
   for (const r of scoreTrend(collections, testPlanId).rows) out[r.section] = r;
   return out;
+}
+
+/** IELTS bands go up in halves, 0 to 9. */
+export const IELTS_BANDS = Array.from({ length: 19 }, (_, i) => i / 2);
+export const scoreStep = (test) => (test === 'IELTS' ? 0.5 : 1);
+
+/** Rounds to the nearest step (IELTS: nearest half band). Empty stays empty. */
+export function cleanScore(v, test) {
+  if (v === '' || v == null) return '';
+  const n = Number(v);
+  if (!Number.isFinite(n)) return '';
+  const step = scoreStep(test);
+  return Math.round(n / step) * step;
+}
+
+/** A target is a number (7) or a range ({ min: 6.5, max: 7 }). */
+export function targetLabel(t) {
+  if (t == null || t === '') return '—';
+  if (typeof t === 'object') {
+    const { min, max } = t;
+    if (min !== '' && min != null && max !== '' && max != null && min !== max) return `${min}–${max}`;
+    return String(min ?? max ?? '—');
+  }
+  return String(t);
+}
+
+/** The lower end of a target, for "reached it" checks. */
+export const targetMin = (t) => (t && typeof t === 'object' ? Number(t.min ?? t.max) : t === '' || t == null ? null : Number(t));
+
+/** Real exam results for one test plan, newest first. */
+export function testResults(collections, testPlanId) {
+  return live(collections.testResult)
+    .filter((r) => r.testPlanId === testPlanId)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 
 // ---------- Master's Compass ----------
@@ -212,6 +278,7 @@ export function spineFor(title = '') {
 export function coverUrl(book, size = 'M') {
   const c = book.cover;
   if (!c) return null;
+  if (typeof c.data === 'string' && c.data.startsWith('data:image/')) return c.data; // her own upload
   if (c.id) return `https://covers.openlibrary.org/b/id/${encodeURIComponent(c.id)}-${size}.jpg`;
   if (c.isbn) return `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(c.isbn)}-${size}.jpg?default=false`;
   return null;

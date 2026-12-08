@@ -136,20 +136,21 @@ export default function GoalsBoard() {
           </Button>
         </EmptyState>
       )}
-      {GOAL_AREAS.map((area) => {
-        const list = thisYear.filter((g) => g.area === area);
-        if (!list.length) return null;
-        return (
-          <section key={area}>
-            <h3 className="mb-2 text-sm uppercase tracking-widest text-[color:var(--shell-muted)]">{area}</h3>
-            <div className="grid gap-4 md:grid-cols-2">
+      {/* Two columns from tablet width up: life areas flow side by side, so there is less to scroll. */}
+      <div className="gap-5 md:columns-2" data-testid="goals-columns">
+        {[...GOAL_AREAS, ...new Set(thisYear.map((g) => g.area || 'Other').filter((a) => !GOAL_AREAS.includes(a)))].map((area) => {
+          const list = thisYear.filter((g) => (g.area || 'Other') === area);
+          if (!list.length) return null;
+          return (
+            <section key={area} className="mb-5 flex break-inside-avoid flex-col gap-4">
+              <h3 className="text-sm uppercase tracking-widest text-[color:var(--shell-muted)]">{area}</h3>
               {list.map((g) => (
                 <GoalCard key={g.id} goal={g} />
               ))}
-            </div>
-          </section>
-        );
-      })}
+            </section>
+          );
+        })}
+      </div>
       <Card>
         <h2 className="font-heading text-2xl">What Changed & Why (overall)</h2>
         <div className="mt-3 grid gap-4 md:grid-cols-2">

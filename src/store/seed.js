@@ -5,7 +5,7 @@ import { SEED_HABITS } from '../data/seed/habits.js';
 import { CALM_QUOTES } from '../data/seed/quotes.js';
 import { DUAS } from '../data/seed/duas.js';
 import { DHIKR_PRESETS } from '../data/seed/dhikrPresets.js';
-import { PREP_APPS, SEED_APPLICATIONS, SEED_PROGRAMMES, TEST_PLANS, READINESS, RESEARCH_SEEDS, COURSES, BOOKS } from '../data/seed/mind.js';
+import { PREP_APPS, SEED_APPLICATIONS, MASTER_DOCS, SEED_PROGRAMMES, TEST_PLANS, READINESS, RESEARCH_SEEDS, COURSES, BOOKS } from '../data/seed/mind.js';
 import { EXERCISES, WORKOUT_TEMPLATES, RECIPES, BUDGET_CATEGORIES } from '../data/seed/body.js';
 import { TOP_STRENGTHS } from '../data/seed/heart.js';
 import { DARE_IDEAS } from '../data/seed/courage.js';
@@ -42,6 +42,7 @@ export function seedBody() {
     WORKOUT_TEMPLATES.map(({ items, ...t }) => ({ ...t, items: items.map(({ exerciseSeed, ...i }) => ({ ...i, exerciseId: s.seedIdFor('exerciseTemplate', exerciseSeed) })) }))
   );
   s.seedOnce('meal', RECIPES);
+  s.fillSeeded('meal', RECIPES, ['instructions', 'category', 'tags']);
   s.seedOnce('budgetCategory', BUDGET_CATEGORIES);
 }
 
@@ -52,8 +53,16 @@ export function seedMind() {
   s.seedOnce('programme', SEED_PROGRAMMES);
   s.seedOnce(
     'application',
-    SEED_APPLICATIONS.map(({ programmeSeed, ...a }) => ({ ...a, programmeId: s.seedIdFor('programme', programmeSeed) }))
+    SEED_APPLICATIONS.map(({ programmeSeed, ...a }) => ({ ...a, programmeId: programmeSeed ? s.seedIdFor('programme', programmeSeed) : null }))
   );
+  // Researched deadlines and links reach the cards she already had, only where those are still empty.
+  s.fillSeeded('application', SEED_APPLICATIONS, ['intake', 'deadline', 'links', 'checkedOn']);
+  // The first four cards started with a generic note; swap it for what we found, unless she changed it.
+  for (const a of SEED_APPLICATIONS) {
+    const cur = useStore.getState().collections.application?.[s.seedIdFor('application', a.seedKey)];
+    if (cur && !cur.deletedAt && cur.notes === 'Verify details on the official page.') s.update('application', cur.id, { notes: a.notes });
+  }
+  s.seedOnce('masterDoc', MASTER_DOCS);
   s.seedOnce('testPlan', TEST_PLANS);
   s.seedOnce('readinessItem', READINESS);
   s.seedOnce('researchNote', RESEARCH_SEEDS);

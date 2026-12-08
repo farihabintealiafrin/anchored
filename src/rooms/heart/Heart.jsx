@@ -5,12 +5,14 @@ import Letters from './Letters.jsx';
 import Wellbeing from './Wellbeing.jsx';
 import Reflections from './Reflections.jsx';
 import Archive from './Archive.jsx';
+import WritingImport from './WritingImport.jsx';
 
 const TABS = [
   { to: '/heart', label: 'Letters', end: true },
   { to: '/heart/wellbeing', label: 'Well-being' },
   { to: '/heart/reflections', label: 'Reflections' },
   { to: '/heart/archive', label: 'Journal archive' },
+  { to: '/heart/import', label: 'Bring in writing' },
 ];
 
 export default function Heart() {
@@ -23,6 +25,7 @@ export default function Heart() {
         <Route path="wellbeing" element={<Wellbeing />} />
         <Route path="reflections" element={<Reflections />} />
         <Route path="archive" element={<Archive />} />
+        <Route path="import" element={<WritingImport />} />
       </Routes>
     </div>
   );

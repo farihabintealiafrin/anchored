@@ -248,7 +248,7 @@ describe('Sanctuary, shutdown ritual and evening view', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'This evening' })).toBeTruthy();
     expect(screen.queryByText('Eisenhower Matrix')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Peek anyway' }));
-    expect(screen.getByText('Eisenhower Matrix')).toBeTruthy();
+    expect(screen.getByText("Today's habits")).toBeTruthy();
   });
 
   it('logShutdown keeps the target time it was done against', () => {

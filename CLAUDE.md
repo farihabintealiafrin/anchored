@@ -49,9 +49,11 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Period Mode hides prayer check-ins with no streak effect (`excusedInPeriod`). Reciting Quran is derived from `quranLog`; never write a habit check-in for it.
 
 ## Mind & Learning
-- Programme and application seeds are empty placeholders marked "verify details": never pre-fill fees, deadlines or requirements.
+- Programme seeds are empty placeholders marked "verify details": never pre-fill fees or requirements. Scholarship deadlines in `APPLICATION_RESEARCH` (`src/data/seed/mind.js`) are public dates she asked for: each needs a source link, `checkedOn`, and "expected" wording when unconfirmed. `fillSeeded` only fills empty fields, never her edits.
+- Applications carry an `intake` year (no intake = the current one, `currentIntake`). The master document list is the `masterDoc` collection.
+- IELTS scores go in half bands (`cleanScore`); a target is a number or `{ min, max }`; real exam results are `testResult` records.
 - A programme at Applying has exactly one pipeline card (`ensureApplication`). Deadlines and exam dates ≤ 14 days show in Do First via `upcomingDeadlines`, never as stored tasks.
-- Book covers come from Open Library only when she taps "Find cover"; otherwise the generated spine colour shows.
+- Book covers come from Open Library only when she taps "Find cover", or from her own upload (`cover.data`, shrunk by `src/lib/images.js`); otherwise the generated spine colour shows. "Find details" asks Open Library only when tapped and fills only empty fields.
 
 ## Courage & Clarity
 - The room always uses Crimson & Gold (`fixedTheme` in `src/config/rooms.js`).
@@ -62,6 +64,7 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 ## Body, Home & Money
 - Body copy is about strength, energy and care. Weight shows the 7-day average prominently and single weigh-ins faintly; never shame, never calories.
 - `bodyLog` is one record per date; water, steps, mood and energy stay on `dayLog` (never copied). Cycle phases are estimated in `src/store/selectors/body.js` and drawn as bands behind the weight chart.
+- Recipes have `category`, `tags` and `instructions` (one step per line); the library filters by category. Phone meal planning shows one day at a time; desktop keeps the full week.
 - Grocery lists, prep lists, week protein, budget totals and savings progress are derived (`groceryList`, `prepList`, `monthSummary`, `savingsProgress`). Savings are `transaction`s with `type: 'saving'`.
 - A workout counts for habits only when `done !== false`; the 10-minute floor counts as a floor-level workout. Measurements stay hidden until she turns them on.
 
@@ -70,6 +73,8 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Moving something into the Private Journal scrubs its text from the plain record before the soft delete (`scrubAndRemove`).
 - `VaultGuard` locks after `settings.autoLockMinutes`, when the page is hidden, and on sign-out. Private items never appear in the archive, On this day, search, insights or CSV exports. Backups keep them encrypted.
 - Archive imports that are marked private go to the vault and are skipped while it is locked. `scripts/compile-archive.py` reads `/import/` and writes `archive.local.json`; both are gitignored.
+- Pictures attached to entries are shrunk on the device and stored in the record (`images: [{ id, data, caption }]`); in the Private Journal they live inside the encrypted payload. CSV exports never include picture data.
+- Imported writing goes through `importEntries`: journal pieces → `archiveEntry`, `type: 'letter'` → `letter` with `personIds`, `toSelf` (for someone and for her), `writtenOn`, `source`. Word files are read on the device by `src/lib/docx.js`.
 - Letters to Future Fariha stay sealed (`isSealed`) until their open-on date once she seals them.
 
 ## Accessibility and quality
@@ -80,6 +85,7 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - GitHub Pages only, deployed by `.github/workflows/deploy.yml` on push to `main`. `HashRouter`. Base path set once in `vite.config.js` (`BASE_PATH`).
 
 ## Home, search and sample data
+- The greeting rotates through neutral-to-warm lines (`GREETINGS` in `src/lib/dates.js`), never consoling ones; the Sanctuary holds the gentle words. Today has two tabs: My day, and Priorities & rewards (Eisenhower + temptation bundling).
 - Home's summary comes from `src/store/selectors/insights.js` (`homeInsights`). Cross-room curiosities need at least 5 days on each side and are worded as observations, never verdicts.
 - Global search (Ctrl-K) indexes plain records through `searchIndex` in `src/store/selectors/search.js`. It never reads `vault`, skips private archive entries and shows only the title of a sealed letter.
 - Sample data (`src/data/demo.js`) tags every record `demo: true`, never writes over a date she already has, and `purgeDemo` clears it for good. Editing a sample record clears its tag, so it becomes hers.

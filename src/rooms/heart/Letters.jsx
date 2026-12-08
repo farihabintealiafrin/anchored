@@ -8,7 +8,7 @@ import { Icon } from '../../components/ui/RoomIcon.jsx';
 import { toast } from '../../components/ui/toastStore.js';
 import { useStore } from '../../store/index.js';
 import { useVault, saveVaultEntry } from '../../store/vault.js';
-import { OPENING_LINE, LETTER_GROUPS, LETTER_STATUSES } from '../../data/seed/heart.js';
+import { OPENING_LINE, LETTER_GROUPS, LETTER_STATUSES, ARCHIVE_SOURCES } from '../../data/seed/heart.js';
 import { words, isSealed, lettersSorted, someoneToWriteTo, composePost } from '../../store/selectors/heart.js';
 import { useMind, useLive, SectionTitle, IconButton, EditSheet, chip } from '../mind/shared.jsx';
 
@@ -178,6 +178,26 @@ function LetterEditor({ letter, onClose }) {
               {g}
             </button>
           ))}
+          <button type="button" aria-pressed={!!letter.toSelf} onClick={() => save({ toSelf: !letter.toSelf })} className={`${chip(!!letter.toSelf)} text-sm`}>
+            Me, too
+          </button>
+        </div>
+        <p className="mt-1 text-xs text-muted">Choose as many as it's for. "Me, too" keeps it with your letters to yourself as well.</p>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <label className="flex flex-col gap-1 text-sm font-semibold">
+            Written on
+            <input type="date" className={inputClass} value={letter.writtenOn || ''} onChange={(e) => save({ writtenOn: e.target.value })} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-semibold">
+            Originally from
+            <select className={inputClass} value={letter.source || ''} onChange={(e) => save({ source: e.target.value })}>
+              {['', ...ARCHIVE_SOURCES].map((x) => (
+                <option key={x} value={x}>
+                  {x || 'Written here'}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </Card>
       <Card>
@@ -409,6 +429,7 @@ export default function Letters() {
   const navigate = useNavigate();
   const all = useMemo(() => lettersSorted(collections), [collections]);
   const [status, setStatus] = useState('all');
+  const [forWhom, setForWhom] = useState('');
   const nudge = useMemo(() => someoneToWriteTo(collections, today), [collections, today]);
   const openId = params.get('l');
   const open = openId && collections.letter?.[openId];
@@ -423,7 +444,12 @@ export default function Letters() {
 
   if (open && !open.deletedAt) return <LetterEditor letter={open} onClose={() => navigate('/heart')} />;
 
-  const list = all.filter((l) => status === 'all' || (status === 'future' ? l.kind === 'future' : l.status === status));
+  const list = all.filter(
+    (l) =>
+      (status === 'all' || (status === 'future' ? l.kind === 'future' : l.status === status)) &&
+      (!forWhom || (forWhom === 'me' ? l.toSelf || (l.groups || []).some((g) => g === 'Future Self' || g === 'Past Self') : forWhom.startsWith('g:') ? (l.groups || []).includes(forWhom.slice(2)) : (l.personIds || []).includes(forWhom)))
+  );
+  const livePeople = Object.values(people).filter((p) => !p.deletedAt).sort((a, b) => a.name.localeCompare(b.name));
   const start = (fields) => setParams({ l: newLetter(fields).id });
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -466,11 +492,29 @@ export default function Letters() {
             </button>
           ))}
         </div>
+        <label htmlFor="letters-for" className="mb-3 flex max-w-xs flex-col gap-1 text-xs font-semibold">
+          For
+          <select id="letters-for" className={`${inputClass} text-sm`} value={forWhom} onChange={(e) => setForWhom(e.target.value)}>
+            <option value="">Everyone</option>
+            <option value="me">Me (including letters that are for someone else too)</option>
+            {livePeople.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+            {LETTER_GROUPS.filter((g) => g !== 'Future Self' && g !== 'Past Self').map((g) => (
+              <option key={g} value={`g:${g}`}>
+                {g}
+              </option>
+            ))}
+          </select>
+        </label>
         {!all.length && <p className="text-sm text-muted">Nothing here yet. Want to write one small thing to someone you love?</p>}
+        {all.length > 0 && !list.length && <p className="text-sm text-muted">No letters here yet.</p>}
         <ul className="grid gap-3 md:grid-cols-2">
           {list.map((l) => {
             const sealed = isSealed(l, today);
-            const to = [...(l.personIds || []).map((id) => people[id]?.name).filter(Boolean), ...(l.groups || [])];
+            const to = [...(l.personIds || []).map((id) => people[id]?.name).filter(Boolean), ...(l.groups || []), ...(l.toSelf ? ['me'] : [])];
             return (
               <li key={l.id}>
                 <button type="button" onClick={() => setParams({ l: l.id })} className="flex min-h-11 w-full flex-col items-start gap-1 rounded-2xl bg-surface-2 p-4 text-left hover:bg-line">
@@ -484,7 +528,7 @@ export default function Letters() {
                         Opens {format(parseISO(l.openOn), 'd MMM yyyy')}
                       </>
                     ) : (
-                      `${words(l.body)} words · ${format(parseISO(l.updatedAt), 'd MMM yyyy')}`
+                      `${words(l.body)} words · ${format(parseISO(l.writtenOn || l.updatedAt), 'd MMM yyyy')}${l.source ? ` · from ${l.source}` : ''}`
                     )}
                   </span>
                 </button>

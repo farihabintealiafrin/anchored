@@ -9,12 +9,64 @@ import { Icon } from '../../components/ui/RoomIcon.jsx';
 import { useStore } from '../../store/index.js';
 import { toast } from '../../components/ui/toastStore.js';
 import { useFocus } from '../../components/shell/focusStore.js';
+import { shrinkImage, COVER } from '../../lib/images.js';
 import {
   SHELVES, booksOn, bookProgress, readingPagesPerWeek, genreCounts, finishedThisYear, spineFor, coverUrl,
 } from '../../store/selectors/mind.js';
 import { useMind, useLive, SectionTitle, chip } from './shared.jsx';
 
 const FEELINGS = ['', 'Moving', 'Useful', 'Fun', 'Slow', 'Life-changing', 'Comforting', 'Hard', 'Meh'];
+
+export const PRIORITIES = [
+  { value: 'p1', label: 'Priority 1' },
+  { value: 'next', label: 'Next' },
+  { value: 'later', label: 'Others' },
+];
+const priorityOf = (b) => b.priority || 'later';
+
+const NOISY_SUBJECT = /accessible book|protected daisy|in library|lending library|internet archive|open library|popular work|nyt:|large type|textbooks?$|^\d|translations into|readers?$|juvenile literature|new york times/i;
+
+/** Turns one Open Library search result into book details. Pure, so it can be tested. */
+export function pickDetails(doc) {
+  if (!doc) return null;
+  const isbns = (doc.isbn || []).map((x) => String(x).replace(/[^0-9Xx]/g, ''));
+  const isbn = isbns.find((x) => x.length === 13 && /^97[89]/.test(x)) || isbns.find((x) => x.length === 10) || '';
+  const genre = (doc.subject || []).find((x) => x && x.length <= 32 && !NOISY_SUBJECT.test(x)) || '';
+  return {
+    title: doc.title || '',
+    author: (doc.author_name || []).slice(0, 2).join(', '),
+    published: doc.first_publish_year ? String(doc.first_publish_year) : '',
+    publisher: (doc.publisher || [])[0] || '',
+    pages: doc.number_of_pages_median ? String(doc.number_of_pages_median) : '',
+    isbn,
+    genre: genre ? genre.replace(/\b\w/g, (c) => c.toUpperCase()) : '',
+    coverId: doc.cover_i ? String(doc.cover_i) : '',
+  };
+}
+
+/** Asks Open Library for a book's details from its title and author, only when she taps "Find details". */
+export async function lookupBook(book) {
+  const q = new URLSearchParams({ limit: '1', fields: 'title,author_name,first_publish_year,isbn,subject,number_of_pages_median,publisher,cover_i' });
+  const isbn = String(book.isbn || '').replace(/[^0-9Xx]/g, '');
+  if (isbn) q.set('isbn', isbn);
+  else {
+    q.set('title', book.title || '');
+    if (book.author) q.set('author', book.author);
+  }
+  const res = await fetch(`https://openlibrary.org/search.json?${q}`, { referrerPolicy: 'no-referrer' });
+  if (!res.ok) throw new Error('Open Library did not answer');
+  return pickDetails((await res.json()).docs?.[0]);
+}
+
+/** Only fills what is still empty: her own entries always win. */
+export function detailsPatch(book, found) {
+  const patch = {};
+  for (const k of ['author', 'genre', 'isbn', 'pages', 'published', 'publisher']) {
+    if (found?.[k] && (book[k] == null || book[k] === '')) patch[k] = found[k];
+  }
+  if (found?.coverId && !book.cover) patch.cover = { id: found.coverId };
+  return patch;
+}
 
 /** Asks Open Library for a cover, only when she taps "Find cover". */
 export async function findCover(book) {
@@ -37,10 +89,10 @@ function Spine({ book, className = '' }) {
 }
 
 function Cover({ book }) {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null);
   const url = coverUrl(book);
-  if (!url || failed) return <Spine book={book} />;
-  return <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="h-full w-full rounded-lg object-cover" />;
+  if (!url || failed === url) return <Spine book={book} />;
+  return <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(url)} className="h-full w-full rounded-lg object-cover" />;
 }
 
 function Stars({ value }) {
@@ -56,6 +108,8 @@ function Stars({ value }) {
 
 function BookDetail({ book, shelves, onClose }) {
   const { collections, today } = useMind();
+  const [formKey, setFormKey] = useState(0);
+  const [looking, setLooking] = useState(false);
   const quotes = useLive(collections, 'bookQuote').filter((q) => q.bookId === book.id);
   const [pages, setPages] = useState('');
   const [quote, setQuote] = useState({ text: '', page: '', kind: 'quote' });
@@ -70,7 +124,10 @@ function BookDetail({ book, shelves, onClose }) {
     { key: 'genre', label: 'Genre' },
     { key: 'isbn', label: 'ISBN (optional, for the cover)' },
     { key: 'pages', label: 'Pages', type: 'number' },
+    { key: 'published', label: 'First published (year)' },
+    { key: 'publisher', label: 'Publisher' },
     { key: 'shelf', label: 'Shelf', type: 'select', options: SHELVES.map((x) => ({ value: x.key, label: x.label })) },
+    { key: 'priority', label: 'If it is on Want to read', type: 'select', options: PRIORITIES },
     { key: 'progressPages', label: 'Pages read', type: 'number' },
     { key: 'progressPct', label: 'Or progress %', type: 'number' },
     { key: 'startDate', label: 'Started', type: 'date' },
@@ -93,6 +150,34 @@ function BookDetail({ book, shelves, onClose }) {
     setFinding(false);
   }
 
+  async function details() {
+    setLooking(true);
+    try {
+      const found = await lookupBook(book);
+      const patch = detailsPatch(book, found);
+      if (Object.keys(patch).length) {
+        s().update('book', book.id, patch);
+        setFormKey((k) => k + 1);
+        const names = { author: 'author', genre: 'genre', isbn: 'ISBN', pages: 'pages', published: 'year', publisher: 'publisher', cover: 'cover' };
+        toast({ message: `Filled in: ${Object.keys(patch).map((k) => names[k]).join(', ')}. Check they match your copy.` });
+      } else toast({ message: found ? 'Nothing new to fill in. Your details stay as they are.' : 'Open Library has no match for this one. You can type the details in yourself.' });
+    } catch {
+      toast({ message: "Couldn't reach Open Library just now. Try again later, or type the details in." });
+    }
+    setLooking(false);
+  }
+
+  async function upload(file) {
+    if (!file) return;
+    try {
+      const { data } = await shrinkImage(file, COVER);
+      s().update('book', book.id, { cover: { data } });
+      toast({ message: 'Your cover is on the shelf.' });
+    } catch (e) {
+      toast({ message: e.message || "That picture couldn't be used. Try another one." });
+    }
+  }
+
   function logPages(e) {
     e.preventDefault();
     const n = Number(pages);
@@ -109,12 +194,26 @@ function BookDetail({ book, shelves, onClose }) {
           <Cover book={book} />
         </div>
         <div className="flex flex-col gap-2 text-sm">
-          <p>{[book.author, book.genre].filter(Boolean).join(' · ')}</p>
+          <p>{[book.author, book.genre, book.published].filter(Boolean).join(' · ')}</p>
           <p className="text-muted">{bookProgress(book)}% read</p>
-          <Button variant="soft" onClick={cover} disabled={finding || !(book.title || book.isbn)}>
-            <Icon name="ImageIcon" size={16} /> {finding ? 'Looking…' : book.cover ? 'Find the cover again' : 'Find cover'}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="soft" onClick={cover} disabled={finding || !(book.title || book.isbn)}>
+              <Icon name="ImageIcon" size={16} /> {finding ? 'Looking…' : book.cover ? 'Find the cover again' : 'Find cover'}
+            </Button>
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-surface-2 px-5 py-2 font-semibold hover:bg-line focus-within:ring-2 focus-within:ring-ring">
+              <Icon name="Upload" size={16} /> Upload a cover
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => (upload(e.target.files?.[0]), (e.target.value = ''))} />
+            </label>
+            {book.cover?.data && (
+              <Button variant="quiet" onClick={() => s().update('book', book.id, { cover: null })}>
+                Remove my cover
+              </Button>
+            )}
+          </div>
+          <Button variant="soft" className="self-start" onClick={details} disabled={looking || !(book.title || book.isbn)}>
+            <Icon name="Search" size={16} /> {looking ? 'Looking…' : 'Find details'}
           </Button>
-          <p className="text-xs text-muted">Covers come from Open Library, only when you ask.</p>
+          <p className="text-xs text-muted">Covers and details come from Open Library, only when you ask. Details only fill empty fields. Uploaded covers are shrunk on this device and stay in your account.</p>
         </div>
       </div>
       <div className="mb-4 flex flex-wrap items-end gap-2">
@@ -130,12 +229,13 @@ function BookDetail({ book, shelves, onClose }) {
         </Button>
       </div>
       <RecordForm
+        key={formKey}
         fields={fields}
-        initial={{ ...book, rating: String(book.rating || 0), shelfNames: shelves.filter((x) => (book.shelves || []).includes(x.id)).map((x) => x.name) }}
+        initial={{ ...book, priority: priorityOf(book), published: book.published || '', publisher: book.publisher || '', rating: String(book.rating || 0), shelfNames: shelves.filter((x) => (book.shelves || []).includes(x.id)).map((x) => x.name) }}
         onCancel={onClose}
         onSave={({ shelfNames: names, ...d }) => {
           s().update('book', book.id, {
-            title: d.title, author: d.author, genre: d.genre, isbn: d.isbn, pages: d.pages, shelf: d.shelf, progressPages: Number(d.progressPages) || 0,
+            title: d.title, author: d.author, genre: d.genre, isbn: d.isbn, pages: d.pages, published: d.published, publisher: d.publisher, priority: d.priority, shelf: d.shelf, progressPages: Number(d.progressPages) || 0,
             progressPct: d.progressPct, startDate: d.startDate, finishDate: d.shelf === 'finished' && !d.finishDate ? today : d.finishDate,
             rating: Number(d.rating) || 0, feeling: d.feeling, favourite: !!d.favourite, placeholder: d.title ? false : book.placeholder,
             shelves: shelves.filter((x) => (names || []).includes(x.name)).map((x) => x.id),
@@ -296,7 +396,9 @@ export default function Bookshelf() {
   const [view, setView] = useState('shelf');
   const [open, setOpen] = useState(null);
   const [newShelf, setNewShelf] = useState('');
-  const books = useMemo(() => booksOn(collections, shelf), [collections, shelf]);
+  const [priority, setPriority] = useState('');
+  const onShelf = useMemo(() => booksOn(collections, shelf), [collections, shelf]);
+  const books = shelf === 'want' && priority ? onShelf.filter((b) => priorityOf(b) === priority) : onShelf;
   const all = [...SHELVES, { key: 'favourites', label: 'Favourites' }, ...customShelves.map((x) => ({ key: x.id, label: x.name }))];
   const openBook = open && collections.book?.[open];
   const s = useStore.getState;
@@ -305,7 +407,7 @@ export default function Bookshelf() {
     const target = SHELVES.some((x) => x.key === shelf) ? shelf : 'want';
     const b = s().add('book', {
       title: '', author: '', genre: '', shelf: target, favourite: shelf === 'favourites', shelves: customShelves.some((x) => x.id === shelf) ? [shelf] : [],
-      pages: '', progressPages: 0, rating: 0, feeling: '', isbn: '', startDate: target === 'reading' ? today : '', finishDate: '', cover: null, order: Date.now(),
+      pages: '', progressPages: 0, rating: 0, feeling: '', isbn: '', priority: shelf === 'want' && priority ? priority : 'later', startDate: target === 'reading' ? today : '', finishDate: '', cover: null, order: Date.now(),
     });
     setOpen(b.id);
   }
@@ -335,7 +437,20 @@ export default function Bookshelf() {
             </button>
           ))}
         </div>
-        {!books.length && <p className="mb-3 text-sm text-muted">Nothing on this shelf yet. Want to add one book?</p>}
+        {shelf === 'want' && (
+          <label htmlFor="want-priority" className="mb-3 flex max-w-xs flex-col gap-1 text-sm font-semibold">
+            Show
+            <select id="want-priority" className={inputClass} value={priority} onChange={(e) => setPriority(e.target.value)}>
+              <option value="">All ({onShelf.length})</option>
+              {PRIORITIES.map((p) => (
+                <option key={p.value} value={p.value}>
+                  {p.label} ({onShelf.filter((b) => priorityOf(b) === p.value).length})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!books.length && <p className="mb-3 text-sm text-muted">{onShelf.length ? 'Nothing with this priority yet. Open a book to set its priority.' : 'Nothing on this shelf yet. Want to add one book?'}</p>}
         {view === 'shelf' ? (
           <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             {books.map((b) => (

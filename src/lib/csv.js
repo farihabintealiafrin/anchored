@@ -1,5 +1,15 @@
 // Turns records into CSV text (for "Export CSVs per module").
-function cell(v) {
+// Pictures are kept in the JSON backup; a spreadsheet only says how many there are.
+const isPicture = (v) => typeof v === 'string' && v.startsWith('data:image/');
+function slim(v) {
+  if (isPicture(v)) return '[picture]';
+  if (Array.isArray(v) && v.some((x) => isPicture(x?.data))) return `${v.length} picture${v.length === 1 ? '' : 's'}`;
+  if (v && typeof v === 'object' && isPicture(v.data)) return '[picture]';
+  return v;
+}
+
+function cell(raw) {
+  const v = slim(raw);
   if (v === null || v === undefined) return '';
   const s = typeof v === 'object' ? JSON.stringify(v) : String(v);
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;

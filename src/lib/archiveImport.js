@@ -23,6 +23,10 @@ export function normalizeEntry(e, fallbackSource = '') {
     themes: list(e.themes),
     mood: e.mood == null || e.mood === '' ? '' : String(e.mood),
     private: bool(e.private),
+    // Writing for other people: { type: "letter", to: ["Ammu", "Rafi"], toSelf: true }.
+    type: /^letter$/i.test(String(e.type || e.kind || '')) ? 'letter' : 'journal',
+    to: list(e.to ?? e.recipients),
+    toSelf: bool(e.toSelf ?? e.to_self),
   };
 }
 

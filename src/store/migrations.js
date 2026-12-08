@@ -7,6 +7,7 @@
 //   3. Only add or reshape fields. Never delete her data.
 //   4. Add a test in src/test/migrations.test.js.
 import { SCHEMA_VERSION, COLLECTIONS } from './schema.js';
+import { RECIPES } from '../data/seed/body.js';
 
 export const MIGRATIONS = {
   // Version 1: the first shape. Makes sure every collection exists.
@@ -15,7 +16,33 @@ export const MIGRATIONS = {
     for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
     return out;
   },
+  // Version 2 (December 2026): additive only.
+  // - New collections `testResult` (real exam scores) and `masterDoc` (document checklist).
+  // - Recipes gain `category`, `tags` and `instructions`; seeded recipes get them filled in
+  //   only where they are still empty, so her own edits are never overwritten.
+  // - Optional new fields elsewhere need no rewrite: application.intake, book.priority,
+  //   book.cover.data, testPlan.targets[section] as { min, max }, letter.toSelf/source/writtenOn,
+  //   archiveEntry.images and private entries' images (inside the encryption).
+  2: (collections) => {
+    const out = { ...collections };
+    for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
+    out.meal = Object.fromEntries(Object.entries(out.meal || {}).map(([id, r]) => [id, fillRecipe(r)]));
+    return out;
+  },
 };
+
+const RECIPE_FILL = Object.fromEntries(RECIPES.map((r) => [r.seedKey, r]));
+
+/** Adds the seed's category, tags and steps to a seeded recipe where they are missing. */
+export function fillRecipe(r) {
+  const seed = r?.seeded && RECIPE_FILL[r.seedKey];
+  if (!seed) return r;
+  const patch = {};
+  if (!r.instructions) patch.instructions = seed.instructions;
+  if (!r.category) patch.category = seed.category;
+  if (!r.tags) patch.tags = seed.tags;
+  return Object.keys(patch).length ? { ...r, ...patch } : r;
+}
 
 /**
  * Upgrades data from `fromVersion` to the current SCHEMA_VERSION, one step at a time.

@@ -23,6 +23,28 @@ export function toRow(record) {
   };
 }
 
+const CHUNK_ROWS = 500;
+const CHUNK_BYTES = 2_000_000; // pictures make some rows large; keep each request modest
+
+/** Splits upserts into requests of at most 500 rows and about 2 MB each. */
+export function chunkRows(items, maxRows = CHUNK_ROWS, maxBytes = CHUNK_BYTES) {
+  const out = [];
+  let cur = [];
+  let bytes = 0;
+  for (const item of items) {
+    const size = JSON.stringify(item.row).length;
+    if (cur.length && (cur.length >= maxRows || bytes + size > maxBytes)) {
+      out.push(cur);
+      cur = [];
+      bytes = 0;
+    }
+    cur.push(item);
+    bytes += size;
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+
 /**
  * Merges rows pulled from the server into local collections.
  * Returns the records that changed locally, and the ids that should be pushed
@@ -118,8 +140,7 @@ export function createSync({ client, device, getCollections, applyRemote, onStat
         else queue.delete(item);
       }
     }
-    for (let i = 0; i < upserts.length; i += 500) {
-      const chunk = upserts.slice(i, i + 500);
+    for (const chunk of chunkRows(upserts)) {
       const { error } = await client.from(TABLE).upsert(chunk.map((c) => c.row));
       if (error) throw error;
       chunk.forEach((c) => queue.delete(c.item));
