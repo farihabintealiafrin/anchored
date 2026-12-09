@@ -2,12 +2,14 @@ import { useId, useState } from 'react';
 import Button from './Button.jsx';
 import { inputClass } from './Field.jsx';
 import ImageAttach from './ImageAttach.jsx';
+import TagInput from './TagInput.jsx';
 
 /**
  * A simple form drawn from a list of fields, so every editable card in a room looks and
  * behaves the same. Field: { key, label, type, options, hint, wide, placeholder, step }.
  * Number fields accept decimals (step "any") unless a field sets its own step.
- * Types: text, url, textarea, date, number, select, checkbox, tags (options to toggle), images (attach pictures).
+ * Types: text, url, textarea, date, number, select, checkbox, tags (options to toggle), tagInput (free tags,
+ * with `suggestions`), images (attach pictures).
  */
 export default function RecordForm({ fields, initial, onSave, onCancel, saveLabel = 'Save', onRemove, removeLabel = 'Remove' }) {
   const [d, setD] = useState(initial);
@@ -24,7 +26,7 @@ export default function RecordForm({ fields, initial, onSave, onCancel, saveLabe
     >
       {fields.map((f) => {
         const id = `${base}-${f.key}`;
-        const wide = f.wide || f.type === 'textarea' || f.type === 'tags';
+        const wide = f.wide || f.type === 'textarea' || f.type === 'tags' || f.type === 'tagInput';
         const v = d[f.key] ?? '';
         if (f.type === 'images') {
           return (
@@ -60,6 +62,8 @@ export default function RecordForm({ fields, initial, onSave, onCancel, saveLabe
                   );
                 })}
               </select>
+            ) : f.type === 'tagInput' ? (
+              <TagInput id={id} label={f.label} value={d[f.key] || []} suggestions={f.suggestions || []} onChange={(list) => set(f.key, list)} />
             ) : f.type === 'tags' ? (
               <div id={id} role="group" aria-label={f.label} className="flex flex-wrap gap-1">
                 {f.options.map((o) => {

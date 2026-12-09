@@ -186,7 +186,15 @@ function LetterEditor({ letter, onClose }) {
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm font-semibold">
             Written on
-            <input type="date" className={inputClass} value={letter.writtenOn || ''} onChange={(e) => save({ writtenOn: e.target.value })} />
+            <input type="date" className={inputClass} value={letter.writtenOn || ''} onChange={(e) => save({ writtenOn: e.target.value, dateGuessed: false })} />
+            {letter.dateGuessed && (
+              <span className="flex flex-wrap items-center gap-2 text-xs font-normal text-muted">
+                <Icon name="CalendarClock" size={14} /> Date guessed when it was brought in. It may not be exact.
+                <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => save({ dateGuessed: false })}>
+                  It's right
+                </button>
+              </span>
+            )}
           </label>
           <label className="flex flex-col gap-1 text-sm font-semibold">
             Originally from
@@ -528,7 +536,7 @@ export default function Letters() {
                         Opens {format(parseISO(l.openOn), 'd MMM yyyy')}
                       </>
                     ) : (
-                      `${words(l.body)} words · ${format(parseISO(l.writtenOn || l.updatedAt), 'd MMM yyyy')}${l.source ? ` · from ${l.source}` : ''}`
+                      `${words(l.body)} words · ${format(parseISO(l.writtenOn || l.updatedAt), 'd MMM yyyy')}${l.dateGuessed ? ' (date guessed)' : ''}${l.source ? ` · from ${l.source}` : ''}`
                     )}
                   </span>
                 </button>

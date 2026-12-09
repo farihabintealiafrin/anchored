@@ -30,8 +30,9 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Never delete or overwrite user data; prefer additive changes.
 
 ## Themes
-- Six themes in `src/themes/themes.js`, each a set of CSS variables. Components use the tokens (`bg-surface`, `text-ink`, `text-muted`, `bg-accent`, `border-line`…), never raw colours.
+- Seven themes in `src/themes/themes.js`, each a set of CSS variables. Components use the tokens (`bg-surface`, `text-ink`, `text-muted`, `bg-accent`, `border-line`…), never raw colours.
 - Courage & Clarity always uses Crimson & Gold. Faith defaults to Fajr Dawn. She can set a theme per room.
+- Lights Out (`lightsout`) is her low-stimulation theme: `#000000` background and panel (OLED off), soft grey text, greys only, no decor, no shadows, no animated entrances (`html[data-theme='lightsout']` in `index.css`). Low-Energy mode never swaps it for Botanical. "Theme follows the day" can use it after Maghrib (`settings.followDayNight`).
 - Every theme sets `colorScheme` ('light' or 'dark'); `applyTheme` puts it on `<html>` so native controls match.
 - Dropdowns and form controls always take theme colours: `select` uses `--surface-2`/`--text` and its `option`s use `--surface`/`--text` (see `src/styles/index.css`). Never leave a native control on browser defaults. The theme chooser is the swatch picker in `src/components/ui/ThemePicker.jsx`.
 - Every theme must pass WCAG AA (4.5:1) for each text/background pair in `src/lib/contrast.js`. `src/test/contrast.test.js` checks this: when adding or changing a theme colour, run it.
@@ -46,9 +47,11 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Every Hijri date goes through `src/lib/hijri.js` with `settings.hijriOffset` (−1/0/+1): top bar, Ayyam al-Bid, Ramadan.
 - Quran.com always opens in a new tab (`target="_blank" rel="noopener"`), never an iframe.
 - The Faith du'a bank and the Calm Sanctuary share one `dua` collection. Every du'a, Qur'an or hadith text shows "Verify before relying on this."
+- Faith → Memorise: the 99 Names and the prayer recitations are `memoryItem` records (seeded, `verify: true`); Quran pieces are `hifzPiece` records with `stage` and `revisions` dates. Today's new/revise day comes from `hifzDay(settings.hifz, today)` (every other day, or the gentler one-in-three); never store it.
 - Period Mode hides prayer check-ins with no streak effect (`excusedInPeriod`). Reciting Quran is derived from `quranLog`; never write a habit check-in for it.
 
 ## Mind & Learning
+- Courses have free `tags` and `notes`. Tag lists and tag filtering come from `src/store/selectors/tags.js` (`allTags`, `filterByTags` with any/all); the multi-select dropdown is `TagFilter`, free tag entry is `TagInput` (RecordForm type `tagInput`).
 - Programme seeds are empty placeholders marked "verify details": never pre-fill fees or requirements. Scholarship deadlines in `APPLICATION_RESEARCH` (`src/data/seed/mind.js`) are public dates she asked for: each needs a source link, `checkedOn`, and "expected" wording when unconfirmed. `fillSeeded` only fills empty fields, never her edits.
 - Applications carry an `intake` year (no intake = the current one, `currentIntake`). The master document list is the `masterDoc` collection.
 - IELTS scores go in half bands (`cleanScore`); a target is a number or `{ min, max }`; real exam results are `testResult` records.
@@ -66,6 +69,7 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - `bodyLog` is one record per date; water, steps, mood and energy stay on `dayLog` (never copied). Cycle phases are estimated in `src/store/selectors/body.js` and drawn as bands behind the weight chart.
 - Recipes have `category`, `tags` and `instructions` (one step per line); the library filters by category. Phone meal planning shows one day at a time; desktop keeps the full week.
 - Grocery lists, prep lists, week protein, budget totals and savings progress are derived (`groceryList`, `prepList`, `monthSummary`, `savingsProgress`). Savings are `transaction`s with `type: 'saving'`.
+- Body, Home & Money also holds Declutter (`tidyJob`: steps with ticks, `rounds` of finished dates, a step can be sent to Today as a task) and Things to make (`makeProject`: Idea → Gathering materials → Making → Done, materials checklist, tags). Seeds are templates; never put her account or profile names in them.
 - A workout counts for habits only when `done !== false`; the 10-minute floor counts as a floor-level workout. Measurements stay hidden until she turns them on.
 
 ## Heart & Private Journal
@@ -74,6 +78,7 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - `VaultGuard` locks after `settings.autoLockMinutes`, when the page is hidden, and on sign-out. Private items never appear in the archive, On this day, search, insights or CSV exports. Backups keep them encrypted.
 - Archive imports that are marked private go to the vault and are skipped while it is locked. `scripts/compile-archive.py` reads `/import/` and writes `archive.local.json`; both are gitignored.
 - Pictures attached to entries are shrunk on the device and stored in the record (`images: [{ id, data, caption }]`); in the Private Journal they live inside the encrypted payload. CSV exports never include picture data.
+- An imported piece with no clear date gets a best guess from `estimateDate` (a date or month in the text, the Word file's created date, the file's saved date, a year in the text, then today) and carries `dateGuessed: true` until she changes the date; the app shows "date guessed" wherever that date appears.
 - Imported writing goes through `importEntries`: journal pieces → `archiveEntry`, `type: 'letter'` → `letter` with `personIds`, `toSelf` (for someone and for her), `writtenOn`, `source`. Word files are read on the device by `src/lib/docx.js`.
 - Letters to Future Fariha stay sealed (`isSealed`) until their open-on date once she seals them.
 

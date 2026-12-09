@@ -1,4 +1,4 @@
-// The six themes. Each is a set of CSS variables (tokens).
+// The seven themes. Each is a set of CSS variables (tokens).
 // Components only ever use the tokens, so a theme switch is instant.
 export const THEMES = {
   oxford: {
@@ -153,6 +153,33 @@ export const THEMES = {
       '--font-body': "'Nunito Sans', system-ui, sans-serif",
     },
   },
+  // Low-stimulation theme: true black (the black of a switched-off phone screen), soft off-white
+  // text, greys only, no atmosphere and almost no motion (see html[data-theme='lightsout'] in index.css).
+  lightsout: {
+    colorScheme: 'dark',
+    label: 'Lights Out',
+    tokens: {
+      '--bg': '#000000',
+      '--bg-effect': 'none',
+      '--surface': '#000000',
+      '--surface-2': '#0d0d0d',
+      '--text': '#dcdcdc',
+      '--muted': '#8f8f8f',
+      '--accent': '#c8c8c8',
+      '--accent-ink': '#000000',
+      '--accent-2': '#5c5c5c',
+      '--border': '#222222',
+      '--ring': '#9a9a9a',
+      '--shell-text': '#dcdcdc',
+      '--shell-muted': '#8f8f8f',
+      '--panel': '#000000', // sidebar colour (solid, used for the contrast check)
+      '--panel-bg': '#000000',
+      '--panel-edge': '#1c1c1c',
+      '--brand': '#a8a8a8', // the anchor and other line marks on the sidebar
+      '--font-heading': "'Cormorant Garamond', Georgia, serif",
+      '--font-body': "'Nunito Sans', system-ui, sans-serif",
+    },
+  },
 };
 
 export const THEME_IDS = Object.keys(THEMES);
@@ -160,13 +187,14 @@ export const THEME_IDS = Object.keys(THEMES);
 /**
  * Which theme a room should show.
  * Order: a room's fixed look (Courage) → her per-room choice → her default.
- * Low-Energy mode softens to Botanical unless the room has a fixed look.
+ * Low-Energy mode softens to Botanical unless the room has a fixed look, or she is already
+ * in Lights Out (which is quieter still).
  */
 export function resolveTheme({ room, settings, softMode = false }) {
   if (room?.fixedTheme) return room.fixedTheme;
   const perRoom = settings?.themePerRoom?.[room?.id];
   if (perRoom && THEMES[perRoom]) return perRoom;
-  if (softMode) return 'botanical';
   const fallback = settings?.defaultTheme;
+  if (softMode && fallback !== 'lightsout') return 'botanical';
   return THEMES[fallback] ? fallback : 'oxford';
 }

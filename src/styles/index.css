@@ -357,3 +357,29 @@ html[data-effects='reduced'] .sidebar-panel {
     padding: 2rem;
   }
 }
+
+/* ---------- Lights Out: true black, quiet greys, almost no motion ---------- */
+/* Her low-stimulation theme. No atmosphere layer, no glow or shadow, no animated entrances:
+   things simply appear. Colour changes still fade gently so switching in is soft on the eyes. */
+html[data-theme='lightsout'] .app-bg,
+html[data-theme='lightsout'] body {
+  background: #000;
+}
+html[data-theme='lightsout'] .sidebar-panel {
+  border-right: 1px solid var(--panel-edge);
+}
+html[data-theme='lightsout'] .main-decor,
+html[data-theme='lightsout'] .sidebar-decor {
+  display: none;
+}
+html[data-theme='lightsout'] *,
+html[data-theme='lightsout'] *::before,
+html[data-theme='lightsout'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html[data-theme='lightsout'] img {
+  filter: brightness(0.85);
+}

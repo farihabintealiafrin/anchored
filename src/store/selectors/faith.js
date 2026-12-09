@@ -2,7 +2,8 @@
 // Ramadan, Friday and dhikr history. Everything is worked out from records; nothing is stored twice.
 import { isLive } from '../records.js';
 import { hijriParts } from '../../lib/hijri.js';
-import { fromKey, shiftKey, weekStartKey, weekdayOf, rangeKeys } from '../../lib/days.js';
+import { fromKey, shiftKey, weekStartKey, weekdayOf, rangeKeys, daysBetween } from '../../lib/days.js';
+import { HIFZ_RHYTHMS } from '../../data/seed/memorise.js';
 import { format } from 'date-fns';
 
 const live = (byId) => Object.values(byId || {}).filter(isLive);
@@ -179,4 +180,54 @@ export function dhikrStepIndex(preset, counts = []) {
     if (!t || (counts[i] || 0) < t) return i;
   }
   return Math.max(0, steps.length - 1);
+}
+
+// ---------- Memorisation (99 Names, prayer recitations, Quran pieces) ----------
+
+/**
+ * Where today sits in her memorisation rhythm. Derived from the rhythm and its start date only.
+ * Returns { kind: 'new' | 'revise', dayInCycle, cycle, rhythm, nextNewIn }.
+ */
+export function hifzDay(hifz = {}, today) {
+  const rhythmKey = HIFZ_RHYTHMS[hifz.rhythm] ? hifz.rhythm : 'everyOther';
+  const rhythm = HIFZ_RHYTHMS[rhythmKey];
+  const start = hifz.startedOn || today;
+  const n = Math.max(0, daysBetween(start, today));
+  const dayInCycle = (n % rhythm.cycle) + 1;
+  return { kind: dayInCycle === 1 ? 'new' : 'revise', dayInCycle, cycle: rhythm.cycle, rhythm: rhythmKey, label: rhythm.label, nextNewIn: dayInCycle === 1 ? 0 : rhythm.cycle - dayInCycle + 1 };
+}
+
+/** Counts for the 99 Names and the prayer recitations. */
+export function memoryProgress(collections) {
+  const items = Object.values(collections.memoryItem || {}).filter(isLive);
+  const names = items.filter((i) => i.kind === 'name');
+  const salah = items.filter((i) => i.kind === 'salah');
+  return {
+    names: { done: names.filter((n) => n.memorised).length, total: names.length },
+    salah: {
+      recited: salah.filter((x) => x.recited).length,
+      understood: salah.filter((x) => x.understood).length,
+      both: salah.filter((x) => x.recited && x.understood).length,
+      total: salah.length,
+    },
+  };
+}
+
+export const HIFZ_STAGES = ['Learning', 'Perfecting', 'Solid'];
+
+/** Quran pieces, newest first, with how long since each was last revised. */
+export function hifzPieces(collections, today) {
+  return Object.values(collections.hifzPiece || {})
+    .filter(isLive)
+    .map((p) => {
+      const last = (p.revisions || []).at(-1) || p.startedOn;
+      return { ...p, lastRevised: last, sinceRevised: last ? daysBetween(last, today) : null };
+    })
+    .sort((a, b) => String(b.startedOn || '').localeCompare(String(a.startedOn || '')));
+}
+
+/** The piece that most needs revising today: still learning or perfecting, longest untouched first. */
+export function revisionPick(collections, today) {
+  const open = hifzPieces(collections, today).filter((p) => p.stage !== 'Solid' && !(p.revisions || []).includes(today));
+  return open.sort((a, b) => (b.sinceRevised ?? 0) - (a.sinceRevised ?? 0))[0] || null;
 }

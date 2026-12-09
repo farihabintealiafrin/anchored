@@ -9,7 +9,10 @@ import { DEFAULT_SETTINGS } from '../config/app.js';
 const room = (id) => ROOMS.find((r) => r.id === id);
 
 describe('themes and shell helpers', () => {
-  it('has six themes', () => expect(THEME_IDS).toHaveLength(6));
+  it('has seven themes, including Lights Out', () => {
+    expect(THEME_IDS).toHaveLength(7);
+    expect(THEME_IDS).toContain('lightsout');
+  });
 
   it('Courage is always Crimson & Gold; Faith opens in Fajr Dawn by default', () => {
     const settings = { defaultTheme: 'paper', themePerRoom: { faith: 'fajr', courage: 'paper' } };
