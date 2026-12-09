@@ -7,6 +7,7 @@ import Compass from './Compass.jsx';
 import Courses from './Courses.jsx';
 import Debates from './Debates.jsx';
 import Bookshelf from './Bookshelf.jsx';
+import News from './News.jsx';
 
 const TABS = [
   { to: '/mind', label: 'Prep & tests', end: true },
@@ -15,6 +16,7 @@ const TABS = [
   { to: '/mind/courses', label: 'Courses' },
   { to: '/mind/ideas', label: 'Debates & ideas' },
   { to: '/mind/books', label: 'Bookshelf' },
+  { to: '/mind/news', label: 'News' },
 ];
 
 export default function Mind() {
@@ -29,6 +31,7 @@ export default function Mind() {
         <Route path="courses" element={<Courses />} />
         <Route path="ideas" element={<Debates />} />
         <Route path="books" element={<Bookshelf />} />
+        <Route path="news" element={<News />} />
       </Routes>
     </div>
   );

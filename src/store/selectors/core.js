@@ -12,6 +12,8 @@ export function settingsFrom(settingsById) {
     prayer: { ...DEFAULT_SETTINGS.prayer, ...(rec.prayer || {}) },
     themePerRoom: { ...DEFAULT_SETTINGS.themePerRoom, ...(rec.themePerRoom || {}) },
     calm: { ...DEFAULT_SETTINGS.calm, ...(rec.calm || {}) },
+    news: { ...DEFAULT_SETTINGS.news, ...(rec.news || {}) },
+    reminders: { ...DEFAULT_SETTINGS.reminders, ...(rec.reminders || {}) },
   };
 }
 

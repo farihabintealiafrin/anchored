@@ -1,5 +1,7 @@
 # Builds Anchored and publishes it to GitHub Pages on every push to main.
 # The two Supabase values come from GitHub repository secrets (never from the code).
+# Every three hours it also runs on its own to gather fresh public headlines for the
+# News tab (scripts/fetch-news.mjs). The app itself is unchanged by those runs.
 name: Deploy to GitHub Pages
 
 on:
@@ -8,6 +10,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 */3 * * *' # every 3 hours (GitHub may start it a little late)
 
 permissions:
   contents: read
@@ -29,6 +33,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+        if: github.event_name != 'schedule'
       - name: Build
         run: npm run build
         env:
@@ -43,6 +48,9 @@ jobs:
             echo "::error::The VITE_SUPABASE_URL secret is missing. Add it in Settings → Secrets and variables → Actions."
             exit 1
           fi
+      - name: Gather news headlines
+        run: node scripts/fetch-news.mjs dist/news.json
+        continue-on-error: true
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v4

@@ -40,6 +40,17 @@ export const DEFAULT_SETTINGS = {
   privacyBlur: false,
   privacyBlurMinutes: 3,
   autoLockMinutes: 5,
+  news: {
+    lens: {}, // sourceId → 'aligned' | 'neutral' | 'challenging' | 'off' (unset = neutral)
+    perDay: 5, // about 3 from her usual lens, 1 neutral, 1 another view
+  },
+  reminders: {
+    notify: false, // she turns on phone/computer notifications herself, per device permission
+    prayers: false, // a gentle note before each of the five prayers
+    prayerLeadMinutes: 10,
+    clockOut: false, // a note 30 minutes before clock-out
+    push: false, // closed-app push, once she has set up the anchored-push function
+  },
 };
 
 export const BACKUP_REMINDER_DAYS = 7;

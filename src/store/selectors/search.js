@@ -17,6 +17,7 @@ const SOURCES = [
   { c: 'habit', kind: 'Habit', icon: 'SquareCheck', title: (r) => r.name, to: () => '/goals/habits' },
   { c: 'book', kind: 'Book', icon: 'BookOpen', title: (r) => r.title, body: (r) => [r.author, r.notes].filter(Boolean).join(' '), to: () => '/mind/books' },
   { c: 'bookQuote', kind: 'Book quote', icon: 'Quote', title: (r) => r.text, to: () => '/mind/books' },
+  { c: 'newsSaved', kind: 'Saved story', icon: 'Newspaper', title: (r) => r.title, body: (r) => [r.sourceName, r.summary].filter(Boolean).join(' '), to: () => '/mind/news' },
   { c: 'course', kind: 'Course', icon: 'GraduationCap', title: (r) => r.title, body: (r) => [(r.tags || []).join(' '), r.notes].filter(Boolean).join(' '), to: () => '/mind/courses' },
   { c: 'tidyJob', kind: 'Declutter job', icon: 'Eraser', title: (r) => r.title, body: (r) => [(r.steps || []).map((x) => x.text).join(' '), r.notes].filter(Boolean).join(' '), to: () => '/body/declutter' },
   { c: 'makeProject', kind: 'Thing to make', icon: 'Shapes', title: (r) => r.title, body: (r) => [(r.tags || []).join(' '), r.notes, r.steps].filter(Boolean).join(' '), to: () => '/body/make' },

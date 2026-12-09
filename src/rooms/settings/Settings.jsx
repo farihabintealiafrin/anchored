@@ -16,6 +16,8 @@ import TwoStepDevices from './TwoStepDevices.jsx';
 import { RoomHeading } from '../../components/ui/RoomIcon.jsx';
 import ThemePicker from '../../components/ui/ThemePicker.jsx';
 import DayModeTemplates from './DayModeTemplates.jsx';
+import Reminders from './Reminders.jsx';
+import InstallApp from './InstallApp.jsx';
 import CalmLibrary from '../../components/calm/CalmLibrary.jsx';
 import { useVoices, NO_VOICE } from '../../components/calm/SlowVoice.jsx';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -129,6 +131,12 @@ export default function Settings() {
     if (editKind) document.getElementById('calm-library')?.scrollIntoView?.({ block: 'start' });
   }, [editKind]);
 
+  // Links like /settings?section=reminders open straight at that part.
+  const section = ['reminders', 'install'].includes(params.get('section')) ? params.get('section') : null;
+  useEffect(() => {
+    if (section) document.getElementById(section)?.scrollIntoView?.({ block: 'start' });
+  }, [section]);
+
   async function signOutEverywhere() {
     await supabase.auth.signOut({ scope: 'global' });
   }
@@ -214,6 +222,18 @@ export default function Settings() {
       <Section id="calm-library" title="Calm Sanctuary" note="Your quotes, du'as and Notes from past me. Edit the templates, or add your own.">
         <CalmLibrary key={editKind || 'quote'} initialKind={editKind || 'quote'} />
         <VoiceChoice />
+      </Section>
+
+      <Section
+        id="reminders"
+        title="Reminders"
+        note="Gentle nudges for habits, prayers, courses and tasks. They ring while Anchored is open, in a tab or as the installed app. With push turned on, they also arrive when it's closed."
+      >
+        <Reminders />
+      </Section>
+
+      <Section id="install" title="Use Anchored as an app" note="Install it on your computer or phone and it opens in its own window, without the browser.">
+        <InstallApp />
       </Section>
 
       <Section title="Habits" note="Add, edit, reorder or rest habits, with their floors, stacks and four laws.">
