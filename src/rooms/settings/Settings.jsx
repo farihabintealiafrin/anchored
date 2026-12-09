@@ -217,7 +217,7 @@ export default function Settings() {
       <Section
         id="reminders"
         title="Reminders"
-        note="Gentle nudges for habits, prayers, courses and tasks. They ring while Anchored is open on this device, in a tab or as the installed app. For reminders when it's closed, see the calendar option at the bottom."
+        note="Gentle nudges for habits, prayers, courses and tasks. They ring while Anchored is open, in a tab or as the installed app. With push turned on, they also arrive when it's closed."
       >
         <Reminders />
       </Section>

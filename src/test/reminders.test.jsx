@@ -3,13 +3,14 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { readFileSync } from 'node:fs';
 import { useStore } from '../store/index.js';
-import { occursOn, remindersOn, dueReminders, upcomingReminders, repeatLabel, cleanTime } from '../store/selectors/reminders.js';
+import { occursOn, remindersOn, dueReminders, upcomingReminders, repeatLabel, cleanTime, pushScheduleRows } from '../store/selectors/reminders.js';
 import { buildIcs } from '../lib/ics.js';
 import { DEFAULT_SETTINGS } from '../config/app.js';
 import { settingsFrom } from '../store/selectors/core.js';
 import { isStandalone } from '../lib/install.js';
 import Reminders from '../rooms/settings/Reminders.jsx';
 import InstallApp from '../rooms/settings/InstallApp.jsx';
+import { fillSetupSql } from '../rooms/settings/PushSetup.jsx';
 
 const FRI = new Date(2026, 11, 11, 9, 0); // a Friday
 const rem = (over) => ({ id: 'r1', title: 'Kahf', time: '10:00', repeat: 'daily', enabled: true, ...over });
@@ -62,6 +63,44 @@ describe('when reminders ring', () => {
     const s = settingsFrom({ x: { id: 'x', reminders: { prayers: true } } });
     expect(s.reminders).toMatchObject({ prayers: true, prayerLeadMinutes: 10, notify: false });
     expect(s.news.perDay).toBe(5);
+  });
+});
+
+describe('closed-app push', () => {
+  it('lists the next two weeks of times still to come', () => {
+    const c = { reminder: { r1: rem(), r2: rem({ id: 'r2', repeat: 'days', days: [5] }) } };
+    const rows = pushScheduleRows(c, DEFAULT_SETTINGS, new Date(2026, 11, 11, 11, 0), 14);
+    expect(rows).toHaveLength(13 + 1); // daily from tomorrow, and next Friday (today's has passed)
+    expect(rows.every((r) => Date.parse(r.fire_at) > new Date(2026, 11, 11, 11, 0).getTime())).toBe(true);
+    expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
+    expect(rows[0]).toMatchObject({ title: 'Kahf', route: '/' });
+  });
+
+  const sql = readFileSync('supabase/push.sql', 'utf8');
+  const fn = readFileSync('supabase/functions/anchored-push/index.ts', 'utf8');
+
+  it('guards every table with her own rows and two-step sign-in', () => {
+    for (const t of ['push_subscription', 'push_schedule']) {
+      expect(sql).toMatch(new RegExp(`alter table public.${t} enable row level security`));
+      expect(sql).toMatch(new RegExp(`on public.${t} for all[\\s\\S]*?user_id = \\(select auth.uid\\(\\)\\) and \\(select auth.jwt\\(\\) ->> 'aal'\\) = 'aal2'`));
+    }
+    expect(sql).toMatch(/revoke all on public.push_config from anon, authenticated/);
+  });
+
+  it('never uses a secret Supabase key', () => {
+    expect(fn).not.toMatch(/SERVICE_ROLE|SECRET_KEYS|sb_secret/);
+    expect(sql).not.toMatch(/service_role|secret_key/);
+    expect(fn).toMatch(/SUPABASE_PUBLISHABLE_KEYS/);
+  });
+
+  it('fills her project address into the setup SQL', () => {
+    expect(fillSetupSql(sql, 'https://abcd.supabase.co')).toContain("url := 'https://abcd.supabase.co/functions/v1/anchored-push'");
+  });
+
+  it('the service worker shows pushes, or hands them to the open app', () => {
+    const sw = readFileSync('public/sw-notify.js', 'utf8');
+    expect(sw).toMatch(/addEventListener\('push'/);
+    expect(sw).toMatch(/anchored-reminder/);
   });
 });
 
@@ -118,6 +157,6 @@ describe('installing and notifications', () => {
     expect(list[0]).toMatchObject({ title: 'Surah Al-Kahf and salawat', repeat: 'days', days: [5], time: '10:00' });
     expect(screen.getByText('Fri')).toBeTruthy();
     expect(screen.getByText(/Pin to taskbar/)).toBeTruthy();
-    expect(screen.getByText(/Reminders when Anchored is closed/)).toBeTruthy();
+    expect(screen.getByText('Push reminders (even when Anchored is closed)')).toBeTruthy();
   });
 });

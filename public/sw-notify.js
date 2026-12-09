@@ -15,3 +15,32 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
+// Closed-app reminders from the anchored-push function (Web Push). If she's looking at
+// Anchored right now, it shows as a gentle note in the app instead of a notification.
+self.addEventListener('push', (event) => {
+  let d = {};
+  try {
+    d = event.data ? event.data.json() : {};
+  } catch {
+    d = { title: event.data ? event.data.text() : '' };
+  }
+  const scope = self.registration.scope;
+  const url = `${scope}#${d.route || '/'}`;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      const looking = list.find((c) => c.url.startsWith(scope) && c.focused && c.visibilityState === 'visible');
+      if (looking) {
+        looking.postMessage({ type: 'anchored-reminder', title: d.title, body: d.body, route: d.route });
+        return undefined;
+      }
+      return self.registration.showNotification(d.title || 'Anchored', {
+        body: d.body || '',
+        tag: d.tag,
+        icon: `${scope}pwa-192.png`,
+        badge: `${scope}pwa-192.png`,
+        data: { url },
+      });
+    })
+  );
+});

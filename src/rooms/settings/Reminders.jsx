@@ -11,6 +11,7 @@ import { downloadText } from '../../lib/download.js';
 import { buildIcs } from '../../lib/ics.js';
 import { notifyPermission, askToNotify, showNotification } from '../../lib/notify.js';
 import { toast } from '../../components/ui/toastStore.js';
+import PushSetup from './PushSetup.jsx';
 import { WEEKDAYS, REMINDER_IDEAS, reminderList, repeatLabel, upcomingReminders, cleanTime } from '../../store/selectors/reminders.js';
 
 const chip = (on) => `min-h-11 min-w-11 rounded-full px-3 text-sm transition ${on ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-ink hover:bg-line'}`;
@@ -272,11 +273,16 @@ export default function Reminders() {
         </div>
       )}
 
+      <div>
+        <h3 className="mb-2 font-semibold">Push reminders (even when Anchored is closed)</h3>
+        <PushSetup s={s} save={save} />
+      </div>
+
       <details className="rounded-2xl bg-surface-2 p-4">
-        <summary className="cursor-pointer font-semibold">Reminders when Anchored is closed</summary>
+        <summary className="cursor-pointer font-semibold">Or: add them to your calendar</summary>
         <p className="mt-2 text-sm">
-          A website can only ring while it's open. To have your phone or computer remind you even when Anchored is closed, save your reminders as a calendar file and add it to
-          Google Calendar once. Your calendar then rings them everywhere you're signed in.
+          Another way to be reminded with Anchored closed, with no setup in Supabase: save your reminders as a calendar file and add it to Google Calendar once. Your calendar
+          then rings them everywhere you're signed in.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button variant="soft" onClick={() => exportCalendar(0)} disabled={!list.length}>

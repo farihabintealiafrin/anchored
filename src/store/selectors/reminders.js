@@ -130,3 +130,20 @@ export function reminderList(collections) {
     .filter((r) => !r.deletedAt)
     .sort((a, b) => String(cleanTime(a.time)).localeCompare(String(cleanTime(b.time))) || String(a.createdAt).localeCompare(String(b.createdAt)));
 }
+
+/**
+ * The next `days` days of reminder times, as rows for the closed-app push timer
+ * (Supabase table `push_schedule`). Only times still to come are included.
+ */
+export function pushScheduleRows(collections, settings, now = new Date(), days = 14) {
+  const rows = [];
+  for (let i = 0; i < days; i++) {
+    const d = new Date(now);
+    d.setDate(d.getDate() + i);
+    for (const r of remindersOn(collections, settings, d)) {
+      if (r.at <= now) continue;
+      rows.push({ key: r.key, fire_at: r.at.toISOString(), title: r.title, body: r.body || null, route: r.route || '/' });
+    }
+  }
+  return rows;
+}

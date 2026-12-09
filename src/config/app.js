@@ -47,6 +47,7 @@ export const DEFAULT_SETTINGS = {
     prayers: false, // a gentle note before each of the five prayers
     prayerLeadMinutes: 10,
     clockOut: false, // a note 30 minutes before clock-out
+    push: false, // closed-app push, once she has set up the anchored-push function
   },
 };
 
