@@ -17,6 +17,7 @@ const SOURCES = [
   { c: 'habit', kind: 'Habit', icon: 'SquareCheck', title: (r) => r.name, to: () => '/goals/habits' },
   { c: 'book', kind: 'Book', icon: 'BookOpen', title: (r) => r.title, body: (r) => [r.author, r.notes].filter(Boolean).join(' '), to: () => '/mind/books' },
   { c: 'bookQuote', kind: 'Book quote', icon: 'Quote', title: (r) => r.text, to: () => '/mind/books' },
+  { c: 'newsSaved', kind: 'Saved story', icon: 'Newspaper', title: (r) => r.title, body: (r) => [r.sourceName, r.summary].filter(Boolean).join(' '), to: () => '/mind/news' },
   { c: 'course', kind: 'Course', icon: 'GraduationCap', title: (r) => r.title, to: () => '/mind/courses' },
   { c: 'programme', kind: 'Programme', icon: 'Compass', title: (r) => [r.programmeName, r.university].filter(Boolean).join(' · '), to: () => '/mind/compass' },
   { c: 'application', kind: 'Application', icon: 'FileText', title: (r) => r.name, to: () => '/mind/applications' },

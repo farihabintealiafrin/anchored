@@ -13,6 +13,7 @@ import VaultGuard from './VaultGuard.jsx';
 import { ClockOutBanner } from './ClockOut.jsx';
 import Toasts from '../ui/Toasts.jsx';
 import MainDecor from './MainDecor.jsx';
+import ReminderEngine from './ReminderEngine.jsx';
 
 // The big overlays load the first time she opens them, so the app starts lighter on a phone.
 const OVERLAYS = {
@@ -68,6 +69,7 @@ export default function AppShell() {
       <FocusTimer />
       <Welcome />
       <Toasts />
+      <ReminderEngine />
     </div>
   );
 }

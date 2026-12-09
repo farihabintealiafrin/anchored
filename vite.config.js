@@ -48,14 +48,29 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: 'autoUpdate',
         injectRegister: false, // registered in src/main.jsx so updates reload the app
-        includeAssets: ['favicon.svg', 'robots.txt', 'apple-touch-icon.png'],
+        includeAssets: ['favicon.svg', 'robots.txt', 'apple-touch-icon.png', 'sw-notify.js'],
         manifest: {
+          id: BASE_PATH,
           name: 'Anchored',
           short_name: 'Anchored',
           description: 'A quiet place to come back to.',
+          lang: 'en',
+          dir: 'ltr',
           start_url: BASE_PATH,
           scope: BASE_PATH,
           display: 'standalone',
+          // Installed on a computer, it opens in its own window; tapping a link to it
+          // brings the open window forward instead of starting a second one.
+          display_override: ['standalone', 'minimal-ui'],
+          launch_handler: { client_mode: ['focus-existing', 'auto'] },
+          orientation: 'any',
+          categories: ['productivity', 'lifestyle'],
+          // Right-click the taskbar icon (or long-press on a phone) to jump straight in.
+          shortcuts: [
+            { name: 'Today', url: `${BASE_PATH}#/today`, icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+            { name: 'Faith', url: `${BASE_PATH}#/faith`, icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+            { name: 'News', url: `${BASE_PATH}#/mind/news`, icons: [{ src: 'pwa-192.png', sizes: '192x192', type: 'image/png' }] },
+          ],
           background_color: '#f6f1e7',
           theme_color: '#3b2a20',
           icons: [
@@ -67,9 +82,18 @@ export default defineConfig(({ mode }) => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           navigateFallback: `${BASE_PATH}index.html`,
-          // Only public book covers are cached (so the shelf works offline).
+          // Opens the right page when she taps a reminder notification.
+          importScripts: ['sw-notify.js'],
+          // Only public things are cached at runtime: book covers and the news headlines.
           // Replies from Supabase (your private data) are never stored in the service worker cache.
           runtimeCaching: [
+            {
+              // Headlines (public, gathered by GitHub Actions): the newest when online,
+              // the last copy when offline.
+              urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.endsWith('/news.json'),
+              handler: 'NetworkFirst',
+              options: { cacheName: 'news', networkTimeoutSeconds: 6, expiration: { maxEntries: 2 } },
+            },
             {
               urlPattern: ({ url }) => url.origin === 'https://covers.openlibrary.org',
               handler: 'CacheFirst',

@@ -36,6 +36,9 @@ export default function CommandPalette() {
       { id: 'deep', label: 'Habit deep dive', icon: 'TrendingUp', run: () => navigate('/goals/deep-dive') },
       { id: 'calm', label: 'Open the Calm Sanctuary', icon: 'Sprout', run: () => open('calm') },
       { id: 'shutdown', label: 'Shutdown ritual (clock out)', icon: 'Sunset', run: () => open('shutdown') },
+      { id: 'news', label: "Today's news", icon: 'Newspaper', run: () => navigate('/mind/news') },
+      { id: 'reminders', label: 'Reminders', icon: 'Bell', run: () => navigate('/settings?section=reminders') },
+      { id: 'install', label: 'Install Anchored as an app', icon: 'MonitorDown', run: () => navigate('/settings?section=install') },
       { id: 'backup', label: 'Back up my data', icon: 'Save', run: () => open('backup') },
       ...Object.entries(THEMES).map(([id, t]) => ({
         id: `theme-${id}`,
