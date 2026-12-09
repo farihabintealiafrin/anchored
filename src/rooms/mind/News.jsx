@@ -65,7 +65,7 @@ function Story({ item, saved, showLens = false }) {
         <p className="text-xs text-muted">Nothing fresh from that lens today, so this one comes from {LENS_LABEL[item.lens]?.toLowerCase()}.</p>
       )}
       {s?.paywall && <p className="text-xs text-muted">Headline only. The full story may need a subscription to {s.name}.</p>}
-      {s?.viaSearch && <p className="text-xs text-muted">Found through Google News, which links on to {s.name}.</p>}
+      {item.url?.startsWith('https://news.google.com/') && <p className="text-xs text-muted">Found through Google News, which links on to {s.name}.</p>}
       <div className="flex flex-wrap items-center gap-2">
         <SaveButton item={item} saved={saved} />
       </div>

@@ -36,12 +36,17 @@ async function fetchText(url) {
   }
 }
 
+const cutoff = Date.now() - MAX_AGE_DAYS * 86400000;
+// Daily Stoic posts less often than the news, so its older pieces still count.
+const isFresh = (source) => (i) => source.id === 'dailystoic' || !i.published || Date.parse(i.published) >= cutoff;
+
 async function readSource(source) {
   for (const feed of source.feeds) {
     try {
       const xml = await fetchText(feed);
-      const items = parseFeed(xml, { sourceName: source.name, limit: PER_SOURCE });
+      const items = parseFeed(xml, { sourceName: source.name, limit: PER_SOURCE }).filter(isFresh(source));
       if (items.length) return { ok: true, feed, items };
+      console.log(`  ${source.name}: ${feed} → nothing recent, trying the next feed`);
     } catch (e) {
       console.log(`  ${source.name}: ${feed} → ${e.message}`);
     }
@@ -49,12 +54,11 @@ async function readSource(source) {
   return { ok: false, feed: null, items: [] };
 }
 
-const cutoff = Date.now() - MAX_AGE_DAYS * 86400000;
 const sources = [];
 const items = [];
 for (const source of ALL_FEED_SOURCES) {
   const r = await readSource(source);
-  const fresh = r.items.filter((i) => !i.published || Date.parse(i.published) >= cutoff || source.id === 'dailystoic');
+  const fresh = r.items;
   console.log(`${r.ok ? '✓' : '·'} ${source.name}: ${fresh.length} items`);
   sources.push({ id: source.id, ok: r.ok, count: fresh.length });
   fresh.forEach((i) => items.push({ ...i, source: source.id }));

@@ -71,8 +71,10 @@ export function parseFeed(xml, { sourceName = '', limit = 30 } = {}) {
   if (!blocks.length) blocks.push(...[...doc.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)].map((m) => ({ b: m[1], atom: true })));
   const out = [];
   for (const { b, atom } of blocks) {
-    const title = tidyTitle(tag(b, 'title'), sourceName);
     const url = safeUrl(atom ? atomLink(b) : tag(b, 'link') || tag(b, 'guid'));
+    let title = tidyTitle(tag(b, 'title'), sourceName);
+    // Google News adds " - Publisher" to every title; the publisher is shown separately.
+    if (url.startsWith('https://news.google.com/')) title = title.replace(/\s+-\s+[^-]{2,40}$/, '');
     if (!title || !url) continue;
     const published = isoDate(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date'));
     const summary = plainText(tag(b, 'description') || tag(b, 'summary') || tag(b, 'content'));

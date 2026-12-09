@@ -2,7 +2,8 @@
 // Her own feeling about each source ("my usual lens", "neutral ground", "another view")
 // lives in her settings (settings.news.lens), never here.
 //
-// `feeds` are tried in order by scripts/fetch-news.mjs until one answers.
+// `feeds` are tried in order by scripts/fetch-news.mjs until one gives stories from the
+// last few days (some official feeds are stale or refuse GitHub's servers).
 // Where a paper publishes no feed of its own, a Google News search for that site stands in
 // (`viaSearch: true`), and the headline links through Google News to the paper.
 // `paywall: true` means the full story needs a subscription: Anchored shows the headline
@@ -38,7 +39,7 @@ export const NEWS_SOURCES = [
     name: 'The Wall Street Journal',
     region: 'business',
     home: 'https://www.wsj.com',
-    feeds: ['https://feeds.content.dowjones.io/public/rss/RSSWorldNews', 'https://feeds.content.dowjones.io/public/rss/RSSMarketsMain'],
+    feeds: ['https://feeds.content.dowjones.io/public/rss/RSSWorldNews', 'https://feeds.content.dowjones.io/public/rss/RSSMarketsMain', googleNews('wsj.com')],
     paywall: true,
   },
   {
@@ -61,21 +62,21 @@ export const NEWS_SOURCES = [
     name: 'The Guardian',
     region: 'world',
     home: 'https://www.theguardian.com',
-    feeds: ['https://www.theguardian.com/world/rss'],
+    feeds: ['https://www.theguardian.com/world/rss', googleNews('theguardian.com')],
   },
   {
     id: 'aljazeera',
     name: 'Al Jazeera',
     region: 'world',
     home: 'https://www.aljazeera.com',
-    feeds: ['https://www.aljazeera.com/xml/rss/all.xml'],
+    feeds: ['https://www.aljazeera.com/xml/rss/all.xml', googleNews('aljazeera.com')],
   },
   {
     id: 'bbc',
     name: 'BBC News',
     region: 'world',
     home: 'https://www.bbc.com/news',
-    feeds: ['https://feeds.bbci.co.uk/news/world/rss.xml'],
+    feeds: ['https://feeds.bbci.co.uk/news/world/rss.xml', googleNews('bbc.com')],
   },
   {
     id: 'investing',

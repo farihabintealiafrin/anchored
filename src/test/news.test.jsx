@@ -42,6 +42,8 @@ describe('reading feeds', () => {
     expect(items[0]).toMatchObject({ title: 'Rain eases in Dhaka & beyond', url: 'https://example.com/a', summary: 'Skies clear by noon .' });
     expect(items[0].published).toBe('2026-12-09T06:00:00.000Z');
     expect(items[1].title).toBe('Markets steady');
+    const [g] = parseFeed('<rss><item><title>Talks resume in Geneva - The Guardian</title><link>https://news.google.com/rss/articles/abc</link></item></rss>');
+    expect(g.title).toBe('Talks resume in Geneva');
   });
 
   it('reads Atom entries', () => {
