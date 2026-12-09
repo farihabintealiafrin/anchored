@@ -10,6 +10,8 @@ import { EXERCISES, WORKOUT_TEMPLATES, RECIPES, BUDGET_CATEGORIES } from '../dat
 import { TOP_STRENGTHS } from '../data/seed/heart.js';
 import { DARE_IDEAS } from '../data/seed/courage.js';
 import { NOTES_FROM_PAST_ME } from '../data/seed/notes.js';
+import { ASMA_UL_HUSNA, SALAH_RECITATIONS } from '../data/seed/memorise.js';
+import { TIDY_JOBS, MAKE_IDEAS } from '../data/seed/home.js';
 import { EXAMPLE_GOALS, LEARN_LIST, IDENTITY_EXAMPLES } from '../data/seed/goals.js';
 
 export function seedBasics() {
@@ -31,6 +33,9 @@ export function seedBasics() {
   s.seedOnce('dareIdea', DARE_IDEAS);
   seedBody();
   s.seedOnce('strength', TOP_STRENGTHS);
+  s.seedOnce('memoryItem', [...ASMA_UL_HUSNA, ...SALAH_RECITATIONS]);
+  s.seedOnce('tidyJob', TIDY_JOBS);
+  s.seedOnce('makeProject', MAKE_IDEAS);
 }
 
 /** Body, Home & Money templates: exercises, workout splits, recipes and budget categories. */

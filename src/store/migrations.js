@@ -29,6 +29,17 @@ export const MIGRATIONS = {
     out.meal = Object.fromEntries(Object.entries(out.meal || {}).map(([id, r]) => [id, fillRecipe(r)]));
     return out;
   },
+  // Version 3 (December 2026): additive only.
+  // - New collections: memoryItem, hifzPiece, tidyJob, makeProject.
+  // - Courses gain optional `tags` (a list) and `notes`; a course without them reads as none,
+  //   so no record is rewritten.
+  // - Imported writing can carry `dateGuessed: true` (archiveEntry, letter, and inside private
+  //   entries); records without it are treated as having a known date, so nothing is rewritten.
+  3: (collections) => {
+    const out = { ...collections };
+    for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
+    return out;
+  },
 };
 
 const RECIPE_FILL = Object.fromEntries(RECIPES.map((r) => [r.seedKey, r]));

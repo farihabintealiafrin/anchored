@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS = {
   themePerRoom: { faith: 'fajr' },
   reduceEffects: false,
   followDay: false, // "Theme follows the day": Fajr Dawn → her day theme → Midnight after Maghrib
+  followDayNight: 'midnight', // the night theme when following the day: 'midnight' or 'lightsout'
   followDayPause: null, // { date, theme } when she picks a theme by hand that day
   clockOutTime: '21:30',
   calm: {
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS = {
     madhab: 'Hanafi',
   },
   hijriOffset: 0, // −1, 0 or +1 day, to match the local moon sighting
+  hifz: { rhythm: 'everyOther', startedOn: null }, // memorisation rhythm (Faith → Memorise)
   ramadanMode: 'auto', // 'auto' (follows the Hijri month), 'on' or 'off'
   units: 'metric',
   currency: 'BDT',

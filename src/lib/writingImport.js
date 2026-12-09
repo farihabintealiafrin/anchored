@@ -26,6 +26,36 @@ export function guessDate(text = '', filename = '') {
   return '';
 }
 
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
+const monthNum = (name) => String(new Date(`${name} 1, 2000`).getMonth() + 1).padStart(2, '0');
+
+/**
+ * When a piece carries no clear date, makes a best guess and says where it came from.
+ * Returns { date, guessed, how }. `guessed` is false only for a date written at the top or in the
+ * file name. Order: a full date anywhere in the text → "Month YYYY" in the text → when the Word
+ * file was created → when the file was last saved → a year mentioned in the text → today.
+ */
+export function estimateDate({ text = '', filename = '', created = '', modified = '', today = '' } = {}) {
+  const sure = guessDate(text, filename);
+  if (sure) return { date: sure, guessed: false, how: '' };
+  const body = String(text);
+  // guessDate reads only the first lines, so read the whole text as one line.
+  const anywhere = guessDate(body.replace(/\n/g, ' '), '');
+  if (anywhere) return { date: anywhere, guessed: true, how: 'a date in the text' };
+  const my = body.match(new RegExp(`\\b(${MONTHS})\\s+(\\d{4})\\b`, 'i'));
+  if (my) {
+    const d = valid(my[2], monthNum(my[1]), '15');
+    if (d && (!today || d <= today)) return { date: d, guessed: true, how: `"${my[1]} ${my[2]}" in the text` };
+  }
+  if (created) return { date: created, guessed: true, how: 'when the Word file was created' };
+  if (modified && modified !== today) return { date: modified, guessed: true, how: 'when the file was last saved' };
+  const nowYear = Number((today || new Date().toISOString()).slice(0, 4));
+  const year = [...body.matchAll(/\b(19[89]\d|20[0-4]\d)\b/g)].map((m) => Number(m[1])).find((y) => y <= nowYear);
+  if (year) return { date: `${year}-07-01`, guessed: true, how: `the year ${year} in the text` };
+  if (modified) return { date: modified, guessed: true, how: 'when the file was last saved' };
+  return { date: today, guessed: !!today, how: today ? "today's date (nothing else to go on)" : '' };
+}
+
 const SELF = /^(me|myself|self|future me|past me|younger me|my(?:\s+\w+)?\s+self)$/i;
 
 /**
@@ -40,6 +70,8 @@ export function guessLetter(body = '', selfName = '') {
   return { type: 'letter', to: names.filter((n) => !isSelf(n)), toSelf: names.some(isSelf) };
 }
 
+const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 const titleFrom = (filename) => String(filename || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(ISO, '').trim();
 
 let seq = 0;
@@ -51,6 +83,8 @@ const piece = (fields, selfName) => {
     title: fields.title || '',
     body,
     date: fields.date || '',
+    dateGuessed: !!fields.dateGuessed,
+    dateHow: fields.dateHow || '',
     source: fields.source || '',
     themes: fields.themes || [],
     private: !!fields.private,
@@ -76,7 +110,7 @@ const isKeep = (j) => j && typeof j === 'object' && !Array.isArray(j) && ('textC
  * Turns text into pieces. With `split`, date headings ("2023-08-22") start a new piece,
  * which suits one long journal export; otherwise the whole text is one piece.
  */
-export function piecesFromText(text, { filename = '', source = '', split = true, selfName = '', fallbackDate = '' } = {}) {
+export function piecesFromText(text, { filename = '', source = '', split = true, selfName = '', fallbackDate = '', created = '', modified = '', today = '' } = {}) {
   if (split) {
     const parts = splitByDates(text, source).filter((p) => p.body.trim());
     if (parts.length > 1 || (parts.length === 1 && /^\s*(?:#{1,6}\s*)?\d{4}-\d{2}-\d{2}/.test(text))) return parts.map((p) => piece({ ...p, source }, selfName));
@@ -85,7 +119,8 @@ export function piecesFromText(text, { filename = '', source = '', split = true,
   if (!body) return [];
   const firstLine = body.split('\n')[0].trim();
   const title = titleFrom(filename) || (firstLine.length <= 60 && !/^(dear|to)\b/i.test(firstLine) ? firstLine : '');
-  return [piece({ title, body, date: guessDate(body, filename) || fallbackDate, source }, selfName)];
+  const est = estimateDate({ text: body, filename, created, modified, today: today || fallbackDate });
+  return [piece({ title, body, date: est.date, dateGuessed: est.guessed, dateHow: est.how, source }, selfName)];
 }
 
 export const sourceForFile = (name = '') => (/\.docx$/i.test(name) ? 'Word' : '');
@@ -94,9 +129,10 @@ export const sourceForFile = (name = '') => (/\.docx$/i.test(name) ? 'Word' : ''
 export async function piecesFromFile(file, opts = {}) {
   const name = file.name || '';
   const selfName = opts.selfName || '';
+  const modified = file.lastModified ? localDay(new Date(file.lastModified)) : '';
   if (/\.docx$/i.test(name)) {
     const { text, created } = await readDocx(await file.arrayBuffer());
-    return piecesFromText(text, { ...opts, filename: name, source: opts.source || 'Word', fallbackDate: created || opts.fallbackDate });
+    return piecesFromText(text, { ...opts, filename: name, source: opts.source || 'Word', created, modified });
   }
   if (/\.doc$/i.test(name)) throw new Error(`${name} is an older Word file. Open it in Word or Google Docs and save it as .docx first.`);
   if (/\.pdf$/i.test(name)) throw new Error(`${name} is a PDF. Copy its text and paste it in instead.`);
@@ -106,7 +142,7 @@ export async function piecesFromFile(file, opts = {}) {
     doc.querySelectorAll('p, div, li, h1, h2, h3').forEach((b) => b.append('\n'));
     const title = doc.querySelector('.title, title')?.textContent?.trim() || '';
     const body = (doc.querySelector('.content') || doc.body)?.textContent || '';
-    return piecesFromText(body, { ...opts, filename: title || name, split: false });
+    return piecesFromText(body, { ...opts, filename: title || name, split: false, modified });
   }
   const text = await file.text();
   if (/\.json$/i.test(name) || /^\s*[[{]/.test(text)) {
@@ -123,7 +159,7 @@ export async function piecesFromFile(file, opts = {}) {
     const { entries } = parseArchiveFile(text, name);
     return entries.map((e) => piece({ ...e, source: e.source || opts.source }, selfName));
   }
-  return piecesFromText(text, { ...opts, filename: name });
+  return piecesFromText(text, { ...opts, filename: name, modified });
 }
 
 /** Ready for importEntries: a date and text are required. */
@@ -132,6 +168,8 @@ export function piecesToEntries(pieces, today) {
     .filter((p) => p.include !== false && p.body.trim())
     .map((p) => ({
       date: p.date || today,
+      // A guessed date is kept, but marked so the app shows it as estimated until she sets it.
+      dateGuessed: !p.date || !!p.dateGuessed,
       time: '',
       title: p.title.trim(),
       body: p.body.trim(),
