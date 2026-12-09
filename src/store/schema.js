@@ -1,6 +1,6 @@
 // The shape of Anchored's data. Bump SCHEMA_VERSION and add a migration in
 // migrations.js whenever a record's shape changes. Never remove a collection.
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const COLLECTIONS = [
   // Shared
@@ -19,8 +19,10 @@ export const COLLECTIONS = [
   'studySession', 'debate', 'book', 'shelf', 'bookQuote', 'readingSession',
   // Added in version 2: real exam results and the master document checklist.
   'testResult', 'masterDoc',
-  // Added later, still version 2 (new collections only, created empty on load):
-  // saved news stories and her reminders.
+  // Added in version 3: Faith memorisation (99 Names, prayer recitations, Quran pieces) and
+  // Home (decluttering & life-admin jobs, things to make).
+  'memoryItem', 'hifzPiece', 'tidyJob', 'makeProject',
+  // Also new (no shape change, created empty on load): saved news stories and her reminders.
   'newsSaved', 'reminder',
   // Courage & clarity
   'dare', 'dareIdea', 'value', 'decision', 'lifeDirection',
@@ -62,7 +64,7 @@ export const COLLECTION_LABELS = {
   transaction: 'Transactions', quote: 'Calm quotes', noteFromPastMe: 'Notes from past me',
   settings: 'Settings', dayLog: 'Day logs', habit: 'Habits', habitEntry: 'Habit check-ins',
   goal: 'Goals', letter: 'Letters', quranLog: 'Quran log', prayerLog: 'Prayer check-ins', dua: "Du'as & dhikr",
-  dhikrPreset: 'Dhikr presets', dhikrCount: 'Dhikr counts', fastLog: 'Fasts', islamicReflection: 'Islamic reflections', archiveEntry: 'Journal archive', testResult: 'Test results', masterDoc: 'Application documents', newsSaved: 'Saved news stories', reminder: 'Reminders', vault: 'Private Journal (encrypted)',
+  dhikrPreset: 'Dhikr presets', dhikrCount: 'Dhikr counts', fastLog: 'Fasts', islamicReflection: 'Islamic reflections', archiveEntry: 'Journal archive', testResult: 'Test results', masterDoc: 'Application documents', newsSaved: 'Saved news stories', reminder: 'Reminders', memoryItem: 'Memorisation (Names & prayer)', hifzPiece: 'Quran memorisation', tidyJob: 'Declutter & admin jobs', makeProject: 'Things to make', vault: 'Private Journal (encrypted)',
 };
 
 export function labelFor(collection) {

@@ -12,6 +12,7 @@ import Dhikr from './Dhikr.jsx';
 import Fasting, { RamadanCard, toggleFast } from './Fasting.jsx';
 import Reflections from './Reflections.jsx';
 import FridayCard from './Friday.jsx';
+import Memorise, { HifzToday } from './Memorise.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { useFaith, SectionTitle } from './shared.jsx';
 
@@ -19,6 +20,7 @@ const TABS = [
   { to: '/faith', label: 'Today', end: true },
   { to: '/faith/quran', label: 'Quran' },
   { to: '/faith/prayers', label: 'Prayers' },
+  { to: '/faith/memorise', label: 'Memorise' },
   { to: '/faith/duas', label: "Du'as" },
   { to: '/faith/dhikr', label: 'Dhikr' },
   { to: '/faith/fasting', label: 'Fasting' },
@@ -62,7 +64,10 @@ function Overview() {
           )}
         </div>
       </div>
-      <DuaOfTheDayCard />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <HifzToday compact />
+        <DuaOfTheDayCard />
+      </div>
     </div>
   );
 }
@@ -80,6 +85,7 @@ export default function Faith() {
         <Route index element={<Overview />} />
         <Route path="quran" element={<QuranLog />} />
         <Route path="prayers" element={<Prayers />} />
+        <Route path="memorise" element={<Memorise />} />
         <Route path="duas" element={<DuaBank />} />
         <Route path="dhikr" element={<Dhikr />} />
         <Route path="fasting" element={<Fasting />} />

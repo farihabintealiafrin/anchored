@@ -150,7 +150,8 @@ function Editor({ entry, onClose }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm font-semibold">
           Date
-          <input type="date" className={inputClass} value={d.date || ''} onChange={(e) => set('date', e.target.value)} />
+          <input type="date" className={inputClass} value={d.date || ''} onChange={(e) => setD((x) => ({ ...x, date: e.target.value, dateGuessed: false }))} />
+          {d.dateGuessed && <span className="text-xs font-normal text-muted">Date guessed when it was brought in. Change it if you remember.</span>}
         </label>
         <label className="flex flex-col gap-1 text-sm font-semibold">
           Mood (optional)
@@ -384,7 +385,7 @@ function Open({ meta }) {
             <li key={e.id}>
               <button type="button" onClick={() => setEditing({ themes: [], ...e })} className="flex min-h-11 w-full flex-col items-start gap-0.5 rounded-2xl bg-surface-2 p-3 text-left hover:bg-line">
                 <span className="text-xs text-muted">
-                  {e.date ? format(parseISO(e.date), 'd MMM yyyy') : ''} · {e.kind === 'archive' ? 'Archive' : e.kind === 'letter' ? 'Letter' : 'Journal'}
+                  {e.date ? format(parseISO(e.date), 'd MMM yyyy') : ''}{e.dateGuessed ? ' (date guessed)' : ''} · {e.kind === 'archive' ? 'Archive' : e.kind === 'letter' ? 'Letter' : 'Journal'}
                 </span>
                 {e.title && <span className="font-heading text-lg">{e.title}</span>}
                 <span className="line-clamp-2 text-sm">{e.body}</span>

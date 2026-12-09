@@ -196,10 +196,20 @@ export default function Settings() {
         />
         <Toggle
           label="Theme follows the day"
-          hint="Fajr Dawn from Fajr until midday, your default theme in the afternoon, Midnight Starlight after Maghrib. Choosing a theme in the top bar pauses this until tomorrow."
+          hint={`Fajr Dawn from Fajr until midday, your default theme in the afternoon, ${s.followDayNight === 'lightsout' ? 'Lights Out' : 'Midnight Starlight'} after Maghrib. Choosing a theme in the top bar pauses this until tomorrow.`}
           checked={s.followDay}
           onChange={(v) => save({ followDay: v, followDayPause: null })}
         />
+        {s.followDay && (
+          <Field label="After Maghrib" hint="Lights Out is true black with soft grey text, for quieter evenings.">
+            {(id) => (
+              <select id={id} className={inputClass} value={s.followDayNight || 'midnight'} onChange={(e) => save({ followDayNight: e.target.value, followDayPause: null })}>
+                <option value="midnight">Midnight Starlight Focus</option>
+                <option value="lightsout">Lights Out</option>
+              </select>
+            )}
+          </Field>
+        )}
         <Toggle label="Reduce effects" hint="Plain backgrounds and almost no motion." checked={s.reduceEffects} onChange={(v) => save({ reduceEffects: v })} />
       </Section>
 

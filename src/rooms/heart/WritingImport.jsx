@@ -61,7 +61,12 @@ function PieceCard({ p, onChange }) {
         </label>
         <label htmlFor={`${id}-d`} className="flex flex-col gap-1 text-xs font-semibold">
           Written on
-          <input id={`${id}-d`} type="date" className={`${inputClass} text-sm`} value={p.date} onChange={(e) => onChange({ date: e.target.value })} />
+          <input id={`${id}-d`} type="date" className={`${inputClass} text-sm`} value={p.date} onChange={(e) => onChange({ date: e.target.value, dateGuessed: false, dateHow: '' })} />
+          {p.dateGuessed && (
+            <span className="flex items-center gap-1 font-normal text-muted">
+              <Icon name="CalendarClock" size={14} /> Date guessed{p.dateHow ? ` from ${p.dateHow}` : ''}. It may not be exact; change it if you remember.
+            </span>
+          )}
         </label>
         <label htmlFor={`${id}-k`} className="flex flex-col gap-1 text-xs font-semibold">
           What is it?
@@ -121,7 +126,7 @@ export default function WritingImport() {
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState([]);
   const [shown, setShown] = useState(PAGE);
-  const opts = { split, source, selfName: settings.name || '', fallbackDate: '' };
+  const opts = { split, source, selfName: settings.name || '', today };
 
   const addPieces = (list) => setPieces((cur) => [...cur, ...list]);
   const readFiles = async (files) => {
@@ -144,7 +149,7 @@ export default function WritingImport() {
       journal: included.filter((p) => p.type !== 'letter' && !p.private).length,
       letters: included.filter((p) => p.type === 'letter' && !p.private).length,
       private: included.filter((p) => p.private).length,
-      undated: included.filter((p) => !p.date).length,
+      undated: included.filter((p) => !p.date || p.dateGuessed).length,
     }),
     [included]
   );
@@ -178,7 +183,7 @@ export default function WritingImport() {
             onSubmit={(e) => {
               e.preventDefault();
               if (!paste.trim()) return;
-              addPieces(piecesFromText(paste, { ...opts, fallbackDate: today }));
+              addPieces(piecesFromText(paste, opts));
               setPaste('');
             }}
           >
@@ -223,7 +228,7 @@ export default function WritingImport() {
           </SectionTitle>
           <p className="mb-2 text-sm">
             {counts.journal} journal {counts.journal === 1 ? 'entry' : 'entries'}, {counts.letters} {counts.letters === 1 ? 'letter' : 'letters'}
-            {counts.private ? `, ${counts.private} private` : ''}.{counts.undated ? ` ${counts.undated} without a date will use today; you can set them below.` : ''}
+            {counts.private ? `, ${counts.private} private` : ''}.{counts.undated ? ` ${counts.undated} had no clear date, so Anchored made a best guess. They're marked "date guessed" here and after importing, and you can change them any time.` : ''}
           </p>
           {counts.private > 0 && !vaultOpen && (
             <p className="mb-2 text-sm">

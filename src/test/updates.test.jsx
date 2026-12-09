@@ -93,7 +93,7 @@ async function zip(files) {
 
 describe('schema version 2', () => {
   it('fills steps into seeded recipes without touching her own edits', () => {
-    expect(SCHEMA_VERSION).toBe(2);
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(2);
     const old = { id: 'm1', collection: 'meal', seeded: true, seedKey: 'eggBhurji', name: 'Egg bhurji' };
     const mine = { id: 'm2', collection: 'meal', seeded: true, seedKey: 'dalBrownRice', name: 'Dal', instructions: 'My own way', category: 'Mains' };
     const own = { id: 'm3', collection: 'meal', name: 'Nani’s khichuri' };

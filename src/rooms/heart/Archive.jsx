@@ -82,6 +82,7 @@ export async function importEntries(collections, entries, { vaultOpen, status = 
         history: [],
         source: e.source || '',
         writtenOn: e.date,
+        dateGuessed: !!e.dateGuessed,
         themes: e.themes || [],
         imported: true,
       });
@@ -230,6 +231,7 @@ function Reader({ list, index, setIndex, onEdit }) {
         <article className="rounded-3xl bg-surface p-6 sm:p-10">
           <p className="text-xs uppercase tracking-widest text-muted">
             {fmt(e.date)}
+            {e.dateGuessed ? ' (date guessed)' : ''}
             {e.time ? ` · ${e.time}` : ''}
             {[e.source, e.era].filter(Boolean).length ? ` · ${[e.source, e.era].filter(Boolean).join(' · ')}` : ''}
           </p>
@@ -297,6 +299,7 @@ export default function Archive() {
   const themes = settings.archiveThemes || ARCHIVE_THEMES;
   const fields = [
     { key: 'date', label: 'Date', type: 'date' },
+    ...(editing?.dateGuessed ? [{ key: 'dateGuessed', label: 'This date is a guess (untick once it is right)', type: 'checkbox' }] : []),
     { key: 'time', label: 'Time (optional)' },
     { key: 'title', label: 'Title (optional)', wide: true },
     { key: 'body', label: 'Entry', type: 'textarea', rows: 10 },
@@ -386,6 +389,7 @@ export default function Archive() {
                   <button type="button" onClick={() => setReading(list.indexOf(e))} className="flex min-h-11 w-full flex-col items-start gap-0.5 rounded-2xl bg-surface-2 p-3 text-left hover:bg-line">
                     <span className="text-xs text-muted">
                       {format(parseISO(e.date), 'd MMM')}
+                      {e.dateGuessed ? ' · date guessed' : ''}
                       {[e.source, e.era].filter(Boolean).length ? ` · ${[e.source, e.era].filter(Boolean).join(' · ')}` : ''}
                       {(e.thenNow || []).length ? ' · Then & Now' : ''}
                       {(e.images || []).length ? ` · ${e.images.length} picture${e.images.length === 1 ? '' : 's'}` : ''}
