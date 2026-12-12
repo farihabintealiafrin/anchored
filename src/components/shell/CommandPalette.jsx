@@ -40,6 +40,9 @@ export default function CommandPalette() {
       { id: 'reminders', label: 'Reminders', icon: 'Bell', run: () => navigate('/settings?section=reminders') },
       { id: 'install', label: 'Install Anchored as an app', icon: 'MonitorDown', run: () => navigate('/settings?section=install') },
       { id: 'backup', label: 'Back up my data', icon: 'Save', run: () => open('backup') },
+      { id: 'shortcuts', label: 'Keyboard shortcuts', icon: 'Keyboard', run: () => open('shortcuts') },
+      { id: 'writing', label: 'All my writing', icon: 'Library', run: () => navigate('/heart/archive') },
+      { id: 'write', label: 'Write a reflection or rambling', icon: 'PencilLine', run: () => navigate('/heart/reflections') },
       ...Object.entries(THEMES).map(([id, t]) => ({
         id: `theme-${id}`,
         label: `Theme: ${t.label}`,
@@ -122,6 +125,7 @@ export default function CommandPalette() {
         ))}
         {looksLikeTask && <li className="px-3 py-2 text-sm text-muted">Press Enter to add “{q.trim()}” as a task for today.</li>}
       </ul>
+      <p className="mt-3 hidden text-xs text-muted md:block">Tip: press ? any time to see every keyboard shortcut.</p>
     </Modal>
   );
 }

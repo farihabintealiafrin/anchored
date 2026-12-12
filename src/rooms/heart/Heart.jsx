@@ -11,7 +11,7 @@ const TABS = [
   { to: '/heart', label: 'Letters', end: true },
   { to: '/heart/wellbeing', label: 'Well-being' },
   { to: '/heart/reflections', label: 'Reflections' },
-  { to: '/heart/archive', label: 'Journal archive' },
+  { to: '/heart/archive', label: 'All my writing' },
   { to: '/heart/import', label: 'Bring in writing' },
 ];
 

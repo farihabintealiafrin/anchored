@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Card from '../../components/ui/Card.jsx';
+import Fold from '../../components/ui/Fold.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { inputClass } from '../../components/ui/Field.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
@@ -95,10 +96,16 @@ export default function DuaBank() {
   return (
     <div className="flex flex-col gap-4">
       <DuaOfTheDayCard />
-      <Card className="flex flex-col gap-3">
-        <SectionTitle icon="BookOpen" sub="The same bank the Calm Sanctuary uses. Favourites here are favourites there too.">
-          Du'a bank
-        </SectionTitle>
+      <Fold
+        name="faith-dua-bank"
+        icon="BookOpen"
+        title="Du'a bank"
+        defaultOpen={!!params.get('q')}
+        forceOpen={!!params.get('q')}
+        sub="The same bank the Calm Sanctuary uses. Favourites here are favourites there too."
+        summary={`${list.length} du'as and dhikr, ${list.filter((d) => d.favourite).length} of them favourites. Tap to open.`}
+      >
+        <div className="flex flex-col gap-3">
         <div className="-mx-1 flex gap-1 overflow-x-auto pb-1" role="group" aria-label="Show">
           {FILTERS.map(([k, l]) => (
             <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={chipClass(filter === k)}>
@@ -122,7 +129,8 @@ export default function DuaBank() {
             </li>
           ))}
         </ul>
-      </Card>
+        </div>
+      </Fold>
     </div>
   );
 }

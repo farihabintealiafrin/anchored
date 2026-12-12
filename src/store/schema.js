@@ -1,6 +1,6 @@
 // The shape of Anchored's data. Bump SCHEMA_VERSION and add a migration in
 // migrations.js whenever a record's shape changes. Never remove a collection.
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export const COLLECTIONS = [
   // Shared

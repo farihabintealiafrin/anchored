@@ -153,6 +153,7 @@ describe('the journal archive', () => {
 
   it('keeps a Then & Now reply in reading mode', () => {
     at('/heart/archive');
+    fireEvent.click(screen.getByRole('button', { name: 'Oldest first' }));
     fireEvent.click(screen.getByRole('button', { name: /Reading mode/ }));
     fireEvent.change(screen.getByLabelText('A reply from today'), { target: { value: 'You made it through, love.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Keep my reply' }));
@@ -176,8 +177,9 @@ describe('letters and well-being', () => {
   it('writes a letter with autosave, word count and a sealed time capsule', async () => {
     at('/heart');
     fireEvent.click(screen.getByRole('button', { name: /To future me/ }));
-    const body = screen.getByLabelText('Letter');
-    fireEvent.change(body, { target: { value: 'Dear future me, I hope you rested.' } });
+    const body = screen.getByRole('textbox', { name: 'Letter' });
+    body.innerHTML = '<p>Dear future me, I hope you rested.</p>';
+    fireEvent.input(body);
     expect(screen.getByText(/7 words/)).toBeTruthy();
     await act(async () => {
       await new Promise((r) => setTimeout(r, 800));

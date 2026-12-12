@@ -17,6 +17,12 @@ import { useFocus } from '../components/shell/focusStore.js';
 import Faith from '../rooms/faith/Faith.jsx';
 import DayModeSwitcher from '../rooms/today/DayModeSwitcher.jsx';
 
+/** Opens a fold-away section by its title (a no-op when it is already open). */
+const openFold = (title) => {
+  const b = screen.getByRole('button', { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
+  if (b.getAttribute('aria-expanded') === 'false') fireEvent.click(b);
+};
+
 const coll = (rows) => Object.fromEntries(rows.map((r, i) => [r.id || `r${i}`, { id: `r${i}`, deletedAt: null, createdAt: `2026-01-01T00:00:0${i % 10}Z`, ...r }]));
 
 beforeAll(async () => {
@@ -243,6 +249,7 @@ describe('the Faith room', () => {
 
   it("the du'a bank is the same list as the Sanctuary's, and hearts it there too", () => {
     at('/faith/duas');
+    openFold("Du'a bank");
     const before = Object.values(useStore.getState().collections.dua).filter((d) => d.favourite).length;
     act(() => fireEvent.click(screen.getAllByRole('button', { name: 'Add to favourites' })[0]));
     expect(Object.values(useStore.getState().collections.dua).filter((d) => d.favourite).length).toBe(before + 1);

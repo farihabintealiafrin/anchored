@@ -47,7 +47,7 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Every Hijri date goes through `src/lib/hijri.js` with `settings.hijriOffset` (−1/0/+1): top bar, Ayyam al-Bid, Ramadan.
 - Quran.com always opens in a new tab (`target="_blank" rel="noopener"`), never an iframe.
 - The Faith du'a bank and the Calm Sanctuary share one `dua` collection. Every du'a, Qur'an or hadith text shows "Verify before relying on this."
-- Faith → Memorise: the 99 Names and the prayer recitations are `memoryItem` records (seeded, `verify: true`); Quran pieces are `hifzPiece` records with `stage` and `revisions` dates. Today's new/revise day comes from `hifzDay(settings.hifz, today)` (every other day, or the gentler one-in-three); never store it.
+- Faith → Memorise: the 99 Names and the prayer recitations are `memoryItem` records (seeded, `verify: true`); Quran pieces are `hifzPiece` records with `stage` and `revisions` dates. Today's new/revise day comes from `hifzDay(settings.hifz, today)` (every other day, or the gentler one-in-three); never store it. A Name with a long transliteration (`isLongName`) spans two columns in a dense grid so no gap is left beside it.
 - Period Mode hides prayer check-ins with no streak effect (`excusedInPeriod`). Reciting Quran is derived from `quranLog`; never write a habit check-in for it.
 
 ## Mind & Learning
@@ -75,12 +75,19 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 ## Heart & Private Journal
 - Crypto lives in `src/lib/vaultCrypto.js`; the unlocked key and readable entries live only in memory in `src/store/vault.js`. Save private items only through `saveVaultEntry`; never put their text in any other collection.
 - Moving something into the Private Journal scrubs its text from the plain record before the soft delete (`scrubAndRemove`).
-- `VaultGuard` locks after `settings.autoLockMinutes`, when the page is hidden, and on sign-out. Private items never appear in the archive, On this day, search, insights or CSV exports. Backups keep them encrypted.
+- `VaultGuard` locks after `settings.autoLockMinutes`, when the page is hidden, and on sign-out. Private items never appear in On this day, search, insights or CSV exports. Backups keep them encrypted. The one exception is Heart → All my writing: while the journal is unlocked and she turns on "Include private writing" (a device-only choice), `allWriting` adds the in-memory decrypted entries, each marked with a lock; they vanish again when it locks.
 - Archive imports that are marked private go to the vault and are skipped while it is locked. `scripts/compile-archive.py` reads `/import/` and writes `archive.local.json`; both are gitignored.
 - Pictures attached to entries are shrunk on the device and stored in the record (`images: [{ id, data, caption }]`); in the Private Journal they live inside the encrypted payload. CSV exports never include picture data.
 - An imported piece with no clear date gets a best guess from `estimateDate` (a date or month in the text, the Word file's created date, the file's saved date, a year in the text, then today) and carries `dateGuessed: true` until she changes the date; the app shows "date guessed" wherever that date appears.
 - Imported writing goes through `importEntries`: journal pieces → `archiveEntry`, `type: 'letter'` → `letter` with `personIds`, `toSelf` (for someone and for her), `writtenOn`, `source`. Word files are read on the device by `src/lib/docx.js`.
 - Letters to Future Fariha stay sealed (`isSealed`) until their open-on date once she seals them.
+- Formatted writing (letters, reflections, archive entries, Private Journal) uses `RichEditor` and `RichText` with `src/lib/richText.js`. A record keeps `body` (plain words: search, word counts, previews, CSV) and `rich` (cleaned HTML: bold, italic, underline, strike, lists, quote, small heading, four fonts, four sizes). Every editor writes both; `sanitizeRich` runs on save, paste and display; `showsRich` falls back to `body` if they ever differ. Never render her HTML without it.
+- Heart → All my writing (`/heart/archive`) is one timeline from `allWriting` in `src/store/selectors/heart.js`: archive entries, reflections, ramblings, letters (sealed ones title-only), Faith reflections and Notes from past me, with date, time and tags. Reflections can be written several times a day, each its own record.
+
+## Long pages and shortcuts
+- Long sections fold away with `Fold` (`src/components/ui/Fold.jsx`): the title row is the toggle, a `summary` line shows while folded, and the open/closed choice is remembered per device in `localStorage` (`anchored.folds`), never synced. Settings sections are folds (You, Look and feel and Rhythm open by default); links that jump to a section pass `forceOpen`.
+- Keyboard shortcuts live in one list, `src/lib/shortcuts.js`; the "?" panel is drawn from it. Single keys never fire while she is typing or when a dialog is open.
+- Quran pages accept decimals; sums go through `round2`.
 
 ## Accessibility and quality
 - Mobile-first (360 px), keyboard-accessible, visible focus, 44 px touch targets, every drag action has a button alternative.

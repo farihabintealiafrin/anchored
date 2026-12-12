@@ -1,3 +1,4 @@
+import Fold from '../../components/ui/Fold.jsx';
 import { useMemo, useState } from 'react';
 import Button from '../../components/ui/Button.jsx';
 import { Field, inputClass } from '../../components/ui/Field.jsx';
@@ -202,8 +203,7 @@ export default function Reminders() {
         <Toggle label="Before clock-out" hint="A note thirty minutes before your clock-out time." checked={s.clockOut} onChange={(v) => save({ clockOut: v })} />
       </div>
 
-      <div>
-        <h3 className="mb-2 font-semibold">Your reminders</h3>
+      <Fold card={false} headingLevel={3} name="settings-reminders-mine" title="Your reminders" summary={list.length ? `${list.length} ${list.length === 1 ? 'reminder' : 'reminders'}. Tap to see or change them.` : 'None yet. Tap to add one.'}>
         {list.length ? (
           <ul className="flex flex-col gap-2">
             {list.map((r) =>
@@ -255,11 +255,10 @@ export default function Reminders() {
             </div>
           </div>
         )}
-      </div>
+      </Fold>
 
       {coming.length > 0 && (
-        <div>
-          <h3 className="mb-1 font-semibold">Coming up</h3>
+        <Fold card={false} headingLevel={3} name="settings-reminders-coming" title="Coming up" defaultOpen={false} summary={`Next: ${coming[0].title}`}>
           <ul className="flex flex-col gap-1 text-sm">
             {coming.map((r) => (
               <li key={r.key} className="flex gap-2">
@@ -270,13 +269,12 @@ export default function Reminders() {
               </li>
             ))}
           </ul>
-        </div>
+        </Fold>
       )}
 
-      <div>
-        <h3 className="mb-2 font-semibold">Push reminders (even when Anchored is closed)</h3>
+      <Fold card={false} headingLevel={3} name="settings-reminders-push" title="Push reminders (even when Anchored is closed)" defaultOpen={false} summary="Set up once, then turn on per device. Tap to open.">
         <PushSetup s={s} save={save} />
-      </div>
+      </Fold>
 
       <details className="rounded-2xl bg-surface-2 p-4">
         <summary className="cursor-pointer font-semibold">Or: add them to your calendar</summary>

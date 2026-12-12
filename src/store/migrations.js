@@ -40,6 +40,17 @@ export const MIGRATIONS = {
     for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
     return out;
   },
+  // Version 4 (December 2026): additive only.
+  // - Formatted writing: letter, reflection, archiveEntry (and private entries, inside the
+  //   encryption) can carry `rich`, a cleaned piece of HTML with her bold, lists, fonts and sizes.
+  //   `body` always keeps the plain words, so a record without `rich` simply reads as plain text
+  //   and nothing is rewritten. Letter history snapshots can carry `rich` too.
+  // - Reflections may hold free `tags` she types (not only the suggested ones); unchanged shape.
+  4: (collections) => {
+    const out = { ...collections };
+    for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
+    return out;
+  },
 };
 
 const RECIPE_FILL = Object.fromEntries(RECIPES.map((r) => [r.seedKey, r]));

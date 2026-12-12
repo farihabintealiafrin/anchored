@@ -16,6 +16,7 @@ import { ARCHIVE_THEMES } from '../../data/seed/heart.js';
 import { words } from '../../store/selectors/heart.js';
 import { chip } from '../mind/shared.jsx';
 import ImageAttach from '../../components/ui/ImageAttach.jsx';
+import RichEditor from '../../components/ui/RichEditor.jsx';
 
 export const WARNING = 'No one — not even you with help — can recover these entries without this passphrase. Write it on paper and keep it somewhere safe.';
 
@@ -173,10 +174,10 @@ function Editor({ entry, onClose }) {
             {d.to || 'someone'}
           </p>
         )}
-        <label className="flex flex-col gap-1 text-sm font-semibold sm:col-span-2">
+        <div className="flex flex-col gap-1 text-sm font-semibold sm:col-span-2">
           Writing
-          <textarea rows={14} className={`${inputClass} font-heading text-lg font-normal leading-relaxed`} value={d.body || ''} onChange={(e) => set('body', e.target.value)} />
-        </label>
+          <RichEditor id="vault-writing" label="Private writing" value={d} onChange={({ body, rich }) => setD((x) => ({ ...x, body, rich }))} className="font-normal" />
+        </div>
       </div>
       <div className="mt-3 flex flex-col gap-1">
         <span className="text-sm font-semibold">Pictures</span>

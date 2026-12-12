@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Fuse from 'fuse.js';
 import Card from '../../components/ui/Card.jsx';
+import Fold from '../../components/ui/Fold.jsx';
 import Button from '../../components/ui/Button.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
 import { inputClass } from '../../components/ui/Field.jsx';
@@ -19,9 +20,7 @@ function Takeaways() {
   const shown = (q.trim() ? fuse.search(q).map((r) => r.item) : items).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
   const s = useStore.getState();
   return (
-    <Card>
-      <h2 className="font-heading text-2xl">Key Takeaways</h2>
-      <p className="mb-3 text-sm text-muted">Lessons worth keeping. Pin the ones you want to see first.</p>
+    <Fold name="goals-takeaways" title="Key Takeaways" sub="Lessons worth keeping. Pin the ones you want to see first." summary={`${items.length} ${items.length === 1 ? 'lesson' : 'lessons'} kept. Tap to open.`}>
       <form
         className="flex flex-col gap-2 md:flex-row"
         onSubmit={(e) => {
@@ -60,7 +59,7 @@ function Takeaways() {
           </li>
         ))}
       </ul>
-    </Card>
+    </Fold>
   );
 }
 
@@ -88,9 +87,8 @@ function LearnList() {
     </div>
   );
   return (
-    <Card>
-      <h2 className="font-heading text-2xl">Learn to do · Learn to NOT do</h2>
-      <div className="mt-3 grid gap-4 md:grid-cols-2">
+    <Fold name="goals-learn" title="Learn to do · Learn to NOT do" summary={`${items.filter((i) => !i.done).length} still on the list. Tap to open.`}>
+      <div className="grid gap-4 md:grid-cols-2">
         {col('learn', 'Learn to do')}
         {col('refrain', 'Learn to NOT do')}
       </div>
@@ -112,7 +110,7 @@ function LearnList() {
           Add
         </Button>
       </form>
-    </Card>
+    </Fold>
   );
 }
 

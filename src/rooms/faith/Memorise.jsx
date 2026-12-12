@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Card from '../../components/ui/Card.jsx';
+import Fold from '../../components/ui/Fold.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { inputClass } from '../../components/ui/Field.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
@@ -111,10 +112,13 @@ function Pieces() {
   const { collections, today } = useFaith();
   const list = useMemo(() => hifzPieces(collections, today), [collections, today]);
   return (
-    <Card>
-      <SectionTitle icon="ListChecks" sub="Each piece moves from Learning to Perfecting to Solid. Revising counts as much as learning.">
-        Your memorised pieces
-      </SectionTitle>
+    <Fold
+      name="faith-memorise-pieces"
+      icon="ListChecks"
+      title="Your memorised pieces"
+      sub="Each piece moves from Learning to Perfecting to Solid. Revising counts as much as learning."
+      summary={list.length ? `${list.length} ${list.length === 1 ? 'piece' : 'pieces'} kept. Tap to open.` : 'Nothing here yet. Tap to add your first piece.'}
+    >
       <NewPiece />
       {!list.length && <p className="mt-3 text-sm text-muted">Nothing here yet. Your first ayah will sit here, waiting to be revised.</p>}
       <ul className="mt-3 flex flex-col gap-2">
@@ -148,9 +152,12 @@ function Pieces() {
         })}
       </ul>
       <Verify source="Check each ayah against a mushaf or Quran.com as you learn it" />
-    </Card>
+    </Fold>
   );
 }
+
+/** A Name with a long transliteration or meaning gets two columns, so no gap is left beside it. */
+export const isLongName = (n) => `${n.transliteration || ''}`.length > 16 || `${n.meaning || ''}`.length > 40 || `${n.arabic || ''}`.length > 20;
 
 function Names() {
   const { collections } = useFaith();
@@ -160,10 +167,14 @@ function Names() {
   const next = all.find((n) => !n.memorised);
   const list = show === 'todo' ? all.filter((n) => !n.memorised) : show === 'done' ? all.filter((n) => n.memorised) : all;
   return (
-    <Card>
-      <SectionTitle icon="Sparkles" sub={`${done} of ${all.length || 99} memorised. A few at a time, with their meanings.`}>
-        The 99 Names of Allah
-      </SectionTitle>
+    <Fold
+      name="faith-memorise-names"
+      icon="Sparkles"
+      title="The 99 Names of Allah"
+      defaultOpen={false}
+      sub={`${done} of ${all.length || 99} memorised. A few at a time, with their meanings.`}
+      summary={`${done} of ${all.length || 99} memorised${next ? `. Next: ${next.transliteration}` : ''}.`}
+    >
       <div className="mb-3 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={all.length || 99} aria-label="Names memorised">
         <div className="h-full rounded-full bg-accent" style={{ width: `${all.length ? (done / all.length) * 100 : 0}%` }} />
       </div>
@@ -184,9 +195,9 @@ function Names() {
         ))}
       </div>
       {!all.length && <p className="text-sm text-muted">The list is on its way. Reload the page if it doesn't appear.</p>}
-      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-flow-row-dense gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {list.map((n) => (
-          <li key={n.id}>
+          <li key={n.id} className={isLongName(n) ? 'sm:col-span-2' : ''} data-long={isLongName(n) || undefined}>
             <label className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl p-3 ${n.memorised ? 'bg-surface-2' : 'border border-line'}`}>
               <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--accent)]" checked={!!n.memorised} onChange={(e) => s().update('memoryItem', n.id, { memorised: e.target.checked })} />
               <span className="w-6 shrink-0 text-xs text-muted">{n.order}</span>
@@ -202,7 +213,7 @@ function Names() {
       <div className="mt-3">
         <Verify source="Lists of the Names differ slightly between narrations; this is the commonly taught one (after Tirmidhi)" />
       </div>
-    </Card>
+    </Fold>
   );
 }
 
@@ -211,10 +222,13 @@ function SalahRecitations() {
   const all = useMemo(() => Object.values(collections.memoryItem || {}).filter((i) => isLive(i) && i.kind === 'salah').sort((a, b) => a.order - b.order), [collections]);
   const p = memoryProgress(collections).salah;
   return (
-    <Card>
-      <SectionTitle icon="HandHeart" sub={`Recited well: ${p.recited} of ${p.total} · Meaning known: ${p.understood} of ${p.total}`}>
-        What you say in every prayer
-      </SectionTitle>
+    <Fold
+      name="faith-memorise-salah"
+      icon="HandHeart"
+      title="What you say in every prayer"
+      defaultOpen={false}
+      sub={`Recited well: ${p.recited} of ${p.total} · Meaning known: ${p.understood} of ${p.total}`}
+    >
       <p className="mb-3 text-sm">Perfect each one, then learn what it means, so every prayer is a conversation you understand.</p>
       <ul className="flex flex-col gap-2">
         {all.map((x) => (
@@ -242,7 +256,7 @@ function SalahRecitations() {
       <div className="mt-3">
         <Verify source="Wording differs a little between schools; check with a teacher or a trusted book" />
       </div>
-    </Card>
+    </Fold>
   );
 }
 
