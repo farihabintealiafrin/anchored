@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Fuse from 'fuse.js';
 import { format, parseISO } from 'date-fns';
 import Card from '../../components/ui/Card.jsx';
@@ -12,7 +12,10 @@ import { useStore } from '../../store/index.js';
 import { useVault, saveVaultEntry } from '../../store/vault.js';
 import { ARCHIVE_THEMES, ARCHIVE_SOURCES } from '../../data/seed/heart.js';
 import { parseArchiveFile, entryKey } from '../../lib/archiveImport.js';
-import { archiveSorted, archiveFacets, filterArchive, byYear } from '../../store/selectors/heart.js';
+import { byYear, allWriting, filterWriting, writingCounts, WRITING_TYPES } from '../../store/selectors/heart.js';
+import { allTags, filterByTags } from '../../store/selectors/tags.js';
+import TagFilter from '../../components/ui/TagFilter.jsx';
+import RichText from '../../components/ui/RichText.jsx';
 import { onThisDay } from '../../store/selectors/reviews.js';
 import { useMind, SectionTitle, IconButton, EditSheet, chip } from '../mind/shared.jsx';
 
@@ -200,9 +203,45 @@ function Themes() {
   );
 }
 
+const ONE = { journal: 'Journal', reflection: 'Reflection', rambling: 'Rambling', letter: 'Letter', faith: 'Faith reflection', note: 'Note from past me', private: 'Private' };
+const PRIVATE_KIND = { journal: 'journal', archive: 'archive entry', letter: 'letter' };
+const INCLUDE_KEY = 'anchored.writing.includePrivate';
+const readInclude = () => {
+  try {
+    return localStorage.getItem(INCLUDE_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+/** "Journal · 14:05", "Private · letter", with "date guessed" when it is. */
+function metaLine(x, { withDate = false } = {}) {
+  return [
+    withDate && x.date ? `${fmt(x.date)}${x.dateGuessed ? ' (date guessed)' : ''}` : '',
+    !withDate && x.date ? `${format(parseISO(x.date), 'd MMM')}${x.dateGuessed ? ' · date guessed' : ''}` : '',
+    x.time,
+    x.type === 'private' ? `Private ${PRIVATE_KIND[x.privateKind] || 'entry'}` : ONE[x.type],
+    x.source && x.source !== 'Anchored' ? x.source : '',
+    x.era,
+    (x.thenNow || []).length ? 'Then & Now' : '',
+    (x.images || []).length ? `${x.images.length} picture${x.images.length === 1 ? '' : 's'}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** Fuzzy search across every kind of writing. */
+export function searchWriting(items, q) {
+  if (!q.trim()) return items;
+  return new Fuse(items, { keys: [{ name: 'title', weight: 2 }, 'body', 'tags', 'era', 'source'], threshold: 0.34, ignoreLocation: true, minMatchCharLength: 2 })
+    .search(q.trim())
+    .map((r) => r.item);
+}
+
 function Reader({ list, index, setIndex, onEdit }) {
   const { today } = useMind();
-  const e = list[index];
+  const navigate = useNavigate();
+  const x = list[index];
   const [reply, setReply] = useState('');
   useEffect(() => {
     const onKey = (ev) => {
@@ -213,7 +252,8 @@ function Reader({ list, index, setIndex, onEdit }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [index, list.length, setIndex]);
-  if (!e) return null;
+  if (!x) return null;
+  const editable = x.collection === 'archiveEntry' || x.collection === 'reflection';
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-[var(--bg)] text-ink" role="dialog" aria-modal="true" aria-label="Reading mode">
       <div className="mx-auto max-w-2xl px-6 py-8 sm:px-10">
@@ -221,52 +261,66 @@ function Reader({ list, index, setIndex, onEdit }) {
           <span className="flex-1">
             {index + 1} of {list.length}
           </span>
-          <Button variant="ghost" onClick={() => onEdit(e)}>
-            <Icon name="Pencil" size={16} /> Edit
-          </Button>
+          {editable ? (
+            <Button variant="ghost" onClick={() => onEdit(x)}>
+              <Icon name="Pencil" size={16} /> Edit
+            </Button>
+          ) : (
+            <Button variant="ghost" onClick={() => (setIndex(null), navigate(x.to))}>
+              <Icon name="ExternalLink" size={16} /> Open where it lives
+            </Button>
+          )}
           <Button variant="soft" onClick={() => setIndex(null)}>
             Close
           </Button>
         </div>
         <article className="rounded-3xl bg-surface p-6 sm:p-10">
-          <p className="text-xs uppercase tracking-widest text-muted">
-            {fmt(e.date)}
-            {e.dateGuessed ? ' (date guessed)' : ''}
-            {e.time ? ` · ${e.time}` : ''}
-            {[e.source, e.era].filter(Boolean).length ? ` · ${[e.source, e.era].filter(Boolean).join(' · ')}` : ''}
+          <p className="flex flex-wrap items-center gap-1 text-xs uppercase tracking-widest text-muted">
+            {x.private && <Icon name="Lock" size={12} className="text-accent" />}
+            {metaLine(x, { withDate: true })}
           </p>
-          {e.title && <h2 className="mt-2 font-heading text-3xl">{e.title}</h2>}
-          <div className="mt-4 whitespace-pre-wrap font-heading text-xl leading-relaxed">{e.body}</div>
-          {(e.images || []).length > 0 && (
+          {x.title && <h2 className="mt-2 font-heading text-3xl">{x.title}</h2>}
+          {x.sealed ? (
+            <p className="mt-4 flex items-center gap-2">
+              <Icon name="Lock" size={16} className="text-accent" /> Sealed until {fmt(x.openOn)}. It will open itself then.
+            </p>
+          ) : (
+            <RichText record={x} className="mt-4 font-heading text-xl leading-relaxed" />
+          )}
+          {(x.images || []).length > 0 && (
             <div className="mt-4">
-              <ImageStrip images={e.images} />
+              <ImageStrip images={x.images} />
             </div>
           )}
-          {(e.themes || []).length > 0 && <p className="mt-4 text-sm text-muted">{e.themes.join(' · ')}</p>}
-          <section className="mt-8 border-t border-line pt-4" aria-label="Then and now">
-            <h3 className="font-heading text-2xl">Then & Now</h3>
-            {(e.thenNow || []).map((t) => (
-              <div key={t.at} className="mt-3 rounded-2xl bg-surface-2 p-3">
-                <p className="text-xs text-muted">From {fmt(t.date)}</p>
-                <p className="whitespace-pre-wrap">{t.text}</p>
-              </div>
-            ))}
-            <label htmlFor="then-now" className="mt-3 block text-sm font-semibold">
-              A reply from today
-            </label>
-            <textarea id="then-now" rows={3} className={`${inputClass} mt-1`} value={reply} onChange={(ev) => setReply(ev.target.value)} placeholder="What would you tell her now?" />
-            <Button
-              variant="soft"
-              className="mt-2"
-              disabled={!reply.trim()}
-              onClick={() => {
-                useStore.getState().update('archiveEntry', e.id, { thenNow: [...(e.thenNow || []), { date: today, at: new Date().toISOString(), text: reply.trim() }] });
-                setReply('');
-              }}
-            >
-              Keep my reply
-            </Button>
-          </section>
+          {(x.tags || []).length > 0 && <p className="mt-4 text-sm text-muted">{x.tags.join(' · ')}</p>}
+          {x.collection === 'archiveEntry' && (
+            <section className="mt-8 border-t border-line pt-4" aria-label="Then and now">
+              <h3 className="font-heading text-2xl">Then & Now</h3>
+              <p className="text-sm text-muted">Coming back to this later? Your reply stays with the entry, dated, so both live in one place.</p>
+              {(x.thenNow || []).map((t) => (
+                <div key={t.at} className="mt-3 rounded-2xl bg-surface-2 p-3">
+                  <p className="text-xs text-muted">From {fmt(t.date)}</p>
+                  <p className="whitespace-pre-wrap">{t.text}</p>
+                </div>
+              ))}
+              <label htmlFor="then-now" className="mt-3 block text-sm font-semibold">
+                A reply from today
+              </label>
+              <textarea id="then-now" rows={3} className={`${inputClass} mt-1`} value={reply} onChange={(ev) => setReply(ev.target.value)} placeholder="What would you tell her now?" />
+              <Button
+                variant="soft"
+                className="mt-2"
+                disabled={!reply.trim()}
+                onClick={() => {
+                  const cur = useStore.getState().collections.archiveEntry?.[x.id];
+                  useStore.getState().update('archiveEntry', x.id, { thenNow: [...(cur?.thenNow || []), { date: today, at: new Date().toISOString(), text: reply.trim() }] });
+                  setReply('');
+                }}
+              >
+                Keep my reply
+              </Button>
+            </section>
+          )}
         </article>
         <div className="mt-6 flex justify-between gap-2">
           <Button variant="soft" disabled={index === 0} onClick={() => setIndex(index - 1)}>
@@ -281,47 +335,81 @@ function Reader({ list, index, setIndex, onEdit }) {
   );
 }
 
+const reflectionFields = (tags) => [
+  { key: 'title', label: 'Title (optional)', wide: true },
+  { key: 'date', label: 'Date', type: 'date' },
+  { key: 'kind', label: 'Kind', type: 'select', options: [{ value: 'reflection', label: 'Reflection' }, { value: 'rambling', label: 'Rambling (essay or opinion)' }] },
+  { key: 'body', label: 'Writing', type: 'richtext' },
+  { key: 'tags', label: 'Tags', type: 'tagInput', suggestions: tags },
+];
+
+/**
+ * All my writing: journal archive entries, reflections, ramblings, letters, Faith reflections and
+ * Notes from past me in one timeline, with type, tag, year and month filters, search and reading mode.
+ * Private Journal entries join (marked with a lock) only while it is open and she chooses to include them.
+ */
 export default function Archive() {
   const { collections, today, settings } = useMind();
-  const all = useMemo(() => archiveSorted(collections, 'asc'), [collections]);
-  const facets = useMemo(() => archiveFacets(all), [all]);
-  const [f, setF] = useState({});
+  const unlocked = useVault((v) => v.status === 'unlocked');
+  const vaultEntries = useVault((v) => v.entries);
+  const [includePrivate, setIncludePrivate] = useState(readInclude);
+  const all = useMemo(() => allWriting(collections, today, unlocked && includePrivate ? vaultEntries : null), [collections, today, unlocked, includePrivate, vaultEntries]);
+  const privateCount = Object.values(collections.vault || {}).filter((r) => !r.deletedAt).length;
+  const years = useMemo(() => [...new Set(all.map((x) => x.date.slice(0, 4)).filter(Boolean))].sort().reverse(), [all]);
+  const tags = useMemo(() => allTags(all), [all]);
+  const counts = useMemo(() => writingCounts(all), [all]);
+  const [types, setTypes] = useState([]);
+  const [year, setYear] = useState('');
+  const [month, setMonth] = useState('');
+  const [chosenTags, setChosenTags] = useState([]);
+  const [tagMode, setTagMode] = useState('any');
   const [q, setQ] = useState('');
-  const [newestFirst, setNewestFirst] = useState(false);
+  const [oldestFirst, setOldestFirst] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const [reading, setReading] = useState(null);
   const [editing, setEditing] = useState(null);
   const list = useMemo(() => {
-    const filtered = searchArchive(filterArchive(all, f), q);
-    return q.trim() ? filtered : newestFirst ? [...filtered].reverse() : filtered;
-  }, [all, f, q, newestFirst]);
-  const memories = useMemo(() => onThisDay(collections, today).filter((m) => m.collection === 'archiveEntry'), [collections, today]);
+    const filtered = searchWriting(filterByTags(filterWriting(all, { types, year, month }), chosenTags, tagMode), q);
+    return q.trim() || !oldestFirst ? filtered : [...filtered].reverse();
+  }, [all, types, year, month, chosenTags, tagMode, q, oldestFirst]);
+  const memories = useMemo(() => onThisDay(collections, today).filter((m) => m.collection === 'archiveEntry' || m.collection === 'reflection' || m.collection === 'letter'), [collections, today]);
   const themes = settings.archiveThemes || ARCHIVE_THEMES;
-  const fields = [
+  const archiveFields = [
     { key: 'date', label: 'Date', type: 'date' },
     ...(editing?.dateGuessed ? [{ key: 'dateGuessed', label: 'This date is a guess (untick once it is right)', type: 'checkbox' }] : []),
     { key: 'time', label: 'Time (optional)' },
     { key: 'title', label: 'Title (optional)', wide: true },
-    { key: 'body', label: 'Entry', type: 'textarea', rows: 10 },
+    { key: 'body', label: 'Entry', type: 'richtext' },
     { key: 'source', label: 'Source', type: 'select', options: ['', ...ARCHIVE_SOURCES] },
     { key: 'era', label: 'Era', placeholder: 'e.g. a place, a year of study' },
     { key: 'mood', label: 'Mood (optional)', type: 'select', options: ['', '1', '2', '3', '4', '5'] },
     { key: 'themes', label: 'Themes', type: 'tags', options: [...new Set([...themes, ...(editing?.themes || [])])] },
     { key: 'images', label: 'Pictures', type: 'images' },
   ];
-  const sel = (key, label, options) => (
+  const reset = () => setShown(PAGE);
+  const toggleType = (t) => (setTypes(types.includes(t) ? types.filter((x) => x !== t) : [...types, t]), reset());
+  const openEdit = (x) => {
+    const rec = collections[x.collection]?.[x.id];
+    if (!rec) return;
+    if (x.collection === 'archiveEntry') setEditing({ ...rec, collection: 'archiveEntry', themes: rec.themes || [], images: rec.images || [], mood: rec.mood ? String(rec.mood) : '' });
+    else setEditing({ ...rec, collection: 'reflection', tags: rec.tags || [] });
+  };
+  const visibleTypes = WRITING_TYPES.filter((t) => t.id !== 'private' || (unlocked && includePrivate));
+  const sel = (label, value, set, options) => (
     <label className="flex min-w-32 flex-1 flex-col gap-1 text-xs font-semibold">
       {label}
-      <select className={`${inputClass} text-sm`} value={f[key] || ''} onChange={(e) => (setF({ ...f, [key]: e.target.value || undefined }), setShown(PAGE))}>
+      <select className={`${inputClass} text-sm`} value={value} onChange={(e) => (set(e.target.value), reset())}>
         <option value="">All</option>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
           </option>
         ))}
       </select>
     </label>
   );
+  const groups = byYear(list.slice(0, shown).filter((x) => x.date));
+  const undated = list.slice(0, shown).filter((x) => !x.date);
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {memories.length > 0 && (
@@ -330,46 +418,93 @@ export default function Archive() {
             On this day
           </SectionTitle>
           <ul className="flex flex-col gap-2">
-            {memories.slice(0, 5).map((m) => (
-              <li key={m.id}>
-                <button type="button" onClick={() => setReading(list.findIndex((x) => x.id === m.id) >= 0 ? list.findIndex((x) => x.id === m.id) : null)} className="flex min-h-11 w-full flex-col items-start rounded-2xl bg-surface-2 p-3 text-left hover:bg-line">
-                  <span className="text-xs text-muted">{m.date.slice(0, 4)}</span>
-                  <span className="line-clamp-2">{m.text}</span>
-                </button>
-              </li>
-            ))}
+            {memories.slice(0, 5).map((m) => {
+              const at = list.findIndex((x) => x.id === m.id);
+              return (
+                <li key={m.id}>
+                  <button type="button" onClick={() => at >= 0 && setReading(at)} className="flex min-h-11 w-full flex-col items-start rounded-2xl bg-surface-2 p-3 text-left hover:bg-line">
+                    <span className="text-xs text-muted">{m.date.slice(0, 4)}</span>
+                    <span className="line-clamp-2">{m.text}</span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </Card>
       )}
       <Card>
         <SectionTitle
           icon="Library"
-          sub={`${all.length} entries${facets.years.length ? `, ${facets.years[0]} to ${facets.years.at(-1)}` : ''}. Private entries live in the Private Journal and never appear here.`}
+          sub={`Everything you've written, in one place: ${all.length} ${all.length === 1 ? 'piece' : 'pieces'}${years.length ? `, ${years.at(-1)} to ${years[0]}` : ''}. Each keeps its date, time and tags.`}
           action={
-            <Button variant="soft" onClick={() => setEditing({ new: true, date: today, time: '', title: '', body: '', source: 'Anchored', era: '', mood: '', themes: [], images: [], private: false, thenNow: [] })}>
+            <Button variant="soft" onClick={() => setEditing({ new: true, collection: 'archiveEntry', date: today, time: '', title: '', body: '', rich: '', source: 'Anchored', era: '', mood: '', themes: [], images: [], private: false, thenNow: [] })}>
               <Icon name="Plus" size={16} /> Entry
             </Button>
           }
         >
-          Journal archive
+          All my writing
         </SectionTitle>
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-surface-2 p-3 text-sm">
+          <Icon name={unlocked ? 'LockOpen' : 'Lock'} size={16} className="text-accent" />
+          {unlocked ? (
+            <>
+              <span className="flex-1">Your Private Journal is open{privateCount ? ` (${privateCount} ${privateCount === 1 ? 'entry' : 'entries'})` : ''}.</span>
+              <button
+                type="button"
+                aria-pressed={includePrivate}
+                onClick={() => {
+                  const next = !includePrivate;
+                  setIncludePrivate(next);
+                  try {
+                    localStorage.setItem(INCLUDE_KEY, next ? '1' : '0');
+                  } catch {
+                    /* not remembered, that's all */
+                  }
+                }}
+                className={chip(includePrivate)}
+              >
+                {includePrivate ? 'Private writing included' : 'Include private writing'}
+              </button>
+            </>
+          ) : (
+            <span className="flex-1">
+              {privateCount ? `${privateCount} private ${privateCount === 1 ? 'entry stays' : 'entries stay'} locked away. ` : 'Private writing stays locked away. '}
+              <Link to="/private" className="underline underline-offset-4">
+                Unlock the Private Journal
+              </Link>{' '}
+              to see them here too, marked with a lock.
+            </span>
+          )}
+        </div>
         <label htmlFor="archive-search" className="sr-only">
-          Search the archive
+          Search all my writing
         </label>
         <div className="mb-3 flex items-center gap-2">
           <Icon name="Search" size={18} className="text-muted" />
-          <input id="archive-search" type="search" className={`${inputClass} min-w-0 flex-1`} placeholder="Search words, even half-remembered ones" value={q} onChange={(e) => (setQ(e.target.value), setShown(PAGE))} />
+          <input id="archive-search" type="search" className={`${inputClass} min-w-0 flex-1`} placeholder="Search words, even half-remembered ones" value={q} onChange={(e) => (setQ(e.target.value), reset())} />
         </div>
-        <div className="mb-3 flex flex-wrap gap-2">
-          {sel('year', 'Year', facets.years)}
-          {sel('source', 'Source', facets.sources)}
-          {sel('era', 'Era', facets.eras)}
-          {sel('theme', 'Theme', facets.themes)}
-          {sel('mood', 'Mood', facets.moods)}
+        <div className="-mx-1 mb-3 flex gap-1 overflow-x-auto pb-1" role="group" aria-label="Kinds of writing">
+          <button type="button" aria-pressed={!types.length} onClick={() => (setTypes([]), reset())} className={`${chip(!types.length)} text-sm`}>
+            Everything
+          </button>
+          {visibleTypes.map((t) => (
+            <button key={t.id} type="button" aria-pressed={types.includes(t.id)} onClick={() => toggleType(t.id)} className={`${chip(types.includes(t.id))} text-sm`}>
+              {t.id === 'private' && <Icon name="Lock" size={12} className="mr-1 inline" />}
+              {t.label} <span className="opacity-70">{counts[t.id] || 0}</span>
+            </button>
+          ))}
+        </div>
+        <div className="mb-3 flex flex-wrap items-end gap-2">
+          {sel('Year', year, setYear, years.map((y) => [y, y]))}
+          {sel('Month', month, setMonth, Array.from({ length: 12 }, (_, i) => [String(i + 1).padStart(2, '0'), format(new Date(2024, i, 1), 'MMMM')]))}
+          <div className="flex min-w-40 flex-1 flex-col gap-1 text-xs font-semibold">
+            Tags
+            <TagFilter tags={tags} selected={chosenTags} onChange={(t) => (setChosenTags(t), reset())} mode={tagMode} onMode={setTagMode} />
+          </div>
         </div>
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <button type="button" aria-pressed={newestFirst} onClick={() => setNewestFirst(!newestFirst)} className={`${chip(newestFirst)} text-sm`}>
-            Newest first
+          <button type="button" aria-pressed={oldestFirst} onClick={() => setOldestFirst(!oldestFirst)} className={`${chip(oldestFirst)} text-sm`}>
+            Oldest first
           </button>
           {list.length > 0 && (
             <Button variant="ghost" onClick={() => setReading(0)}>
@@ -378,31 +513,25 @@ export default function Archive() {
           )}
           <span className="text-sm text-muted">{list.length} shown</span>
         </div>
-        {!all.length && <p className="text-sm text-muted">Nothing here yet. Import your old journals below, or add one entry by hand.</p>}
+        {!all.length && <p className="text-sm text-muted">Nothing here yet. Want to write one small thing? Or bring in your old journals below.</p>}
         {all.length > 0 && !list.length && <p className="text-sm text-muted">Nothing matches. Try fewer words or another filter.</p>}
-        {byYear(list.slice(0, shown)).map((g) => (
+        {groups.map((g) => (
           <section key={g.year} className="mb-4">
             <h3 className="sticky top-0 z-[1] mb-2 bg-surface py-1 font-heading text-2xl">{g.year}</h3>
             <ul className="flex flex-col gap-2">
-              {g.entries.map((e) => (
-                <li key={e.id}>
-                  <button type="button" onClick={() => setReading(list.indexOf(e))} className="flex min-h-11 w-full flex-col items-start gap-0.5 rounded-2xl bg-surface-2 p-3 text-left hover:bg-line">
-                    <span className="text-xs text-muted">
-                      {format(parseISO(e.date), 'd MMM')}
-                      {e.dateGuessed ? ' · date guessed' : ''}
-                      {[e.source, e.era].filter(Boolean).length ? ` · ${[e.source, e.era].filter(Boolean).join(' · ')}` : ''}
-                      {(e.thenNow || []).length ? ' · Then & Now' : ''}
-                      {(e.images || []).length ? ` · ${e.images.length} picture${e.images.length === 1 ? '' : 's'}` : ''}
-                    </span>
-                    {e.title && <span className="font-heading text-lg">{e.title}</span>}
-                    <span className="line-clamp-2 text-sm">{e.body}</span>
-                    {(e.themes || []).length > 0 && <span className="text-xs text-muted">{e.themes.join(' · ')}</span>}
-                  </button>
-                </li>
+              {g.entries.map((x) => (
+                <WritingRow key={x.key} x={x} onOpen={() => setReading(list.indexOf(x))} />
               ))}
             </ul>
           </section>
         ))}
+        {undated.length > 0 && (
+          <ul className="flex flex-col gap-2">
+            {undated.map((x) => (
+              <WritingRow key={x.key} x={x} onOpen={() => setReading(list.indexOf(x))} />
+            ))}
+          </ul>
+        )}
         {list.length > shown && (
           <Button variant="soft" onClick={() => setShown(shown + PAGE)}>
             Show more
@@ -411,8 +540,27 @@ export default function Archive() {
       </Card>
       <Importer />
       <Themes />
-      {reading != null && <Reader list={list} index={reading} setIndex={setReading} onEdit={(e) => setEditing({ ...e, themes: e.themes || [], images: e.images || [], mood: e.mood ? String(e.mood) : '' })} />}
-      <EditSheet collection="archiveEntry" editing={editing} onClose={() => setEditing(null)} fields={fields} title={editing?.new ? 'Add an entry' : 'Edit entry'} removeLabel="Entry removed" />
+      {reading != null && <Reader list={list} index={reading} setIndex={setReading} onEdit={(x) => (setReading(null), openEdit(x))} />}
+      {editing?.collection === 'archiveEntry' && (
+        <EditSheet collection="archiveEntry" editing={editing} onClose={() => setEditing(null)} fields={archiveFields} title={editing?.new ? 'Add an entry' : 'Edit entry'} removeLabel="Entry removed" />
+      )}
+      {editing?.collection === 'reflection' && <EditSheet collection="reflection" editing={editing} onClose={() => setEditing(null)} fields={reflectionFields(tags)} title="Edit" removeLabel="Removed" />}
     </div>
+  );
+}
+
+function WritingRow({ x, onOpen }) {
+  return (
+    <li>
+      <button type="button" onClick={onOpen} className="flex min-h-11 w-full flex-col items-start gap-0.5 rounded-2xl bg-surface-2 p-3 text-left hover:bg-line">
+        <span className="flex flex-wrap items-center gap-1 text-xs text-muted">
+          {x.private && <Icon name="Lock" size={12} className="text-accent" aria-label="Private" />}
+          {metaLine(x)}
+        </span>
+        {x.title && <span className="font-heading text-lg">{x.title}</span>}
+        {x.sealed ? <span className="text-sm italic text-muted">Sealed until {fmt(x.openOn)}</span> : <span className="line-clamp-2 text-sm">{x.body}</span>}
+        {(x.tags || []).length > 0 && <span className="text-xs text-muted">{x.tags.join(' · ')}</span>}
+      </button>
+    </li>
   );
 }

@@ -6,6 +6,8 @@ import Button from '../../components/ui/Button.jsx';
 import { inputClass } from '../../components/ui/Field.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
 import { toast } from '../../components/ui/toastStore.js';
+import RichEditor from '../../components/ui/RichEditor.jsx';
+import TagInput from '../../components/ui/TagInput.jsx';
 import { useStore } from '../../store/index.js';
 import { useVault, saveVaultEntry } from '../../store/vault.js';
 import { daysBetween } from '../../lib/days.js';
@@ -19,13 +21,13 @@ const fields = [
   { key: 'date', label: 'Date', type: 'date' },
   { key: 'kind', label: 'Kind', type: 'select', options: [{ value: 'reflection', label: 'Reflection' }, { value: 'rambling', label: 'Rambling (essay or opinion)' }] },
   { key: 'prompt', label: 'Prompt', wide: true },
-  { key: 'body', label: 'Writing', type: 'textarea', rows: 10 },
-  { key: 'tags', label: 'Tags', type: 'tags', options: RAMBLING_TAGS },
+  { key: 'body', label: 'Writing', type: 'richtext' },
+  { key: 'tags', label: 'Tags', type: 'tagInput', suggestions: RAMBLING_TAGS },
   { key: 'maybePublish', label: 'Maybe publish someday', type: 'checkbox' },
 ];
 
 function Write({ onSaved }) {
-  const { today } = useMind();
+  const { today, collections } = useMind();
   const i = Math.abs(daysBetween('2024-01-01', today));
   const prompts = [
     { kind: 'daily', text: REFLECTION_PROMPTS.daily[i % REFLECTION_PROMPTS.daily.length] },
@@ -33,48 +35,82 @@ function Write({ onSaved }) {
     { kind: 'blank', text: '' },
   ];
   const [prompt, setPrompt] = useState(prompts[0]);
-  const [body, setBody] = useState('');
+  const [kind, setKind] = useState('reflection');
+  const [draft, setDraft] = useState({ body: '', rich: '' });
+  const [editorKey, setEditorKey] = useState(0);
   const [title, setTitle] = useState('');
+  const [tags, setTags] = useState([]);
+  const usedTags = useMemo(() => [...new Set([...RAMBLING_TAGS, ...Object.values(collections.reflection || {}).flatMap((r) => (r.deletedAt ? [] : r.tags || []))])], [collections.reflection]);
+  // Everything written today, so a ramble and a reflection (or three) can sit side by side.
+  const todays = useMemo(() => Object.values(collections.reflection || {}).filter((r) => !r.deletedAt && r.date === today).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))), [collections.reflection, today]);
+  const pick = (p) => {
+    setPrompt(p);
+    if (p.kind === 'blank' && kind === 'reflection' && !draft.body.trim()) setKind('rambling');
+    if (p.kind !== 'blank' && kind === 'rambling' && !draft.body.trim()) setKind('reflection');
+  };
   return (
     <Card>
-      <SectionTitle icon="PencilLine" sub="A prompt for today, one for the week, or a blank page.">
+      <SectionTitle icon="PencilLine" sub="A prompt for today, one for the week, or a blank page. Write as many as you like: each one is kept on its own.">
         Write
       </SectionTitle>
       <div className="mb-3 flex flex-wrap gap-1" role="group" aria-label="Prompt">
         {prompts.map((p) => (
-          <button key={p.kind} type="button" aria-pressed={prompt.kind === p.kind} onClick={() => setPrompt(p)} className={`${chip(prompt.kind === p.kind)} text-sm`}>
+          <button key={p.kind} type="button" aria-pressed={prompt.kind === p.kind} onClick={() => pick(p)} className={`${chip(prompt.kind === p.kind)} text-sm`}>
             {p.kind === 'daily' ? "Today's prompt" : p.kind === 'weekly' ? "This week's prompt" : 'Blank page'}
           </button>
         ))}
       </div>
+      <div className="mb-3 flex flex-wrap items-center gap-1" role="group" aria-label="This piece is a">
+        <span className="mr-1 text-sm text-muted">This one is a</span>
+        {[
+          ['reflection', 'Reflection'],
+          ['rambling', 'Rambling'],
+        ].map(([v, l]) => (
+          <button key={v} type="button" aria-pressed={kind === v} onClick={() => setKind(v)} className={`${chip(kind === v)} text-sm`}>
+            {l}
+          </button>
+        ))}
+      </div>
       {prompt.text && <p className="mb-2 font-heading text-2xl">{prompt.text}</p>}
-      {!prompt.text && (
-        <>
-          <label htmlFor="ref-title" className="sr-only">
-            Title
-          </label>
-          <input id="ref-title" className={`${inputClass} mb-2`} placeholder="A title, if you like" value={title} onChange={(e) => setTitle(e.target.value)} />
-        </>
-      )}
-      <label htmlFor="ref-body" className="sr-only">
-        Your writing
+      <label htmlFor="ref-title" className="sr-only">
+        Title
       </label>
-      <textarea id="ref-body" rows={8} className={`${inputClass} font-heading text-lg leading-relaxed`} value={body} onChange={(e) => setBody(e.target.value)} />
+      <input id="ref-title" className={`${inputClass} mb-2`} placeholder={prompt.text ? 'A title, if you like (the prompt is kept too)' : 'A title, if you like'} value={title} onChange={(e) => setTitle(e.target.value)} />
+      <RichEditor key={editorKey} id="ref-body" label="Your writing" value={draft} onChange={setDraft} minHeight="11rem" />
+      <div className="mt-2">
+        <TagInput id="ref-tags" label="Tags" value={tags} suggestions={usedTags} onChange={setTags} />
+      </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <span className="flex-1 text-xs text-muted">{words(body)} words</span>
+        <span className="flex-1 text-xs text-muted">{words(draft.body)} words</span>
         <Button
-          disabled={!body.trim()}
+          disabled={!draft.body.trim()}
           onClick={() => {
-            const r = useStore.getState().add('reflection', { date: today, kind: prompt.kind === 'blank' ? 'rambling' : 'reflection', prompt: prompt.text, title: title.trim(), body: body.trim(), tags: [], maybePublish: false });
-            setBody('');
+            const r = useStore.getState().add('reflection', { date: today, kind, prompt: prompt.text, title: title.trim(), body: draft.body.trim(), rich: draft.rich, tags, maybePublish: false });
+            setDraft({ body: '', rich: '' });
+            setEditorKey((k) => k + 1);
             setTitle('');
-            toast({ message: 'Kept. Thank you for writing it down.' });
+            setTags([]);
+            toast({ message: `Kept. Thank you for writing it down.${todays.length ? ` That's ${todays.length + 1} pieces today.` : ' Another one is always welcome.'}` });
             onSaved?.(r);
           }}
         >
           Keep it
         </Button>
       </div>
+      {todays.length > 0 && (
+        <div className="mt-4 border-t border-line pt-3">
+          <p className="mb-2 text-xs uppercase tracking-widest text-muted">Written today</p>
+          <ul className="flex flex-col gap-1">
+            {todays.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-baseline gap-2 text-sm">
+                <span className="text-xs text-muted">{format(parseISO(r.createdAt), 'HH:mm')}</span>
+                <span className="rounded-full bg-surface-2 px-2 text-xs">{r.kind === 'rambling' ? 'Rambling' : 'Reflection'}</span>
+                <span className="min-w-0 flex-1 truncate">{r.title || r.prompt || r.body}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Card>
   );
 }
@@ -120,7 +156,7 @@ export default function Reflections() {
   const unlocked = useVault((v) => v.status === 'unlocked');
   const tags = useMemo(() => [...new Set([...RAMBLING_TAGS, ...all.flatMap((r) => r.tags || [])])], [all]);
   const list = all.filter((r) => (kind === 'all' || r.kind === kind) && (!tag || (r.tags || []).includes(tag)) && (!publish || r.maybePublish));
-  const fieldsWithTags = fields.map((f) => (f.key === 'tags' ? { ...f, options: tags } : f));
+  const fieldsWithTags = fields.map((f) => (f.key === 'tags' ? { ...f, suggestions: tags } : f));
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Write />
@@ -157,7 +193,7 @@ export default function Reflections() {
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs uppercase tracking-widest text-muted">
-                    {format(parseISO(r.date), 'd MMM yyyy')} · {r.kind === 'rambling' ? 'Rambling' : 'Reflection'}
+                    {format(parseISO(r.date), 'd MMM yyyy')}{r.createdAt ? ` · ${format(parseISO(r.createdAt), 'HH:mm')}` : ''} · {r.kind === 'rambling' ? 'Rambling' : 'Reflection'}
                     {r.maybePublish ? ' · maybe publish' : ''}
                   </p>
                   <p className="font-heading text-xl">{r.title || r.prompt || 'Untitled'}</p>
@@ -171,8 +207,8 @@ export default function Reflections() {
                   variant="quiet"
                   className="self-start"
                   onClick={async () => {
-                    await saveVaultEntry({ kind: 'journal', date: r.date, title: r.title || r.prompt || '', body: r.body, themes: r.tags || [] });
-                    scrubAndRemove('reflection', r.id, ['title', 'body', 'prompt', 'tags']);
+                    await saveVaultEntry({ kind: 'journal', date: r.date, title: r.title || r.prompt || '', body: r.body, rich: r.rich || '', themes: r.tags || [] });
+                    scrubAndRemove('reflection', r.id, ['title', 'body', 'rich', 'prompt', 'tags']);
                     toast({ message: 'Moved into the Private Journal, encrypted.' });
                   }}
                 >

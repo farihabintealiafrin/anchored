@@ -6,6 +6,9 @@ import { fromKey, shiftKey, weekStartKey, weekdayOf, rangeKeys, daysBetween } fr
 import { HIFZ_RHYTHMS } from '../../data/seed/memorise.js';
 import { format } from 'date-fns';
 
+/** Pages can be decimals (1.5, 0.25): sums are kept to two places so 0.1 + 0.2 shows as 0.3. */
+export const round2 = (n) => Math.round(n * 100) / 100;
+
 const live = (byId) => Object.values(byId || {}).filter(isLive);
 const byDate = (a, b) => (a.date === b.date ? String(a.createdAt).localeCompare(String(b.createdAt)) : a.date < b.date ? -1 : 1);
 
@@ -37,7 +40,7 @@ export function pagesPerWeek(collections, today, weeks = 8) {
   for (const q of quranLogs(collections)) {
     const w = totals.get(weekStartKey(q.date));
     if (!w) continue;
-    w.pages += Number(q.pages) || 0;
+    w.pages = round2(w.pages + (Number(q.pages) || 0));
     w.minutes += Number(q.minutes) || 0;
   }
   return starts.map((s) => ({ weekStart: s, label: format(fromKey(s), 'd MMM'), ...totals.get(s) }));
@@ -68,7 +71,7 @@ export function quranTotals(collections, today) {
   const week = weekStartKey(today);
   const thisWeek = logs.filter((q) => q.date >= week && q.date <= today);
   return {
-    pagesThisWeek: thisWeek.reduce((n, q) => n + (Number(q.pages) || 0), 0),
+    pagesThisWeek: round2(thisWeek.reduce((n, q) => n + (Number(q.pages) || 0), 0)),
     minutesThisWeek: thisWeek.reduce((n, q) => n + (Number(q.minutes) || 0), 0),
     daysThisWeek: new Set(thisWeek.map((q) => q.date)).size,
     readToday: logs.some((q) => q.date === today),

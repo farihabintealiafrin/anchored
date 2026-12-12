@@ -3,13 +3,15 @@ import Button from './Button.jsx';
 import { inputClass } from './Field.jsx';
 import ImageAttach from './ImageAttach.jsx';
 import TagInput from './TagInput.jsx';
+import RichEditor from './RichEditor.jsx';
 
 /**
  * A simple form drawn from a list of fields, so every editable card in a room looks and
  * behaves the same. Field: { key, label, type, options, hint, wide, placeholder, step }.
  * Number fields accept decimals (step "any") unless a field sets its own step.
  * Types: text, url, textarea, date, number, select, checkbox, tags (options to toggle), tagInput (free tags,
- * with `suggestions`), images (attach pictures).
+ * with `suggestions`), images (attach pictures), richtext (formatted writing: saves `body` as plain words
+ * and `rich` as its formatting; the field's key must be 'body').
  */
 export default function RecordForm({ fields, initial, onSave, onCancel, saveLabel = 'Save', onRemove, removeLabel = 'Remove' }) {
   const [d, setD] = useState(initial);
@@ -33,6 +35,16 @@ export default function RecordForm({ fields, initial, onSave, onCancel, saveLabe
             <div key={f.key} className="flex flex-col gap-1 sm:col-span-2">
               <span className="text-sm font-semibold">{f.label}</span>
               <ImageAttach id={id} images={d[f.key] || []} onChange={(list) => set(f.key, list)} />
+            </div>
+          );
+        }
+        if (f.type === 'richtext') {
+          return (
+            <div key={f.key} className="flex flex-col gap-1 sm:col-span-2">
+              <span className="text-sm font-semibold" id={`${id}-label`}>
+                {f.label}
+              </span>
+              <RichEditor id={id} label={f.label} value={{ body: d.body, rich: d.rich }} onChange={({ body, rich }) => setD((x) => ({ ...x, body, rich }))} minHeight={f.minHeight || '12rem'} />
             </div>
           );
         }

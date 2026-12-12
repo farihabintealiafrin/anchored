@@ -125,3 +125,107 @@ export function byYear(entries) {
   }
   return out;
 }
+
+// ---------- All my writing ----------
+
+export const WRITING_TYPES = [
+  { id: 'journal', label: 'Journal' },
+  { id: 'reflection', label: 'Reflections' },
+  { id: 'rambling', label: 'Ramblings' },
+  { id: 'letter', label: 'Letters' },
+  { id: 'faith', label: 'Faith reflections' },
+  { id: 'note', label: 'Notes from past me' },
+  { id: 'private', label: 'Private' },
+];
+
+const hhmm = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+const dayOf = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? String(iso).slice(0, 10) : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const uniq = (list) => [...new Set(list.filter(Boolean).map((t) => String(t).trim()).filter(Boolean))];
+
+/**
+ * Everything she has written in Anchored, in one list: journal archive entries, reflections,
+ * ramblings, letters, Faith reflections and Notes from past me. Private Journal entries join
+ * only when `privateEntries` is given (the journal is unlocked and she chose to include them);
+ * they come from memory, already decrypted, and are marked private. A sealed letter shows
+ * only its title until its open-on day. Worked out each time; never stored.
+ */
+export function allWriting(collections, today, privateEntries = null) {
+  const people = collections.person || {};
+  const out = [];
+  const push = (x) => out.push({ tags: [], images: [], private: false, ...x, time: x.time || '', date: x.date || '' });
+  for (const e of live(collections.archiveEntry)) {
+    if (e.private) continue;
+    push({ key: `archiveEntry:${e.id}`, collection: 'archiveEntry', id: e.id, type: 'journal', date: e.date, time: e.time || hhmm(e.createdAt), title: e.title, body: e.body, rich: e.rich, tags: uniq(e.themes || []), images: e.images || [], dateGuessed: !!e.dateGuessed, source: e.source, era: e.era, thenNow: e.thenNow || [], to: '/heart/archive' });
+  }
+  for (const r of live(collections.reflection)) {
+    push({ key: `reflection:${r.id}`, collection: 'reflection', id: r.id, type: r.kind === 'rambling' ? 'rambling' : 'reflection', date: r.date || dayOf(r.createdAt), time: hhmm(r.createdAt), title: r.title || r.prompt || '', body: r.body, rich: r.rich, tags: uniq(r.tags || []), to: '/heart/reflections' });
+  }
+  for (const l of live(collections.letter)) {
+    const sealed = isSealed(l, today);
+    const names = (l.personIds || []).map((id) => people[id]?.name).filter(Boolean);
+    push({
+      key: `letter:${l.id}`,
+      collection: 'letter',
+      id: l.id,
+      type: 'letter',
+      date: l.writtenOn || dayOf(l.createdAt),
+      time: hhmm(l.createdAt),
+      title: l.title || (names.length ? `For ${names.join(', ')}` : 'A letter'),
+      body: sealed ? '' : l.body,
+      rich: sealed ? '' : l.rich,
+      sealed,
+      openOn: l.openOn,
+      tags: uniq([...(l.themes || []), ...(l.groups || []), ...names, ...(l.toSelf ? ['To myself'] : [])]),
+      dateGuessed: !!l.dateGuessed,
+      to: `/heart?l=${l.id}`,
+    });
+  }
+  for (const r of live(collections.islamicReflection)) {
+    push({ key: `islamicReflection:${r.id}`, collection: 'islamicReflection', id: r.id, type: 'faith', date: r.date || dayOf(r.createdAt), time: hhmm(r.createdAt), title: r.title, body: r.text, tags: uniq(['Faith', r.kind === 'khutbah' ? 'Khutbah' : r.kind === 'moved' ? 'Moved me' : 'Lesson']), to: '/faith/reflections' });
+  }
+  for (const n of live(collections.noteFromPastMe)) {
+    if (!String(n.text || '').trim()) continue;
+    push({ key: `noteFromPastMe:${n.id}`, collection: 'noteFromPastMe', id: n.id, type: 'note', date: dayOf(n.createdAt), time: hhmm(n.createdAt), title: '', body: n.text, tags: ['For a hard day'], to: '/heart/reflections' });
+  }
+  for (const v of Object.values(privateEntries || {})) {
+    if (v.unreadable) continue;
+    push({
+      key: `vault:${v.id}`,
+      collection: 'vault',
+      id: v.id,
+      type: 'private',
+      privateKind: v.kind,
+      date: v.date || dayOf(v.savedAt),
+      time: v.time || hhmm(v.savedAt),
+      title: v.title || (v.to ? `For ${v.to}` : ''),
+      body: v.body,
+      rich: v.rich,
+      tags: uniq(v.themes || []),
+      images: v.images || [],
+      dateGuessed: !!v.dateGuessed,
+      private: true,
+      to: '/private',
+    });
+  }
+  return out.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+}
+
+/** Narrows the list: by type (none chosen = all), year and month. */
+export function filterWriting(items, { types = [], year = '', month = '' } = {}) {
+  return items.filter((x) => (!types.length || types.includes(x.type)) && (!year || x.date.startsWith(year)) && (!month || x.date.slice(5, 7) === month));
+}
+
+/** How many of each type, for the filter chips. */
+export function writingCounts(items) {
+  const out = {};
+  for (const x of items) out[x.type] = (out[x.type] || 0) + 1;
+  return out;
+}

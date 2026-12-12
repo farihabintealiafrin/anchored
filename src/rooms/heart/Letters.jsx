@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button.jsx';
 import { inputClass } from '../../components/ui/Field.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
 import { toast } from '../../components/ui/toastStore.js';
+import RichEditor from '../../components/ui/RichEditor.jsx';
 import { useStore } from '../../store/index.js';
 import { useVault, saveVaultEntry } from '../../store/vault.js';
 import { OPENING_LINE, LETTER_GROUPS, LETTER_STATUSES, ARCHIVE_SOURCES } from '../../data/seed/heart.js';
@@ -24,9 +25,9 @@ export function newLetter(fields = {}) {
 function snapshot(letter, force = false) {
   const history = letter.history || [];
   const last = history.at(-1);
-  if (!letter.body?.trim() || last?.body === letter.body) return;
+  if (!letter.body?.trim() || (last?.body === letter.body && (last?.rich || '') === (letter.rich || ''))) return;
   if (!force && last && Date.now() - Date.parse(last.at) < SNAPSHOT_GAP) return;
-  useStore.getState().update('letter', letter.id, { history: [...history, { at: new Date().toISOString(), words: words(letter.body), body: letter.body }].slice(-30) });
+  useStore.getState().update('letter', letter.id, { history: [...history, { at: new Date().toISOString(), words: words(letter.body), body: letter.body, rich: letter.rich || '' }].slice(-30) });
 }
 
 /** Removes a letter's words from the normal store before it is deleted, once it is safely in the vault. */
@@ -37,6 +38,7 @@ export function scrubAndRemove(collection, id, fields) {
 }
 
 function WritingMode({ value, onChange, onClose, title }) {
+  // value is { body, rich }.
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -46,21 +48,12 @@ function WritingMode({ value, onChange, onClose, title }) {
     <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)] text-ink" role="dialog" aria-modal="true" aria-label={`Writing: ${title || 'a letter'}`}>
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 py-6">
         <div className="mb-3 flex items-center gap-2 text-sm text-[color:var(--shell-muted)]">
-          <span className="flex-1">{words(value)} words · saved as you write</span>
+          <span className="flex-1">{words(value.body)} words · saved as you write</span>
           <Button variant="soft" onClick={onClose}>
             Done
           </Button>
         </div>
-        <label htmlFor="focus-writing" className="sr-only">
-          Letter
-        </label>
-        <textarea
-          id="focus-writing"
-          autoFocus
-          className="flex-1 resize-none rounded-2xl bg-surface p-6 font-heading text-xl leading-relaxed text-ink focus:outline-none focus:ring-2 focus:ring-ring"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
+        <RichEditor id="focus-writing" label="Letter" value={value} onChange={onChange} autoFocus className="flex-1 bg-surface text-xl" minHeight="60vh" />
       </div>
     </div>
   );
@@ -69,19 +62,22 @@ function WritingMode({ value, onChange, onClose, title }) {
 function LetterEditor({ letter, onClose }) {
   const { collections, today } = useMind();
   const people = useLive(collections, 'person');
-  const [body, setBody] = useState(letter.body || '');
+  const [draft, setDraft] = useState({ body: letter.body || '', rich: letter.rich || '' });
+  const [editorKey, setEditorKey] = useState(0);
+  const body = draft.body;
   const [focus, setFocus] = useState(false);
   const unlocked = useVault((v) => v.status === 'unlocked');
   const s = useStore.getState;
   const save = (patch) => s().update('letter', letter.id, patch);
   const latest = useRef(letter);
   latest.current = letter;
+  const changed = (d) => d.body !== (latest.current.body || '') || (d.rich || '') !== (latest.current.rich || '');
   // Autosave: quietly, a moment after she stops typing.
   useEffect(() => {
-    if (body === (latest.current.body || '')) return undefined;
-    const t = setTimeout(() => save({ body }), 700);
+    if (!changed(draft)) return undefined;
+    const t = setTimeout(() => save({ body: draft.body, rich: draft.rich }), 700);
     return () => clearTimeout(t);
-  }, [body]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [draft]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(
     () => () => {
       const cur = useStore.getState().collections.letter?.[letter.id];
@@ -90,7 +86,7 @@ function LetterEditor({ letter, onClose }) {
     [letter.id]
   );
   const flush = () => {
-    if (body !== (latest.current.body || '')) save({ body });
+    if (changed(draft)) save({ body: draft.body, rich: draft.rich });
   };
   const sealed = isSealed(letter, today);
   const toggleIn = (key, v) => save({ [key]: (letter[key] || []).includes(v) ? letter[key].filter((x) => x !== v) : [...(letter[key] || []), v] });
@@ -99,8 +95,8 @@ function LetterEditor({ letter, onClose }) {
     flush();
     const cur = s().collections.letter[letter.id];
     const names = (cur.personIds || []).map((id) => collections.person?.[id]?.name).filter(Boolean);
-    await saveVaultEntry({ kind: 'letter', date: today, title: cur.title, body: body, to: names.join(', '), groups: cur.groups || [], status: 'Kept private', history: cur.history || [] });
-    scrubAndRemove('letter', letter.id, ['title', 'body', 'history']);
+    await saveVaultEntry({ kind: 'letter', date: today, title: cur.title, body: draft.body, rich: draft.rich, to: names.join(', '), groups: cur.groups || [], status: 'Kept private', history: cur.history || [] });
+    scrubAndRemove('letter', letter.id, ['title', 'body', 'rich', 'history']);
     toast({ message: 'Moved into the Private Journal, encrypted.' });
     onClose();
   };
@@ -215,16 +211,13 @@ function LetterEditor({ letter, onClose }) {
             <Icon name="PencilLine" size={16} /> Writing mode
           </Button>
         </div>
-        <label htmlFor="letter-body" className="sr-only">
-          Letter
-        </label>
-        <textarea id="letter-body" rows={14} className={`${inputClass} font-heading text-lg leading-relaxed`} value={body} onChange={(e) => setBody(e.target.value)} onBlur={flush} />
+        <RichEditor key={editorKey} id="letter-body" label="Letter" value={draft} onChange={setDraft} onBlur={flush} placeholder="Dear…" />
         <div className="mt-3 flex flex-wrap gap-2">
           <Button
             variant="ghost"
             onClick={() => {
               flush();
-              snapshot({ ...s().collections.letter[letter.id], body }, true);
+              snapshot({ ...s().collections.letter[letter.id], ...draft }, true);
               toast({ message: 'Version kept.' });
             }}
           >
@@ -265,9 +258,10 @@ function LetterEditor({ letter, onClose }) {
                 <Button
                   variant="quiet"
                   onClick={() => {
-                    snapshot({ ...letter, body }, true);
-                    setBody(h.body);
-                    save({ body: h.body });
+                    snapshot({ ...letter, ...draft }, true);
+                    setDraft({ body: h.body, rich: h.rich || '' });
+                    setEditorKey((k) => k + 1);
+                    save({ body: h.body, rich: h.rich || '' });
                   }}
                 >
                   Restore
@@ -279,11 +273,12 @@ function LetterEditor({ letter, onClose }) {
       )}
       {focus && (
         <WritingMode
-          value={body}
+          value={draft}
           title={letter.title}
-          onChange={setBody}
+          onChange={setDraft}
           onClose={() => {
             setFocus(false);
+            setEditorKey((k) => k + 1);
             flush();
           }}
         />
@@ -448,7 +443,8 @@ export default function Letters() {
       const l = newLetter({ title: 'A gratitude letter', body: GRATITUDE });
       setParams({ l: l.id }, { replace: true });
     }
-  }, [params, setParams]);
+    if (params.get('new') === 'letter') setParams({ l: newLetter({ writtenOn: today }).id }, { replace: true });
+  }, [params, setParams]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (open && !open.deletedAt) return <LetterEditor letter={open} onClose={() => navigate('/heart')} />;
 

@@ -23,6 +23,12 @@ import Mind from '../rooms/mind/Mind.jsx';
 import Faith from '../rooms/faith/Faith.jsx';
 import Body from '../rooms/body/Body.jsx';
 
+/** Opens a fold-away section by its title (a no-op when it is already open). */
+const openFold = (title) => {
+  const b = screen.getByRole('button', { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
+  if (b.getAttribute('aria-expanded') === 'false') fireEvent.click(b);
+};
+
 const live = (c) => Object.values(useStore.getState().collections[c] || {}).filter((r) => !r.deletedAt);
 const cols = () => useStore.getState().collections;
 const EMOJI = /\p{Extended_Pictographic}/u;
@@ -50,9 +56,9 @@ const at = (path, base, El) =>
 
 describe('schema version 3', () => {
   it('adds the new collections and leaves every record as it was', () => {
-    expect(SCHEMA_VERSION).toBe(3);
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(3);
     const course = { id: 'c1', collection: 'course', title: 'Happiness', status: 'active' };
-    const { collections, version } = migrate({ course: { c1: course } }, 2);
+    const { collections, version } = migrate({ course: { c1: course } }, 2, 3);
     expect(version).toBe(3);
     for (const c of ['memoryItem', 'hifzPiece', 'tidyJob', 'makeProject']) expect(collections[c]).toEqual({});
     expect(collections.course.c1).toBe(course);
@@ -162,8 +168,8 @@ describe('Faith memorisation', () => {
     useStore.getState().setSingleton('settings', { hifz: { rhythm: 'everyOther', startedOn: '2026-12-08' } });
     const { container } = at('/faith/memorise', '/faith', Faith);
     expect(screen.getByText('Today: revise and perfect')).toBeTruthy();
-    expect(screen.getByText('The 99 Names of Allah')).toBeTruthy();
-    expect(screen.getByText('What you say in every prayer')).toBeTruthy();
+    openFold('The 99 Names of Allah');
+    openFold('What you say in every prayer');
     expect(screen.getAllByText(/Verify before relying on this/).length).toBeGreaterThanOrEqual(3);
     fireEvent.click(screen.getByRole('checkbox', { name: /Ar-Rahman/ }));
     expect(memoryProgress(cols()).names.done).toBe(1);

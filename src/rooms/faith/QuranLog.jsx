@@ -14,7 +14,7 @@ import { pagesPerWeek, khatmProgress, quranLogs, quranTotals } from '../../store
 import { useFaith, SectionTitle } from './shared.jsx';
 
 const empty = (date) => ({ date, surah: '', juz: '', juzDone: false, pages: '', ayahs: '', minutes: '', note: '' });
-const num = (v) => (v === '' || v == null ? null : Number(v));
+const num = (v) => (v === '' || v == null || Number.isNaN(Number(String(v).replace(',', '.'))) ? null : Number(String(v).replace(',', '.')));
 
 function LogForm({ initial, onDone }) {
   const [d, setD] = useState(initial);
@@ -71,7 +71,7 @@ function LogForm({ initial, onDone }) {
         <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" disabled={!d.juz} checked={!!d.juzDone} onChange={(e) => set('juzDone', e.target.checked)} />
         I finished this juz
       </label>
-      <Field label="Pages">{(id) => <input id={id} type="number" min={0} inputMode="numeric" className={inputClass} value={d.pages ?? ''} onChange={(e) => set('pages', e.target.value)} />}</Field>
+      <Field label="Pages" hint="Halves and parts are fine, e.g. 1.5 or 0.25.">{(id) => <input id={id} type="number" min={0} step="any" inputMode="decimal" className={inputClass} value={d.pages ?? ''} onChange={(e) => set('pages', e.target.value)} />}</Field>
       <Field label="Ayahs">{(id) => <input id={id} type="number" min={0} inputMode="numeric" className={inputClass} value={d.ayahs ?? ''} onChange={(e) => set('ayahs', e.target.value)} />}</Field>
       <Field label="Minutes">{(id) => <input id={id} type="number" min={0} inputMode="numeric" className={inputClass} value={d.minutes ?? ''} onChange={(e) => set('minutes', e.target.value)} />}</Field>
       <div className="sm:col-span-2 lg:col-span-4">

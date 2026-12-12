@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import Card from '../../components/ui/Card.jsx';
+import Fold from '../../components/ui/Fold.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { Field, inputClass } from '../../components/ui/Field.jsx';
 import { useSettings, useRecentlyRemoved } from '../../store/hooks.js';
@@ -76,13 +76,15 @@ function SampleData() {
   );
 }
 
-function Section({ title, children, note, id }) {
+// Sections open by default; the rest start folded so Settings reads like a short index.
+const OPEN_BY_DEFAULT = ['You', 'Look and feel', 'Rhythm'];
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function Section({ title, children, note, id, forceOpen = false }) {
   return (
-    <Card id={id}>
-      <h2 className="font-heading text-2xl">{title}</h2>
-      {note && <p className="mb-3 text-sm text-muted">{note}</p>}
-      <div className="mt-3 flex flex-col gap-4">{children}</div>
-    </Card>
+    <Fold id={id} name={`settings-${id || slug(title)}`} title={title} sub={note} defaultOpen={OPEN_BY_DEFAULT.includes(title)} forceOpen={forceOpen}>
+      <div className="flex flex-col gap-4">{children}</div>
+    </Fold>
   );
 }
 
@@ -211,6 +213,9 @@ export default function Settings() {
           </Field>
         )}
         <Toggle label="Reduce effects" hint="Plain backgrounds and almost no motion." checked={s.reduceEffects} onChange={(v) => save({ reduceEffects: v })} />
+        <Button variant="soft" className="self-start" onClick={() => open('shortcuts')}>
+          Keyboard shortcuts
+        </Button>
       </Section>
 
       <Section title="Rhythm">
@@ -219,20 +224,21 @@ export default function Settings() {
         </Field>
       </Section>
 
-      <Section id="calm-library" title="Calm Sanctuary" note="Your quotes, du'as and Notes from past me. Edit the templates, or add your own.">
+      <Section id="calm-library" forceOpen={!!editKind} title="Calm Sanctuary" note="Your quotes, du'as and Notes from past me. Edit the templates, or add your own.">
         <CalmLibrary key={editKind || 'quote'} initialKind={editKind || 'quote'} />
         <VoiceChoice />
       </Section>
 
       <Section
         id="reminders"
+        forceOpen={section === 'reminders'}
         title="Reminders"
         note="Gentle nudges for habits, prayers, courses and tasks. They ring while Anchored is open, in a tab or as the installed app. With push turned on, they also arrive when it's closed."
       >
         <Reminders />
       </Section>
 
-      <Section id="install" title="Use Anchored as an app" note="Install it on your computer or phone and it opens in its own window, without the browser.">
+      <Section id="install" forceOpen={section === 'install'} title="Use Anchored as an app" note="Install it on your computer or phone and it opens in its own window, without the browser.">
         <InstallApp />
       </Section>
 

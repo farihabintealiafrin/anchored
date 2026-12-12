@@ -14,6 +14,7 @@ import { ClockOutBanner } from './ClockOut.jsx';
 import Toasts from '../ui/Toasts.jsx';
 import MainDecor from './MainDecor.jsx';
 import ReminderEngine from './ReminderEngine.jsx';
+import Shortcuts from './Shortcuts.jsx';
 
 // The big overlays load the first time she opens them, so the app starts lighter on a phone.
 const OVERLAYS = {
@@ -70,6 +71,7 @@ export default function AppShell() {
       <Welcome />
       <Toasts />
       <ReminderEngine />
+      <Shortcuts />
     </div>
   );
 }

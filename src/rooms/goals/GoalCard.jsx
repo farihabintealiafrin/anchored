@@ -189,6 +189,45 @@ function Breakdown({ goal }) {
   );
 }
 
+/**
+ * "I set it myself" progress: she drags to show how far along the goal feels. It moves freely
+ * while she drags and saves once when she lets go, so one gesture is one change.
+ */
+export function ProgressSlider({ goal }) {
+  const saved = goal.manualProgress || 0;
+  const [v, setV] = useState(saved);
+  const [prev, setPrev] = useState(saved);
+  if (prev !== saved) {
+    setPrev(saved);
+    setV(saved);
+  }
+  const commit = () => v !== saved && useStore.getState().update('goal', goal.id, { manualProgress: v });
+  const id = `progress-${goal.id}`;
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="flex items-center justify-between text-sm">
+        <span className="text-muted">How far along does it feel?</span>
+        <span className="font-semibold">{v}%</span>
+      </label>
+      <input
+        id={id}
+        type="range"
+        min="0"
+        max="100"
+        step="5"
+        value={v}
+        onChange={(e) => setV(Number(e.target.value))}
+        onPointerUp={commit}
+        onKeyUp={commit}
+        onBlur={commit}
+        aria-valuetext={`${v}%`}
+        className="accent-[var(--accent)]"
+      />
+      <p className="text-xs text-muted">Or let it fill itself in: Edit → "Progress comes from" its monthly steps or linked habits.</p>
+    </div>
+  );
+}
+
 export default function GoalCard({ goal }) {
   const collections = useCollections();
   const ctx = useHabitContext();
@@ -212,18 +251,7 @@ export default function GoalCard({ goal }) {
           </p>
         </div>
       </div>
-      {(goal.progressMode || 'manual') === 'manual' && (
-        <input
-          type="range"
-          min="0"
-          max="100"
-          step="5"
-          value={goal.manualProgress || 0}
-          onChange={(e) => s.update('goal', goal.id, { manualProgress: Number(e.target.value) })}
-          aria-label={`Progress for ${goal.title}`}
-          className="accent-[var(--accent)]"
-        />
-      )}
+      {(goal.progressMode || 'manual') === 'manual' && <ProgressSlider goal={goal} />}
       <div className="flex flex-wrap gap-1">
         <Button variant="quiet" onClick={() => setPanel(panel === 'breakdown' ? null : 'breakdown')}>
           Months & weeks
