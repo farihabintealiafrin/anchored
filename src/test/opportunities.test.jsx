@@ -218,14 +218,15 @@ describe('Opportunities tab', () => {
     const { container } = at('/mind/opportunities');
     expect(screen.getByRole('link', { name: 'Opportunities' })).toBeTruthy();
     expect(screen.getByText('December 2026')).toBeTruthy();
-    expect(screen.getByText('Email the organisers')).toBeTruthy();
+    expect(screen.getAllByText('Email the organisers').length).toBeGreaterThan(0);
+    expect(screen.getByText("This week's plan")).toBeTruthy();
     expect(screen.getByText('Keep the paper unpublished until results.')).toBeTruthy();
     expect(EMOJI.test(container.textContent)).toBe(false);
   });
 
   it('ticks a step, and switches to the year plan and shortlist', () => {
     at('/mind/opportunities');
-    fireEvent.click(screen.getByLabelText('Done: Email the organisers'));
+    fireEvent.click(screen.getAllByLabelText('Done: Email the organisers')[0]);
     expect(s().collections.opportunityStep[idFor('opportunityStep', 'plan:a')].done).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Year plan' }));
     expect(screen.getAllByText(/a fuller month/).length).toBeGreaterThan(0);

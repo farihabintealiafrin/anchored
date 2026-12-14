@@ -18,6 +18,9 @@ import {
   stepsFor, nextDateFor, watchOuts, needsCheck, stepDocs, planSummary, planImport, planProblem, isShortlisted,
 } from '../../store/selectors/opportunities.js';
 import { useMind, SectionTitle, Countdown, IconButton, chip } from './shared.jsx';
+import { useSettings } from '../../store/hooks.js';
+import { TIERS, stepTier, isResting } from '../../store/selectors/plan.js';
+import { TierPill, DriveLinks, QuietNote, BurnoutCard, WeekPlanCard, PlanSettings, SheetRefresh, downloadForSheet } from './PlanTools.jsx';
 
 const VIEWS = [
   { id: 'month', label: 'This month' },
@@ -34,6 +37,7 @@ const oppFields = [
   { key: 'title', label: 'Name' },
   { key: 'type', label: 'Kind', type: 'select', options: OPP_TYPES.map((t) => ({ value: t.value, label: t.short })) },
   { key: 'status', label: 'Where I am with it', type: 'select', options: OPP_STATUSES },
+  { key: 'tier', label: 'Tier', type: 'select', options: [{ value: '', label: 'No tier' }, ...TIERS.map((t) => ({ value: String(t.value), label: t.label }))] },
   { key: 'rank', label: 'Shortlist rank (leave empty if not on it)', type: 'number', step: 1 },
   { key: 'deadline', label: 'Deadline', type: 'date' },
   { key: 'dateStatus', label: 'How sure is that date?', type: 'select', options: DATE_STATUSES.map((d) => ({ value: d.value, label: d.label })) },
@@ -53,7 +57,7 @@ const oppFields = [
 
 function cleanOpp(d) {
   const rank = d.rank === '' || d.rank == null ? null : Math.max(1, Math.round(Number(d.rank)) || 1);
-  return { ...d, rank, title: String(d.title || '').trim() || 'An opportunity' };
+  return { ...d, rank, tier: Number(d.tier) || null, title: String(d.title || '').trim() || 'An opportunity' };
 }
 
 const stepFields = (opps) => [
@@ -61,6 +65,8 @@ const stepFields = (opps) => [
   { key: 'date', label: 'By this day (optional)', type: 'date' },
   { key: 'month', label: 'Or sometime this month', type: 'month' },
   { key: 'when', label: 'Dates in words (e.g. "23 Jan – 1 Feb")' },
+  { key: 'tier', label: 'Tier', type: 'select', options: [{ value: '', label: 'Same as its opportunity' }, ...TIERS.map((t) => ({ value: String(t.value), label: t.label }))] },
+  { key: 'nextAction', label: 'Next action', wide: true },
   { key: 'opportunityId', label: 'Part of', type: 'select', options: [{ value: '', label: 'Nothing in particular' }, ...opps.map((o) => ({ value: o.id, label: o.title }))] },
   { key: 'expected', label: 'This date is last year’s pattern; check it when the new call is out', type: 'checkbox' },
   { key: 'notes', label: 'Notes', type: 'textarea', rows: 2 },
@@ -68,7 +74,7 @@ const stepFields = (opps) => [
 
 function cleanStep(d) {
   const month = d.month || (d.date ? d.date.slice(0, 7) : '');
-  return { ...d, text: String(d.text || '').trim() || 'A small step', month, done: !!d.done };
+  return { ...d, text: String(d.text || '').trim() || 'A small step', month, tier: Number(d.tier) || null, done: !!d.done };
 }
 
 /** One small, kind badge for how sure a date is. */
@@ -86,6 +92,9 @@ function DateBadge({ opp, today }) {
 
 function StepRow({ step, opp, collections, today, onOpenOpp, onEdit }) {
   const docs = stepDocs(collections, step);
+  const settings = useSettings();
+  const tier = stepTier(step, collections.opportunity || {});
+  const resting = isResting(tier, settings);
   const when = step.when || (step.date ? nice(step.date) : '');
   return (
     <li className="flex items-start gap-2 rounded-2xl bg-surface-2 p-2">
@@ -97,13 +106,16 @@ function StepRow({ step, opp, collections, today, onOpenOpp, onEdit }) {
         onChange={(e) => s().update('opportunityStep', step.id, { done: e.target.checked, doneOn: e.target.checked ? today : null })}
       />
       <div className="min-w-0 flex-1 py-2">
-        <p className={step.done ? 'text-muted line-through' : ''}>{step.text}</p>
+        <p className={step.done ? 'text-muted line-through' : resting ? 'text-muted' : ''}>{step.text}</p>
+        {step.nextAction && !step.done && <p className="text-sm text-muted">Next: {step.nextAction}</p>}
         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
           {when && (
             <span className="inline-flex items-center gap-1">
               <Icon name="CalendarDays" size={12} /> {when}
             </span>
           )}
+          <TierPill tier={tier} resting={resting} />
+          {step.sheetStatus && !step.done && <span>{step.sheetStatus}</span>}
           {step.expected && <span>Last year’s date: check when the new call is out</span>}
           {opp && (
             <button type="button" className="min-h-8 underline underline-offset-4 hover:text-ink" onClick={() => onOpenOpp(opp.id)}>
@@ -193,6 +205,7 @@ function OppCard({ opp, collections, today, onOpen, rankButtons }) {
       </div>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {next ? <Countdown date={next} today={today} /> : opp.deadlineText && <span className="rounded-full bg-surface-2 px-2.5 py-1 text-muted">{opp.deadlineText}</span>}
+        <TierPill tier={opp.tier} />
         <DateBadge opp={opp} today={today} />
         <span className="rounded-full bg-surface-2 px-2.5 py-1 text-muted">{opp.status || 'Watching'}</span>
         {opp.cost && <span className="text-muted">Cost: {opp.cost}</span>}
@@ -237,7 +250,7 @@ function OppDetail({ opp, onClose, onEditStep }) {
       {editing ? (
         <RecordForm
           fields={oppFields}
-          initial={{ ...opp, rank: opp.rank ?? '', dateStatus: opp.dateStatus || 'tba', watchOutUntil: opp.watchOutUntil || '', checkedOn: opp.checkedOn || '' }}
+          initial={{ ...opp, rank: opp.rank ?? '', tier: opp.tier ? String(opp.tier) : '', dateStatus: opp.dateStatus || 'tba', watchOutUntil: opp.watchOutUntil || '', checkedOn: opp.checkedOn || '' }}
           onCancel={() => setEditing(false)}
           onSave={(d) => {
             const { id, collection, createdAt, updatedAt, deletedAt, ...rest } = d;
@@ -429,6 +442,8 @@ export default function Opportunities() {
   const [stepEdit, setStepEdit] = useState(null);
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const month = useMemo(() => thisMonth(collections, today), [collections, today]);
   const plan = useMemo(() => yearPlan(collections), [collections]);
@@ -452,14 +467,28 @@ export default function Opportunities() {
               <Button variant="soft" onClick={() => setAdding(true)}>
                 <Icon name="Plus" size={16} /> Add
               </Button>
-              <Button variant="ghost" onClick={() => setImporting(true)}>
-                <Icon name="FileUp" size={16} /> Bring in a plan file
+              <Button variant="soft" onClick={() => setRefreshing(true)}>
+                <Icon name="RotateCcw" size={16} /> Refresh from my sheet
+              </Button>
+              <Button variant="ghost" onClick={() => setSettingsOpen(true)}>
+                <Icon name="Settings" size={16} /> Plan settings
               </Button>
             </div>
           }
         >
           Opportunities
         </SectionTitle>
+        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <DriveLinks />
+          {!empty && (
+            <Button variant="quiet" onClick={() => downloadForSheet(collections)}>
+              <Icon name="Download" size={14} /> Download for my sheet
+            </Button>
+          )}
+          <Button variant="quiet" onClick={() => setImporting(true)}>
+            <Icon name="FileUp" size={14} /> Bring in a plan file
+          </Button>
+        </div>
         <div role="group" aria-label="View" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {VIEWS.map((v) => (
             <button key={v.id} type="button" aria-pressed={view === v.id} className={chip(view === v.id)} onClick={() => setView(v.id)}>
@@ -479,10 +508,14 @@ export default function Opportunities() {
 
       {!empty && view === 'month' && (
         <>
+          <WeekPlanCard />
           <Card>
             <SectionTitle icon="CalendarDays" sub="One small thing at a time is enough.">
               {monthLabel(month.key)}
             </SectionTitle>
+            <div className="mb-3">
+              <QuietNote monthKey={month.key} />
+            </div>
             <StepList steps={month.now} {...stepProps} empty="Nothing planned for this month. Rest is part of the rhythm." />
             <Button variant="quiet" className="mt-2" onClick={() => setStepEdit({ new: true, text: '', date: '', month: today.slice(0, 7), when: '', opportunityId: '', expected: false, notes: '' })}>
               <Icon name="Plus" size={14} /> Add a step this month
@@ -495,8 +528,12 @@ export default function Opportunities() {
             </Fold>
           )}
           <Fold name="opp-coming-up" title={`Coming up in ${monthLabel(month.nextKey)}`} icon="Route" summary={`${month.comingUp.length} steps`}>
+            <div className="mb-2">
+              <QuietNote monthKey={month.nextKey} />
+            </div>
             <StepList steps={month.comingUp} {...stepProps} empty="Nothing planned yet for next month." />
           </Fold>
+          <BurnoutCard />
         </>
       )}
 
@@ -512,6 +549,11 @@ export default function Opportunities() {
               sub={m.busy ? 'A fuller month. Go gently and let the smaller things wait.' : undefined}
               summary={`${m.done} of ${m.total} done${m.busy ? ' · a fuller month' : ''}`}
             >
+              {m.key && (
+                <div className="mb-2">
+                  <QuietNote monthKey={m.key} />
+                </div>
+              )}
               <StepList steps={m.steps} {...stepProps} empty="" />
             </Fold>
           ))
@@ -580,7 +622,7 @@ export default function Opportunities() {
         <Modal open onClose={() => setStepEdit(null)} title={stepEdit.new ? 'Add a step' : 'Edit step'} variant="sheet" wide>
           <RecordForm
             fields={stepFields(opps)}
-            initial={{ ...stepEdit, date: stepEdit.date || '', month: stepEdit.month || '', when: stepEdit.when || '', notes: stepEdit.notes || '', opportunityId: stepEdit.opportunityId || '' }}
+            initial={{ ...stepEdit, tier: stepEdit.tier ? String(stepEdit.tier) : '', nextAction: stepEdit.nextAction || '', date: stepEdit.date || '', month: stepEdit.month || '', when: stepEdit.when || '', notes: stepEdit.notes || '', opportunityId: stepEdit.opportunityId || '' }}
             onCancel={() => setStepEdit(null)}
             onSave={(d) => {
               const { new: isNew, id, collection, createdAt, updatedAt, deletedAt, ...rest } = d;
@@ -597,7 +639,7 @@ export default function Opportunities() {
         <Modal open onClose={() => setAdding(false)} title="Add an opportunity" variant="sheet" wide>
           <RecordForm
             fields={oppFields}
-            initial={{ title: '', type: type || 'school', status: 'Watching', rank: '', deadline: '', dateStatus: 'confirmed', deadlineText: '', checkedOn: '', where: '', cost: '', why: '', covered: '', fit: '', paperVersion: '', links: '', notes: '', watchOut: '', watchOutUntil: '' }}
+            initial={{ title: '', type: type || 'school', status: 'Watching', tier: '', rank: '', deadline: '', dateStatus: 'confirmed', deadlineText: '', checkedOn: '', where: '', cost: '', why: '', covered: '', fit: '', paperVersion: '', links: '', notes: '', watchOut: '', watchOutUntil: '' }}
             onCancel={() => setAdding(false)}
             onSave={(d) => {
               const o = s().add('opportunity', cleanOpp(d));
@@ -609,6 +651,8 @@ export default function Opportunities() {
       )}
 
       {importing && <ImportPlan onClose={() => setImporting(false)} />}
+      {settingsOpen && <PlanSettings onClose={() => setSettingsOpen(false)} />}
+      {refreshing && <SheetRefresh onClose={() => setRefreshing(false)} />}
 
     </div>
   );

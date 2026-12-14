@@ -188,8 +188,8 @@ export function opportunityDeadlines(collections, today, withinDays = 14) {
 
 export const PLAN_KIND = 'anchored-opportunity-plan';
 
-const OPP_FIELDS = ['title', 'type', 'rank', 'status', 'why', 'where', 'covered', 'fit', 'cost', 'deadline', 'deadlineText', 'dateStatus', 'checkedOn', 'links', 'notes', 'paperVersion', 'watchOut', 'watchOutUntil', 'applicationSeed'];
-const STEP_FIELDS = ['text', 'date', 'when', 'month', 'expected', 'notes', 'docKeys', 'order'];
+const OPP_FIELDS = ['title', 'type', 'rank', 'status', 'why', 'where', 'covered', 'fit', 'cost', 'deadline', 'deadlineText', 'dateStatus', 'checkedOn', 'links', 'notes', 'paperVersion', 'watchOut', 'watchOutUntil', 'applicationSeed', 'tier'];
+const STEP_FIELDS = ['text', 'date', 'when', 'month', 'expected', 'notes', 'docKeys', 'order', 'tier', 'nextAction'];
 const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
 const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
 const isMonth = (v) => /^\d{4}-\d{2}$/.test(String(v || ''));
@@ -212,6 +212,7 @@ function cleanOpp(o) {
   if (!isDate(r.checkedOn)) r.checkedOn = '';
   r.rank = Number.isFinite(Number(r.rank)) && r.rank !== '' && r.rank != null ? Number(r.rank) : null;
   if (Array.isArray(r.links)) r.links = r.links.join('\n');
+  r.tier = Number(r.tier) >= 1 && Number(r.tier) <= 4 ? Number(r.tier) : null;
   return r;
 }
 
@@ -222,6 +223,7 @@ function cleanStep(s) {
   if (!isMonth(r.month)) r.month = r.date ? r.date.slice(0, 7) : '';
   r.expected = !!r.expected;
   if (!Array.isArray(r.docKeys)) delete r.docKeys;
+  if ('tier' in r) r.tier = Number(r.tier) >= 1 && Number(r.tier) <= 4 ? Number(r.tier) : null;
   return r;
 }
 

@@ -14,6 +14,7 @@ export function settingsFrom(settingsById) {
     calm: { ...DEFAULT_SETTINGS.calm, ...(rec.calm || {}) },
     news: { ...DEFAULT_SETTINGS.news, ...(rec.news || {}) },
     reminders: { ...DEFAULT_SETTINGS.reminders, ...(rec.reminders || {}) },
+    plan: { ...DEFAULT_SETTINGS.plan, ...(rec.plan || {}), links: { ...DEFAULT_SETTINGS.plan.links, ...(rec.plan?.links || {}) } },
   };
 }
 

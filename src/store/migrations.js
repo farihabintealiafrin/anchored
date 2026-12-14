@@ -54,6 +54,9 @@ export const MIGRATIONS = {
   // Version 5 (December 2026): additive only.
   // - New collections `opportunity` (programmes, jobs, venues, fellowships, funding she might go
   //   for) and `opportunityStep` (dated or monthly to-dos, optionally linked to one opportunity).
+  // - `planCheck`: one small record per week (her answer to "keeping up with MSc readings?").
+  // - Opportunities and steps may carry an optional `tier` (1–4); none means Tier 2. Tasks sent
+  //   from a plan step carry `opportunityStepId`. Settings gain `plan` (filled from defaults).
   //   Nothing existing is reshaped or rewritten.
   5: (collections) => {
     const out = { ...collections };

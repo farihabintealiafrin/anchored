@@ -43,7 +43,7 @@ describe('records', () => {
     expect(newId()).not.toBe(newId());
   });
 
-  it('has all 85 collections (75 planned + testResult, masterDoc + memoryItem, hifzPiece, tidyJob, makeProject + newsSaved, reminder + opportunity, opportunityStep)', () => {
-    expect(new Set(COLLECTIONS).size).toBe(85);
+  it('has all 86 collections (75 planned + testResult, masterDoc + memoryItem, hifzPiece, tidyJob, makeProject + newsSaved, reminder + opportunity, opportunityStep, planCheck)', () => {
+    expect(new Set(COLLECTIONS).size).toBe(86);
   });
 });
