@@ -172,7 +172,7 @@ export function opportunityDeadlines(collections, today, withinDays = 14) {
     if (days >= 0 && days <= withinDays) out.push({ id, title, days, source, to: '/mind/opportunities' });
   };
   for (const s of live(collections.opportunityStep)) {
-    if (s.done || !s.date) continue;
+    if (s.done || s.skipped || !s.date) continue;
     const opp = opps[s.opportunityId];
     if (opp && !OPEN_STATUSES.includes(opp.status || 'Watching') && opp.status !== 'Accepted') continue;
     push(`opportunityStep:${s.id}`, s.text || 'A step', s.date, 'opportunityStep');
@@ -189,7 +189,7 @@ export function opportunityDeadlines(collections, today, withinDays = 14) {
 export const PLAN_KIND = 'anchored-opportunity-plan';
 
 const OPP_FIELDS = ['title', 'type', 'rank', 'status', 'why', 'where', 'covered', 'fit', 'cost', 'deadline', 'deadlineText', 'dateStatus', 'checkedOn', 'links', 'notes', 'paperVersion', 'watchOut', 'watchOutUntil', 'applicationSeed', 'tier'];
-const STEP_FIELDS = ['text', 'date', 'when', 'month', 'expected', 'notes', 'docKeys', 'order', 'tier', 'nextAction'];
+const STEP_FIELDS = ['text', 'date', 'when', 'month', 'expected', 'notes', 'docKeys', 'order', 'tier', 'nextAction', 'dateBasis', 'category', 'sheetStatus', 'links'];
 const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));
 const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
 const isMonth = (v) => /^\d{4}-\d{2}$/.test(String(v || ''));

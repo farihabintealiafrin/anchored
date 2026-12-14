@@ -68,6 +68,8 @@ const stepFields = (opps) => [
   { key: 'tier', label: 'Tier', type: 'select', options: [{ value: '', label: 'Same as its opportunity' }, ...TIERS.map((t) => ({ value: String(t.value), label: t.label }))] },
   { key: 'nextAction', label: 'Next action', wide: true },
   { key: 'opportunityId', label: 'Part of', type: 'select', options: [{ value: '', label: 'Nothing in particular' }, ...opps.map((o) => ({ value: o.id, label: o.title }))] },
+  { key: 'dateBasis', label: 'Date basis (e.g. Confirmed, Estimate, 2026 pattern, Your target)' },
+  { key: 'category', label: 'Area' },
   { key: 'expected', label: 'This date is last year’s pattern; check it when the new call is out', type: 'checkbox' },
   { key: 'notes', label: 'Notes', type: 'textarea', rows: 2 },
 ];
@@ -116,7 +118,7 @@ function StepRow({ step, opp, collections, today, onOpenOpp, onEdit }) {
           )}
           <TierPill tier={tier} resting={resting} />
           {step.sheetStatus && !step.done && <span>{step.sheetStatus}</span>}
-          {step.expected && <span>Last year’s date: check when the new call is out</span>}
+          {step.dateBasis ? <span>{step.dateBasis}</span> : step.expected && <span>Last year’s date: check when the new call is out</span>}
           {opp && (
             <button type="button" className="min-h-8 underline underline-offset-4 hover:text-ink" onClick={() => onOpenOpp(opp.id)}>
               {opp.title}
@@ -622,7 +624,7 @@ export default function Opportunities() {
         <Modal open onClose={() => setStepEdit(null)} title={stepEdit.new ? 'Add a step' : 'Edit step'} variant="sheet" wide>
           <RecordForm
             fields={stepFields(opps)}
-            initial={{ ...stepEdit, tier: stepEdit.tier ? String(stepEdit.tier) : '', nextAction: stepEdit.nextAction || '', date: stepEdit.date || '', month: stepEdit.month || '', when: stepEdit.when || '', notes: stepEdit.notes || '', opportunityId: stepEdit.opportunityId || '' }}
+            initial={{ ...stepEdit, tier: stepEdit.tier ? String(stepEdit.tier) : '', nextAction: stepEdit.nextAction || '', dateBasis: stepEdit.dateBasis || '', category: stepEdit.category || '', date: stepEdit.date || '', month: stepEdit.month || '', when: stepEdit.when || '', notes: stepEdit.notes || '', opportunityId: stepEdit.opportunityId || '' }}
             onCancel={() => setStepEdit(null)}
             onSave={(d) => {
               const { new: isNew, id, collection, createdAt, updatedAt, deletedAt, ...rest } = d;

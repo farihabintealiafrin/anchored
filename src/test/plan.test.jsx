@@ -180,6 +180,25 @@ describe('the sheet', () => {
     expect(res.update[0].fields.tier).toBe(2);
   });
 
+  it('reads a tracker shaped like hers: Item and Date basis columns, summary lines skipped, link words ignored', () => {
+    const csv = [
+      'Plan and reasoning: a plan,,,,,,,',
+      'Open Tier 1 items,2,,,,,,',
+      'Next open deadline,2026-12-20,,,,,,',
+      'Item,Tier,Deadline,Status,Next action,Area,Date basis,Link',
+      'Ask the school a question,T4 Nice to have,2027-01-01,Not started,Ask by email,Summer school,Confirmed,School page',
+      'Submit the essay,T3 Opportunistic,2027-02-01,In progress,Outline first,Fellowship,2026 pattern,',
+      'A skipped one,T4 Nice to have,2027-03-01,Skipped,,Fellowship,Estimate,',
+    ].join('\r\n');
+    const res = sheetRefresh(s().collections, csv, idFor, TODAY);
+    expect(res.columns).toMatchObject({ text: 'item', basis: 'date basis', category: 'area', link: 'link' });
+    expect(res.add.map((x) => x.fields.text)).toEqual(['Ask the school a question', 'Submit the essay', 'A skipped one']);
+    expect(res.add[2].fields).toMatchObject({ skipped: true, done: false });
+    expect(res.add[0].fields).toMatchObject({ tier: 4, date: '2027-01-01', dateBasis: 'Confirmed', category: 'Summer school', expected: false, sheetStatus: 'Not started' });
+    expect(res.add[0].fields.links).toBeUndefined();
+    expect(res.add[1].fields.expected).toBe(true);
+  });
+
   it('never brings back a step she removed here', () => {
     const id = idFor('opportunityStep', 'sheet:t2');
     s().remove('opportunityStep', id, { silent: true });
@@ -189,10 +208,10 @@ describe('the sheet', () => {
   });
 
   it('asks for a Task column, and exports in the sheet’s columns with Done for her ticks', () => {
-    expect(sheetRefresh(s().collections, 'A,B\r\n1,2', idFor, TODAY).problem).toMatch(/Task column/);
+    expect(sheetRefresh(s().collections, 'A,B\r\n1,2', idFor, TODAY).problem).toMatch(/Item or Task column/);
     const out = sheetExport(s().collections);
     const [head, ...rows] = out.split('\r\n');
-    expect(head).toBe('ID,Task,Opportunity,Tier,Deadline,Month,Status,Next action,Notes,Link');
-    expect(rows.find((r) => r.startsWith('t1,'))).toMatch(/,T1,2027-01-31,2027-01,Done,Pick a date/);
+    expect(head).toBe('ID,Item,Tier,Deadline,Status,Next action,Area,Date basis,Opportunity,Notes,Link');
+    expect(rows.find((r) => r.startsWith('t1,'))).toMatch(/^t1,Book the exam,T1 Core,31 Jan 2027,Done,Pick a date,/);
   });
 });

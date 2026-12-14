@@ -156,7 +156,7 @@ export function weekPlan(collections, settings, today) {
   const thisMonth = today.slice(0, 7);
 
   const open = live(collections.opportunityStep)
-    .filter((s) => !s.done)
+    .filter((s) => !s.done && !s.skipped)
     .map((s) => ({ step: s, tier: stepTier(s, opps), opp: opps[s.opportunityId] || null }))
     .filter(({ step, tier, opp }) => {
       if (isResting(tier, settings)) return false;
