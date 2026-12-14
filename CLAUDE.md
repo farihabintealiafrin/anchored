@@ -56,6 +56,7 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Applications carry an `intake` year (no intake = the current one, `currentIntake`). The master document list is the `masterDoc` collection.
 - IELTS scores go in half bands (`cleanScore`); a target is a number or `{ min, max }`; real exam results are `testResult` records.
 - A programme at Applying has exactly one pipeline card (`ensureApplication`). Deadlines and exam dates ≤ 14 days show in Do First via `upcomingDeadlines`, never as stored tasks.
+- Mind → Opportunities: `opportunity` and `opportunityStep` records. This month, the year plan, the shortlist, busy months, watch-outs, "check the new call" and Do First items all come from `src/store/selectors/opportunities.js`; never store them. An opportunity at "Start applying" gets exactly one pipeline card (`startApplying`, which links a seeded card via `applicationSeed`). Her plan never goes in the repo: it comes in through "Bring in a plan file" (`planImport`, stable `plan:<key>` ids), which never overwrites an item she has edited (`updatedAt !== importedAt`) or removed.
 - Book covers come from Open Library only when she taps "Find cover", or from her own upload (`cover.data`, shrunk by `src/lib/images.js`); otherwise the generated spine colour shows. "Find details" asks Open Library only when tapped and fills only empty fields.
 
 ## Courage & Clarity

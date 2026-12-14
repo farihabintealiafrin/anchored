@@ -51,6 +51,15 @@ export const MIGRATIONS = {
     for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
     return out;
   },
+  // Version 5 (December 2026): additive only.
+  // - New collections `opportunity` (programmes, jobs, venues, fellowships, funding she might go
+  //   for) and `opportunityStep` (dated or monthly to-dos, optionally linked to one opportunity).
+  //   Nothing existing is reshaped or rewritten.
+  5: (collections) => {
+    const out = { ...collections };
+    for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
+    return out;
+  },
 };
 
 const RECIPE_FILL = Object.fromEntries(RECIPES.map((r) => [r.seedKey, r]));
