@@ -61,7 +61,7 @@ export default function ReminderEngine() {
     const unsub = useStore.subscribe((st, prev) => {
       const c = st.collections;
       const p = prev.collections;
-      if (c.reminder !== p.reminder || c.settings !== p.settings || c.habit !== p.habit || c.course !== p.course || c.task !== p.task) sync();
+      if (c.reminder !== p.reminder || c.settings !== p.settings || c.habit !== p.habit || c.course !== p.course || c.task !== p.task || c.mentor !== p.mentor) sync();
     });
     const daily = setInterval(sync, 6 * 3600 * 1000);
     // A push that arrives while she's looking at Anchored shows as a gentle note instead.
