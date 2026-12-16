@@ -1,3 +1,4 @@
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { useMemo, useState } from 'react';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -168,10 +169,10 @@ export default function Make() {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {board.map((col) => (
           <Card key={col.status} className="!p-4">
-            <h2 className="mb-2 flex items-center gap-2 font-heading text-xl">
+            <FoldHeading name={`Make column ${col.status}`} className="font-heading text-xl" wrapClass="mb-2">
               <Icon name={STATUS_ICON[col.status]} size={18} className="text-accent" /> {col.status}
               <span className="ml-auto text-sm text-muted">{col.items.length}</span>
-            </h2>
+            </FoldHeading>
             {!col.items.length && <p className="text-sm text-muted">{col.status === 'Idea' ? 'Room for a new idea.' : 'Nothing here right now.'}</p>}
             <ul className="flex flex-col gap-2">
               {col.items.map((p) => (

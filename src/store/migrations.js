@@ -63,13 +63,24 @@ export const MIGRATIONS = {
     for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
     return out;
   },
-  // Version 6 (December 2026): additive only. Applications become the Fall 2028 tracker.
+  // Version 6 (December 2026): self-serve exams, additive only.
+  // - testPlan gains optional `scoreFields` (her own score parts), `status` ('active' |
+  //   'archived') and `finalScore`. A plan without `scoreFields` uses the built-in parts for
+  //   IELTS/GRE; a plan without `status` counts as finished once it has a real result
+  //   (`examStatus`), so nothing is rewritten.
+  // - practiceScore can be a whole mock: `{ date, source, scores: { part: n }, takeaways }`.
+  //   Older one-part rows (`section`, `score`) are read as part of that day's mock (`examMocks`).
+  6: (collections) => {
+    const out = { ...collections };
+    for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
+    return out;
+  },  // Version 7 (December 2026): additive only. Applications become the Fall 2028 tracker.
   // - Optional new fields on `application`: institution, country, funding, greRequired and
   //   ieltsRequired ('Yes' | 'No' | 'Not sure yet'), lorCount, portalUrl. Missing reads as empty.
   // - New stage 'Shortlisted' (between Researching and Preparing documents), new kind 'school'
   //   (summer school), and 'Fee waiver' on each card's checklist. Existing stages, kinds and
   //   ticks keep their values, so nothing is rewritten.
-  6: (collections) => {
+  7: (collections) => {
     const out = { ...collections };
     for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
     return out;

@@ -26,6 +26,8 @@ const SOURCES = [
   { c: 'opportunity', kind: 'Opportunity', icon: 'Telescope', title: (r) => r.title, body: (r) => [r.why, r.where, r.fit, r.notes, r.watchOut].filter(Boolean).join(' '), to: () => '/mind/opportunities' },
   { c: 'opportunityStep', kind: 'Plan step', icon: 'ListChecks', title: (r) => r.text, body: (r) => r.notes, to: () => '/mind/opportunities?view=year' },
   { c: 'application', kind: 'Application', icon: 'FileText', title: (r) => r.name, to: () => '/mind/applications' },
+  { c: 'mentor', kind: 'Mentor', icon: 'Users', title: (r) => r.name, body: (r) => [r.category, r.roleAffiliation, r.about].filter(Boolean).join(' '), to: () => '/mind/mentors' },
+  { c: 'mentorNote', kind: 'Mentor note', icon: 'NotebookPen', title: (r) => r.text, to: () => '/mind/mentors' },
   { c: 'debate', kind: 'Talk or idea', icon: 'Mic', title: (r) => r.title || r.motion, body: (r) => r.notes, to: () => '/mind/ideas' },
   { c: 'dare', kind: 'Dare', icon: 'Flame', title: (r) => r.text, body: (r) => [r.happened, r.learned].filter(Boolean).join(' '), to: () => '/courage' },
   { c: 'decision', kind: 'Decision', icon: 'Scale', title: (r) => r.title, to: (r) => `/courage/decisions/${r.id}` },

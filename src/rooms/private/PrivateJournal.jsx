@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import Fuse from 'fuse.js';
 import { format, parseISO } from 'date-fns';
 import Card from '../../components/ui/Card.jsx';
@@ -259,7 +260,7 @@ function VaultSettings({ meta }) {
   const save = (patch) => useStore.getState().setSingleton('settings', patch);
   return (
     <Card>
-      <h2 className="font-heading text-2xl">Keeping it safe</h2>
+      <FoldHeading wrapClass="">Keeping it safe</FoldHeading>
       <label className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold">
         Lock after
         <input type="number" min={1} max={120} inputMode="numeric" className={`${inputClass} !w-20`} defaultValue={settings.autoLockMinutes} onBlur={(e) => save({ autoLockMinutes: Math.min(120, Math.max(1, Number(e.target.value) || 5)) })} />

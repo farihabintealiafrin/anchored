@@ -11,7 +11,7 @@ import { toast } from '../../components/ui/toastStore.js';
 import { useStore } from '../../store/index.js';
 import { useVault, saveVaultEntry } from '../../store/vault.js';
 import { ARCHIVE_THEMES, ARCHIVE_SOURCES } from '../../data/seed/heart.js';
-import { parseArchiveFile, entryKey } from '../../lib/archiveImport.js';
+import { entryKey } from '../../lib/archiveImport.js';
 import { byYear, allWriting, filterWriting, writingCounts, WRITING_TYPES } from '../../store/selectors/heart.js';
 import { allTags, filterByTags } from '../../store/selectors/tags.js';
 import TagFilter from '../../components/ui/TagFilter.jsx';
@@ -99,70 +99,17 @@ export async function importEntries(collections, entries, { vaultOpen, status = 
   return { added, letters, privateAdded, skipped, privateSkipped };
 }
 
-function Importer() {
-  const { collections } = useMind();
-  const vaultOpen = useVault((v) => v.status === 'unlocked');
-  const [preview, setPreview] = useState(null);
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const read = async (file) => {
-    setError('');
-    setPreview(null);
-    try {
-      const { entries, skipped } = parseArchiveFile(await file.text(), file.name);
-      const years = entries.map((e) => e.date.slice(0, 4)).sort();
-      setPreview({ name: file.name, entries, skipped, private: entries.filter((e) => e.private).length, from: years[0], to: years.at(-1) });
-    } catch (e) {
-      setError(e.message);
-    }
-  };
+/** One place to bring writing in: the Bring in writing tab reads every kind of file, archive.local.json included. */
+function ImportLink() {
   return (
     <Card>
-      <SectionTitle icon="Archive" sub="JSON, CSV or Markdown, read on this device. Nothing is uploaded until you choose Import.">
-        Import your journals
-      </SectionTitle>
-      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
-        <span className="rounded-full bg-surface-2 px-4 py-2">Choose a file</span>
-        <input type="file" accept=".json,.csv,.md,.txt,application/json,text/csv,text/markdown,text/plain" className="sr-only" onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} />
-        <span className="font-normal text-muted">archive.local.json from the helper script works best.</span>
-      </label>
-      {error && <p className="mt-2 text-sm">{error}</p>}
-      {preview && (
-        <div className="mt-3 rounded-2xl bg-surface-2 p-3 text-sm">
-          <p>
-            <strong>{preview.entries.length}</strong> entries in {preview.name}
-            {preview.from ? `, from ${preview.from} to ${preview.to}` : ''}.{preview.skipped ? ` ${preview.skipped} without a date or text will be left out.` : ''}
-          </p>
-          {preview.private > 0 && (
-            <p className="mt-1">
-              {preview.private} are marked private.{' '}
-              {vaultOpen ? 'They will go into the Private Journal, encrypted.' : (
-                <>
-                  <Link to="/private" className="underline underline-offset-4">Unlock the Private Journal</Link> first to bring them in encrypted, or they will be skipped for now.
-                </>
-              )}
-            </p>
-          )}
-          <div className="mt-2 flex gap-2">
-            <Button
-              disabled={busy || !preview.entries.length}
-              onClick={async () => {
-                setBusy(true);
-                const r = await importEntries(collections, preview.entries, { vaultOpen });
-                setBusy(false);
-                setPreview(null);
-                toast({ message: `Imported ${r.added}${r.privateAdded ? `, and ${r.privateAdded} into the Private Journal` : ''}.${r.skipped ? ` ${r.skipped} were already here.` : ''}${r.privateSkipped ? ` ${r.privateSkipped} private ones are waiting for the Private Journal.` : ''}`, duration: 9000 });
-              }}
-            >
-              Import
-            </Button>
-            <Button variant="ghost" onClick={() => setPreview(null)}>
-              Cancel
-            </Button>
-          </div>
-        </div>
-      )}
-      <p className="mt-3 text-xs text-muted">Turning Word, Google Docs or text exports into one file: see "Import your old journals" in the README. The helper runs on your computer and its files are never committed.</p>
+      <p className="flex flex-wrap items-center gap-2 text-sm">
+        <Icon name="FileUp" size={18} className="text-accent" />
+        <span className="flex-1">Old journals, Word files, Keep notes, or archive.local.json from the helper script?</span>
+        <Link to="/heart/import" className="inline-flex min-h-11 items-center rounded-full bg-surface-2 px-4 font-semibold hover:bg-line">
+          Bring in writing
+        </Link>
+      </p>
     </Card>
   );
 }
@@ -538,7 +485,7 @@ export default function Archive() {
           </Button>
         )}
       </Card>
-      <Importer />
+      <ImportLink />
       <Themes />
       {reading != null && <Reader list={list} index={reading} setIndex={setReading} onEdit={(x) => (setReading(null), openEdit(x))} />}
       {editing?.collection === 'archiveEntry' && (

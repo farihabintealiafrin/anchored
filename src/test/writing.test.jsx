@@ -11,7 +11,9 @@ import { round2, pagesPerWeek, quranTotals } from '../store/selectors/faith.js';
 import { shortcutFor, isTyping, SHORTCUT_GROUPS, GO_KEYS } from '../lib/shortcuts.js';
 import { isLongName } from '../rooms/faith/Memorise.jsx';
 import { ASMA_UL_HUSNA } from '../data/seed/memorise.js';
-import Fold, { foldState } from '../components/ui/Fold.jsx';
+import Fold, { foldState, FoldHeading } from '../components/ui/Fold.jsx';
+import { SectionTitle } from '../rooms/mind/shared.jsx';
+import { piecesToEntries } from '../lib/writingImport.js';
 import RichText from '../components/ui/RichText.jsx';
 import Heart from '../rooms/heart/Heart.jsx';
 import Shortcuts from '../components/shell/Shortcuts.jsx';
@@ -178,6 +180,37 @@ describe('fold-away sections', () => {
       </Fold>
     );
     expect(screen.queryByText('Inside')).toBeNull();
+  });
+
+  it('lets any card heading fold the rest of its card away, remembered by its words', () => {
+    const { container, unmount } = render(
+      <section>
+        <SectionTitle icon="Flame" sub="The 1000 Rejections Diary">
+          Dare & Do
+        </SectionTitle>
+        <p>Inside the card</p>
+      </section>
+    );
+    const card = container.querySelector('section');
+    fireEvent.click(screen.getByRole('button', { name: 'Dare & Do' }));
+    expect(card.getAttribute('data-folded')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Dare & Do' }).getAttribute('aria-controls')).toBe(card.id);
+    expect(foldState('h:Dare & Do', true)).toBe(false);
+    unmount();
+    const again = render(
+      <div>
+        <FoldHeading>Dare & Do</FoldHeading>
+        <p>Inside</p>
+      </div>
+    );
+    expect(again.container.firstChild.getAttribute('data-folded')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Dare & Do' }));
+    expect(again.container.firstChild.hasAttribute('data-folded')).toBe(false);
+  });
+
+  it('keeps time and mood when archive.local.json comes in through Bring in writing', () => {
+    const [e] = piecesToEntries([{ title: 'T', body: 'words', date: '2023-01-02', time: '21:15', mood: '4', source: 'Word', themes: [], type: 'journal' }], '2026-12-16');
+    expect(e).toMatchObject({ time: '21:15', mood: '4' });
   });
 
   it('gives Dhul-Jalali wal-Ikram two columns, and only the long names', () => {

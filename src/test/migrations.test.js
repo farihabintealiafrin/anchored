@@ -22,10 +22,10 @@ describe('migrations', () => {
     expect(out.collections).toBe(data);
   });
 
-  it('version 6 keeps an old application card exactly as it was', () => {
+  it('version 7 keeps an old application card exactly as it was', () => {
     const app = { id: 'p', name: 'Lund MSc', kind: 'programme', stage: 'Preparing documents', docs: { CV: true, LORs: true }, intake: '2028' };
-    const { collections, version } = migrate({ application: { p: app } }, 5);
-    expect(version).toBe(6);
+    const { collections, version } = migrate({ application: { p: app } }, 6, 7);
+    expect(version).toBe(7);
     expect(collections.application.p).toEqual(app);
   });
 });

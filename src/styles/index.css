@@ -447,3 +447,9 @@ html[data-theme='lightsout'] img {
   content: attr(data-placeholder);
   color: var(--muted);
 }
+
+/* ---------- Fold-away cards ---------- */
+/* A FoldHeading marks its card folded: everything but the heading row hides. */
+[data-folded='true'] > :not([data-fold-head]) {
+  display: none !important;
+}

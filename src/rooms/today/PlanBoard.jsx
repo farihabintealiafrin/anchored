@@ -1,3 +1,4 @@
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { useMemo, useState } from 'react';
 import { DndContext } from '@dnd-kit/core';
 import Card from '../../components/ui/Card.jsx';
@@ -93,12 +94,16 @@ export default function PlanBoard() {
     <DndContext sensors={sensors} onDragEnd={onTaskDrop}>
       <div className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-heading text-2xl">Schedule</h2>
-            <Button variant="quiet" onClick={() => setEditing({ start: '09:00', end: '10:00', label: '' })}>
-              + Add a block
-            </Button>
-          </div>
+          <FoldHeading
+            wrapClass=""
+            action={
+              <Button variant="quiet" onClick={() => setEditing({ start: '09:00', end: '10:00', label: '' })}>
+                + Add a block
+              </Button>
+            }
+          >
+            Schedule
+          </FoldHeading>
           <p className="mb-3 text-sm text-muted">Drag blocks to reorder. Drag a task onto a block to give it a home.</p>
           <SortableList
             label="Time blocks"
@@ -126,7 +131,7 @@ export default function PlanBoard() {
         <div className="flex flex-col gap-4 lg:col-span-2">
           {LISTS.map((l) => (
             <Card key={l.id}>
-              <h2 className="font-heading text-xl">{l.label}</h2>
+              <FoldHeading name={`Plan list ${l.id}`} className="font-heading text-xl" wrapClass="">{l.label}</FoldHeading>
               <Droppable id={`list:${l.id}`} className="mt-2 flex min-h-16 flex-col gap-1 rounded-xl p-1">
                 {tasks
                   .filter((t) => t.list === l.id && !blockOf(t))

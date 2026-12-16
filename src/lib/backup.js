@@ -6,10 +6,15 @@ import { migrate } from '../store/migrations.js';
 import { pickNewer, softDeleted } from '../store/records.js';
 import { toCsv } from './csv.js';
 
+/**
+ * Everything in one file: every collection in the schema, plus any other collection the store
+ * holds (so a new kind of record is never left out of a backup by accident).
+ */
 export function buildExport(collections, now = new Date()) {
   const out = {};
-  for (const c of COLLECTIONS) {
-    const list = Object.values(collections[c] || {});
+  const names = [...COLLECTIONS, ...Object.keys(collections || {}).filter((c) => !COLLECTIONS.includes(c))];
+  for (const c of names) {
+    const list = Object.values(collections?.[c] || {});
     if (list.length) out[c] = list;
   }
   return { app: APP_NAME, kind: 'anchored-backup', schemaVersion: SCHEMA_VERSION, exportedAt: now.toISOString(), collections: out };
