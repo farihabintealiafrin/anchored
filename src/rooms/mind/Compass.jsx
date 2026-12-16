@@ -483,8 +483,11 @@ function Documents() {
   const docs = useLive(collections, 'document');
   const lors = useLive(collections, 'lorRequest');
   const apps = useLive(collections, 'application');
+  const mentors = useLive(collections, 'mentor');
   const [editing, setEditing] = useState(null);
   const [editingLor, setEditingLor] = useState(null);
+  const mentorName = (id) => collections.mentor?.[id]?.name || '';
+  const mentorId = (name) => mentors.find((m) => m.name === name)?.id || null;
   const appTags = apps.map((a) => a.name || 'Untitled');
   const toIds = (names) => apps.filter((a) => (names || []).includes(a.name || 'Untitled')).map((a) => a.id);
   const toNames = (ids) => apps.filter((a) => (ids || []).includes(a.id)).map((a) => a.name || 'Untitled');
@@ -497,7 +500,8 @@ function Documents() {
     { key: 'apps', label: 'Linked applications', type: 'tags', options: appTags },
   ];
   const lorFields = [
-    { key: 'referee', label: 'Referee' },
+    { key: 'from', label: 'From (someone in Mentors)', type: 'select', options: ['', ...mentors.filter((m) => m.name).map((m) => m.name)] },
+    { key: 'referee', label: 'Referee (if not in Mentors)' },
     { key: 'askedOn', label: 'Asked on', type: 'date' },
     { key: 'reminderOn', label: 'Gentle reminder on', type: 'date' },
     { key: 'received', label: 'Received', type: 'checkbox' },
@@ -535,7 +539,7 @@ function Documents() {
         })}
       </Card>
       <Card>
-        <SectionTitle icon="MailOpen" sub="Who you asked, when, and a gentle reminder date." action={<Button variant="soft" onClick={() => setEditingLor({ new: true, referee: '', askedOn: today, reminderOn: '', received: false, notes: '', apps: [] })}><Icon name="Plus" size={16} /> Add</Button>}>
+        <SectionTitle icon="MailOpen" sub="Who you asked, when, and a gentle reminder date." action={<Button variant="soft" onClick={() => setEditingLor({ new: true, from: '', referee: '', askedOn: today, reminderOn: '', received: false, notes: '', apps: [] })}><Icon name="Plus" size={16} /> Add</Button>}>
           Letters of recommendation
         </SectionTitle>
         {!lors.length && <p className="text-sm text-muted">Nothing here yet.</p>}
@@ -543,19 +547,19 @@ function Documents() {
           {lors.map((l) => (
             <li key={l.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface-2 px-3 py-2 text-sm">
               <label className="flex min-h-11 items-center gap-2">
-                <input type="checkbox" aria-label={`Received from ${l.referee}`} className="h-5 w-5 accent-[var(--accent)]" checked={!!l.received} onChange={(e) => useStore.getState().update('lorRequest', l.id, { received: e.target.checked })} />
-                <strong>{l.referee || 'Referee'}</strong>
+                <input type="checkbox" aria-label={`Received from ${mentorName(l.mentorId) || l.referee}`} className="h-5 w-5 accent-[var(--accent)]" checked={!!l.received} onChange={(e) => useStore.getState().update('lorRequest', l.id, { received: e.target.checked })} />
+                <strong>{mentorName(l.mentorId) || l.referee || 'Referee'}</strong>
               </label>
               <span className="text-muted">{l.askedOn ? `asked ${l.askedOn}` : ''}</span>
               {!l.received && l.reminderOn && <Countdown date={l.reminderOn} today={today} />}
               {l.received && <span className="text-muted">Received, alhamdulillah</span>}
-              <IconButton icon="Pencil" label={`Edit letter from ${l.referee}`} onClick={() => setEditingLor({ ...l, apps: toNames(l.applicationIds) })} className="ml-auto" />
+              <IconButton icon="Pencil" label={`Edit letter from ${mentorName(l.mentorId) || l.referee}`} onClick={() => setEditingLor({ ...l, from: mentorName(l.mentorId), apps: toNames(l.applicationIds) })} className="ml-auto" />
             </li>
           ))}
         </ul>
       </Card>
       <EditSheet collection="document" editing={editing} onClose={() => setEditing(null)} fields={docFields} title={editing?.new ? 'Add a document' : 'Edit document'} removeLabel="Document removed" toRecord={({ apps: a, ...d }) => ({ ...d, version: d.version === '' ? '' : Number(d.version), applicationIds: toIds(a) })} />
-      <EditSheet collection="lorRequest" editing={editingLor} onClose={() => setEditingLor(null)} fields={lorFields} title={editingLor?.new ? 'Add a letter' : 'Edit letter'} removeLabel="Letter removed" toRecord={({ apps: a, ...d }) => ({ ...d, applicationIds: toIds(a) })} />
+      <EditSheet collection="lorRequest" editing={editingLor} onClose={() => setEditingLor(null)} fields={lorFields} title={editingLor?.new ? 'Add a letter' : 'Edit letter'} removeLabel="Letter removed" toRecord={({ apps: a, from, ...d }) => ({ ...d, mentorId: from ? mentorId(from) : null, referee: d.referee || from || '', applicationIds: toIds(a) })} />
     </div>
   );
 }

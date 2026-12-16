@@ -2,6 +2,7 @@
 import { isLive } from '../records.js';
 import { daysBetween, shiftKey } from '../../lib/days.js';
 import { eventOccurrences } from './eventDates.js';
+import { examStatus } from './mind.js';
 import { opportunityDeadlines } from './opportunities.js';
 
 export const QUADRANTS = [
@@ -34,7 +35,7 @@ export function upcomingDeadlines(collections, today, withinDays = 14) {
   };
   for (const r of live('application')) if (r.stage !== 'Result') push(`application:${r.id}`, r.name || 'Application', r.deadline, 'application');
   for (const r of live('programme')) if (!carded.has(r.id)) push(`programme:${r.id}`, r.programmeName || r.university || 'Deadline', r.deadline, 'programme');
-  for (const r of live('testPlan')) push(`testPlan:${r.id}`, `${r.test} exam`, r.examDate, 'testPlan');
+  for (const r of live('testPlan')) if (examStatus(r, collections) === 'active') push(`testPlan:${r.id}`, `${r.test} exam`, r.examDate, 'testPlan');
   for (const r of live('decision')) if (!r.turnedOut && !r.actual) push(`decision:${r.id}`, `Look back on: ${r.title || 'a decision'}`, r.reviewOn, 'decision');
   // Calendar events: deadlines and exams up to 14 days ahead; meetings and personal plans today and tomorrow.
   for (const r of eventOccurrences(collections, today, shiftKey(today, withinDays))) {
@@ -44,6 +45,7 @@ export function upcomingDeadlines(collections, today, withinDays = 14) {
     if (days >= 0 && days <= near) out.push({ id: `event:${r.id}:${r.date}`, title: r.title || 'Event', days, source: 'event' });
   }
   for (const r of live('lifeDirection')) if (!['Chosen', 'Set aside'].includes(r.status)) push(`lifeDirection:${r.id}`, `Decide: ${r.title || 'a direction'}`, r.decideBy, 'lifeDirection');
+  for (const r of live('mentor')) if (!r.archived) push(`mentor:${r.id}`, `Follow up with ${r.name || 'a mentor'}`, r.nextFollowup, 'mentor');
   out.push(...opportunityDeadlines(collections, today, withinDays));
   return out.sort((a, b) => a.days - b.days);
 }

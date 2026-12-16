@@ -5,6 +5,7 @@ import { useCollections, useToday, useTodayMode } from '../../store/useDerived.j
 import { useNow } from '../../hooks/useNow.js';
 import { prayerTimesFor } from '../../lib/prayerTimes.js';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { VERIFY_NOTE } from '../../data/seed/duas.js';
 
 /** Everything the Faith room reads, in one place. */
@@ -36,7 +37,14 @@ export function OutLink({ href, className = '', children, ...rest }) {
   );
 }
 
-export function SectionTitle({ icon, children, sub }) {
+/** A card's heading that folds the rest of the card away (see mind/shared SectionTitle). */
+export function SectionTitle({ icon, children, sub, fold = true, summary, foldName, action }) {
+  if (fold)
+    return (
+      <FoldHeading name={foldName} icon={icon} sub={sub} summary={summary} action={action}>
+        {children}
+      </FoldHeading>
+    );
   return (
     <div className="mb-3">
       <h2 className="flex items-center gap-2 font-heading text-2xl">

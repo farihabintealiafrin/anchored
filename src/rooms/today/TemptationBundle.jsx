@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Choice from '../../components/ui/Choice.jsx';
@@ -43,7 +44,7 @@ export default function TemptationBundle() {
 
   return (
     <Card>
-      <h2 className="font-heading text-2xl">Temptation bundling</h2>
+      <FoldHeading wrapClass="">Temptation bundling</FoldHeading>
       <p className="mb-3 text-sm text-muted">Do the thing, then the treat. The reward unlocks when the timer ends.</p>
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Should-do">

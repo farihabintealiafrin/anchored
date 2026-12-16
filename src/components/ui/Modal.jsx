@@ -3,6 +3,7 @@ import { Icon } from './RoomIcon.jsx';
 
 /**
  * Accessible dialog. `variant="sheet"` slides up from the bottom on phones.
+ * `variant="drawer"` is a side drawer on wider screens (a sheet on phones).
  * Escape closes it; focus moves inside and returns afterwards.
  */
 export default function Modal({ open, onClose, title, children, variant = 'center', wide = false }) {
@@ -34,9 +35,13 @@ export default function Modal({ open, onClose, title, children, variant = 'cente
   }, [open, onClose]);
 
   if (!open) return null;
-  const sheet = variant === 'sheet';
+  const drawer = variant === 'drawer';
+  const sheet = variant === 'sheet' || drawer;
   return (
-    <div className={`fixed inset-0 z-50 flex ${sheet ? 'items-end md:items-center' : 'items-center'} justify-center bg-black/40 p-0 md:p-6`} onClick={onClose}>
+    <div
+      className={`fixed inset-0 z-50 flex ${drawer ? 'items-end justify-center md:items-stretch md:justify-end md:p-0' : `${sheet ? 'items-end md:items-center' : 'items-center'} justify-center md:p-6`} bg-black/40 p-0`}
+      onClick={onClose}
+    >
       <div
         ref={ref}
         role="dialog"
@@ -44,8 +49,8 @@ export default function Modal({ open, onClose, title, children, variant = 'cente
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
         className={`anim-rise max-h-[90vh] w-full overflow-y-auto border border-line bg-surface p-6 text-ink shadow-xl ${
-          sheet ? 'rounded-t-soft md:rounded-soft' : 'm-4 rounded-soft'
-        } ${wide ? 'md:max-w-3xl' : 'md:max-w-lg'}`}
+          drawer ? 'rounded-t-soft md:h-full md:max-h-none md:max-w-xl md:rounded-none md:border-y-0 md:border-r-0' : sheet ? 'rounded-t-soft md:rounded-soft' : 'm-4 rounded-soft'
+        } ${drawer ? '' : wide ? 'md:max-w-3xl' : 'md:max-w-lg'}`}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="font-heading text-2xl">{title}</h2>

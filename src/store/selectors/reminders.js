@@ -9,7 +9,7 @@ export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const PRAYER_LABEL = { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
 
 /** Where a reminder about something takes her when she taps it. */
-export const ABOUT_ROUTES = { habit: '/goals/habits', course: '/mind/courses', opportunity: '/mind/opportunities', task: '/today', faith: '/faith', none: '/' };
+export const ABOUT_ROUTES = { habit: '/goals/habits', course: '/mind/courses', opportunity: '/mind/opportunities', task: '/today', faith: '/faith', mentor: '/mind/mentors', none: '/' };
 
 /** Quick ideas she can add with one tap (and then change). */
 export const REMINDER_IDEAS = [
@@ -81,6 +81,20 @@ export function remindersOn(collections, settings, date = new Date()) {
       body: [name && name !== r.title ? name : '', r.note || ''].filter(Boolean).join(' · '),
       route: ABOUT_ROUTES[r.about?.kind] || '/',
       kind: 'own',
+    });
+  }
+  // Mentor follow-ups she asked to be reminded of: worked out from the mentor record itself,
+  // so nothing extra is stored and closed-app push picks them up too.
+  for (const m of Object.values(collections?.mentor || {})) {
+    if (m.deletedAt || m.archived || !m.followupReminder || m.nextFollowup !== day) continue;
+    out.push({
+      key: `mentor:${m.id}:${day}`,
+      id: m.id,
+      at: at(date, cleanTime(m.followupTime) || '09:00'),
+      title: `Follow up with ${m.name || 'your mentor'}`,
+      body: m.followupNote || m.roleAffiliation || 'A short, warm note is enough.',
+      route: ABOUT_ROUTES.mentor,
+      kind: 'mentor',
     });
   }
   // Calendar events ring before they start, at the times she chose (src/store/selectors/calendar.js).

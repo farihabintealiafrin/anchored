@@ -159,7 +159,7 @@ export default function WritingImport() {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Card>
-        <SectionTitle icon="FileUp" sub="Journals from anywhere go into the Journal archive. Pieces written for someone go into Letters, with who they were for, and can be for you as well. Everything is read on this device and you check it all before anything is saved.">
+        <SectionTitle icon="FileUp" sub="Journals from anywhere go into All my writing. Pieces written for someone go into Letters, with who they were for, and can be for you as well. Everything is read on this device and you check it all before anything is saved.">
           Bring in your writing
         </SectionTitle>
         <div className="grid gap-4 lg:grid-cols-2">

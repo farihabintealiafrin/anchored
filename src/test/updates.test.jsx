@@ -183,9 +183,12 @@ describe('IELTS', () => {
     const plan = live('testPlan').find((t) => t.test === 'IELTS');
     useStore.getState().update('testPlan', plan.id, { targets: { Overall: { min: 6.5, max: 7 } } });
     const { unmount } = at('/mind', <Mind />, '/mind/*');
+    // With a real result it sits in Completed exams; its details still show score and target.
+    fireEvent.click(screen.getByRole('button', { name: /Completed exams/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
     expect(screen.getByText('/ target 6.5–7', { exact: false })).toBeTruthy();
     expect(screen.getAllByText('real · target reached', { exact: false }).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Edit IELTS plan' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Edit$/ }));
     expect(screen.getByLabelText('Overall target to').tagName).toBe('SELECT');
     expect([...screen.getByLabelText('Overall target from').options].map((o) => o.value)).toContain('8.5');
     unmount();
