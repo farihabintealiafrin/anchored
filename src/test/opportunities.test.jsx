@@ -64,9 +64,9 @@ beforeAll(async () => {
 
 describe('Opportunities data', () => {
   it('adds the two new collections in a schema 5 migration without touching other data', () => {
-    expect(SCHEMA_VERSION).toBe(5);
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(5);
     const before = { task: { t1: { id: 't1', title: 'Keep me' } } };
-    const { collections, version } = migrate(before, 4);
+    const { collections, version } = migrate(before, 4, 5);
     expect(version).toBe(5);
     expect(collections.opportunity).toEqual({});
     expect(collections.opportunityStep).toEqual({});

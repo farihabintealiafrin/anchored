@@ -226,7 +226,7 @@ export function startApplying(opp) {
     st.update('opportunity', opp.id, { applicationId: existing.id, status: opp.status === 'Watching' ? 'Planning' : opp.status });
     return { app: existing, isNew: false };
   }
-  const kind = opp.type === 'job' ? 'job' : opp.type === 'funding' ? 'scholarship' : 'programme';
+  const kind = opp.type === 'job' ? 'job' : opp.type === 'funding' ? 'scholarship' : opp.type === 'school' ? 'school' : 'programme';
   const app = st.add('application', { name: opp.title, kind, stage: 'Preparing documents', deadline: opp.deadline || '', links: opp.links || '', notes: '', docs: {}, opportunityId: opp.id, order: Date.now() });
   st.update('opportunity', opp.id, { applicationId: app.id, status: opp.status === 'Watching' ? 'Planning' : opp.status });
   return { app, isNew: true };
