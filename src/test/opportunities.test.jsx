@@ -9,7 +9,7 @@ import { keyedId } from '../lib/ids.js';
 import { makeRecord, nowIso } from '../store/records.js';
 import { upcomingDeadlines } from '../store/selectors/today.js';
 import { searchIndex } from '../store/selectors/search.js';
-import { planImport, planProblem, thisMonth, yearPlan, shortlist, rerank, watchOuts, needsCheck, stepDocs, PLAN_KIND } from '../store/selectors/opportunities.js';
+import { planImport, planProblem, thisMonth, yearPlan, shortlist, rerank, watchOuts, needsCheck, stepDocs, PLAN_KIND, withCard, cardFor, opportunityDeadlines } from '../store/selectors/opportunities.js';
 import { startApplying } from '../rooms/mind/Opportunities.jsx';
 import Mind from '../rooms/mind/Mind.jsx';
 
@@ -64,9 +64,9 @@ beforeAll(async () => {
 
 describe('Opportunities data', () => {
   it('adds the two new collections in a schema 5 migration without touching other data', () => {
-    expect(SCHEMA_VERSION).toBe(5);
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(5);
     const before = { task: { t1: { id: 't1', title: 'Keep me' } } };
-    const { collections, version } = migrate(before, 4);
+    const { collections, version } = migrate(before, 4, 5);
     expect(version).toBe(5);
     expect(collections.opportunity).toEqual({});
     expect(collections.opportunityStep).toEqual({});
@@ -184,12 +184,36 @@ describe('Opportunities links', () => {
     expect(isNew).toBe(true);
     expect(app.stage).toBe('Preparing documents');
     expect(s().collections.opportunity[school.id].applicationId).toBe(app.id);
-    expect(s().collections.opportunity[school.id].status).toBe('Planning');
+    expect(withCard(s().collections, s().collections.opportunity[school.id]).status).toBe('Planning');
     const again = startApplying(s().collections.opportunity[school.id]);
     expect(again.isNew).toBe(false);
     const dl = upcomingDeadlines(s().collections, '2027-02-20').filter((d) => /summer school/i.test(d.title));
     expect(dl).toHaveLength(1);
     expect(dl[0].source).toBe('application');
+  });
+
+  it('once linked, the card is the one home for stage and deadline; the outcome stays on the opportunity', () => {
+    const school = s().collections.opportunity[idFor('opportunity', 'plan:school')];
+    const card = cardFor(s().collections, school);
+    act(() => s().update('application', card.id, { deadline: '2027-03-05', stage: 'Submitted' }));
+    let seen = withCard(s().collections, s().collections.opportunity[school.id]);
+    expect(seen.deadline).toBe('2027-03-05');
+    expect(seen.status).toBe('Applied');
+    act(() => s().update('opportunity', school.id, { status: 'Accepted' }));
+    seen = withCard(s().collections, s().collections.opportunity[school.id]);
+    expect(seen.status).toBe('Accepted');
+    expect(opportunityDeadlines(s().collections, '2027-03-01').some((d) => d.id === `opportunity:${school.id}`)).toBe(false);
+  });
+
+  it('a card and an opportunity from the same seed are treated as one, even before Start applying', () => {
+    const opp = s().add('opportunity', { title: 'Seeded twin', type: 'funding', status: 'Watching', applicationSeed: 'twin-seed', deadline: '2027-01-10' });
+    const app = s().add('application', { name: 'Seeded twin', kind: 'scholarship', stage: 'Researching', seedKey: 'twin-seed', deadline: '2027-01-12', docs: {} });
+    const seen = withCard(s().collections, opp);
+    expect(seen.card.id).toBe(app.id);
+    expect(seen.deadline).toBe('2027-01-12');
+    expect(seen.status).toBe('Watching');
+    const dl = upcomingDeadlines(s().collections, '2027-01-05').filter((d) => d.title.startsWith('Seeded twin'));
+    expect(dl.map((d) => d.source)).toEqual(['application']);
   });
 
   it('links a seeded scholarship card instead of making a second one', () => {

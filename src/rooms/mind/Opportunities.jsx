@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -15,9 +15,10 @@ import { makeRecord, patchRecord, nowIso } from '../../store/records.js';
 import { dareFromIdea } from '../../store/selectors/courage.js';
 import {
   OPP_TYPES, OPP_STATUSES, DATE_STATUSES, typeOf, dateStatusLabel, monthLabel, thisMonth, yearPlan, shortlist, rerank, opportunitiesBy,
-  stepsFor, nextDateFor, watchOuts, needsCheck, stepDocs, planSummary, planImport, planProblem, isShortlisted,
+  stepsFor, nextDateFor, watchOuts, needsCheck, stepDocs, planSummary, planImport, planProblem, isShortlisted, cardFor, withCard, OUTCOMES,
 } from '../../store/selectors/opportunities.js';
 import { useMind, SectionTitle, Countdown, IconButton, chip } from './shared.jsx';
+import { docProgress } from '../../store/selectors/mind.js';
 import { useSettings } from '../../store/hooks.js';
 import { TIERS, stepTier, isResting } from '../../store/selectors/plan.js';
 import { TierPill, DriveLinks, QuietNote, BurnoutCard, WeekPlanCard, PlanSettings, SheetRefresh, downloadForSheet } from './PlanTools.jsx';
@@ -219,24 +220,58 @@ function OppCard({ opp, collections, today, onOpen, rankButtons }) {
 /** Starts a pipeline card for an opportunity, or links one she already has. */
 export function startApplying(opp) {
   const st = s();
-  const existing =
-    (opp.applicationId && st.collections.application?.[opp.applicationId]) ||
-    (opp.applicationSeed && st.collections.application?.[st.seedIdFor('application', opp.applicationSeed)]);
+  const existing = cardFor(st.collections, opp) || (opp.applicationSeed && st.collections.application?.[st.seedIdFor('application', opp.applicationSeed)]);
   if (existing && !existing.deletedAt) {
-    st.update('opportunity', opp.id, { applicationId: existing.id, status: opp.status === 'Watching' ? 'Planning' : opp.status });
+    st.update('opportunity', opp.id, { applicationId: existing.id });
+    if (!existing.opportunityId) st.update('application', existing.id, { opportunityId: opp.id });
     return { app: existing, isNew: false };
   }
-  const kind = opp.type === 'job' ? 'job' : opp.type === 'funding' ? 'scholarship' : 'programme';
+  const kind = opp.type === 'job' ? 'job' : opp.type === 'funding' ? 'scholarship' : opp.type === 'school' ? 'school' : 'programme';
   const app = st.add('application', { name: opp.title, kind, stage: 'Preparing documents', deadline: opp.deadline || '', links: opp.links || '', notes: '', docs: {}, opportunityId: opp.id, order: Date.now() });
-  st.update('opportunity', opp.id, { applicationId: app.id, status: opp.status === 'Watching' ? 'Planning' : opp.status });
+  st.update('opportunity', opp.id, { applicationId: app.id });
   return { app, isNew: true };
+}
+
+/**
+ * Once an opportunity has an Applications card, its progress, deadline and checklist live there.
+ * Here she sees them and can open the card; only the outcome is set on the opportunity.
+ */
+function CardLink({ app, opp }) {
+  const { today } = useMind();
+  const p = docProgress(app);
+  const outcome = OUTCOMES.includes(opp.ownStatus) ? opp.ownStatus : '';
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl bg-surface-2 p-3 text-sm">
+      <p>
+        <span className="font-semibold">On your Applications board:</span> {app.stage || 'Researching'} · checklist {p.done} of {p.total}
+      </p>
+      <p className="text-muted">Its stage, deadline and checklist live on that card, so you only update them in one place.</p>
+      <div className="flex flex-wrap items-end gap-3">
+        {app.deadline && <Countdown date={app.deadline} today={today} />}
+        <Link to={`/mind/applications?card=${app.id}`} className="inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-4">
+          Open its card <Icon name="ChevronRight" size={14} />
+        </Link>
+        <label className="ml-auto flex min-w-48 flex-col gap-1 font-semibold">
+          How it ended
+          <select className={inputClass} value={outcome} onChange={(e) => s().update('opportunity', opp.id, { status: e.target.value || 'Planning' })}>
+            <option value="">Still going (follows the card)</option>
+            {OUTCOMES.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </div>
+  );
 }
 
 function OppDetail({ opp, onClose, onEditStep }) {
   const { collections, today } = useMind();
   const [editing, setEditing] = useState(false);
   const steps = useMemo(() => stepsFor(collections, opp.id), [collections, opp.id]);
-  const app = opp.applicationId && collections.application?.[opp.applicationId];
+  const app = opp.card;
+  const raw = collections.opportunity?.[opp.id] || opp;
+  const fields = app ? oppFields.filter((f) => !['status', 'deadline'].includes(f.key)) : oppFields;
   const course = opp.courseId && collections.course?.[opp.courseId];
   const facts = [
     ['Where and when', opp.where],
@@ -245,14 +280,14 @@ function OppDetail({ opp, onClose, onEditStep }) {
     ['Fit for me', opp.fit],
     ['Cost to me', opp.cost],
     ['Paper', opp.paperVersion],
-    ['Deadline', [opp.deadline && nice(opp.deadline), opp.deadlineText].filter(Boolean).join(' · ')],
+    [app ? 'Deadline (from its card)' : 'Deadline', [opp.deadline && nice(opp.deadline), opp.deadlineText].filter(Boolean).join(' · ')],
   ].filter(([, v]) => v);
   return (
     <Modal open onClose={onClose} title={opp.title} variant="sheet" wide>
       {editing ? (
         <RecordForm
-          fields={oppFields}
-          initial={{ ...opp, rank: opp.rank ?? '', tier: opp.tier ? String(opp.tier) : '', dateStatus: opp.dateStatus || 'tba', watchOutUntil: opp.watchOutUntil || '', checkedOn: opp.checkedOn || '' }}
+          fields={fields}
+          initial={{ ...raw, rank: raw.rank ?? '', tier: raw.tier ? String(raw.tier) : '', dateStatus: raw.dateStatus || 'tba', watchOutUntil: raw.watchOutUntil || '', checkedOn: raw.checkedOn || '' }}
           onCancel={() => setEditing(false)}
           onSave={(d) => {
             const { id, collection, createdAt, updatedAt, deletedAt, ...rest } = d;
@@ -275,14 +310,18 @@ function OppDetail({ opp, onClose, onEditStep }) {
               </Button>
             </div>
           )}
-          <label className="flex max-w-xs flex-col gap-1 text-sm font-semibold">
-            Where I am with it
-            <select className={inputClass} value={opp.status || 'Watching'} onChange={(e) => s().update('opportunity', opp.id, { status: e.target.value })}>
-              {OPP_STATUSES.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
+          {app ? (
+            <CardLink app={app} opp={opp} />
+          ) : (
+            <label className="flex max-w-xs flex-col gap-1 text-sm font-semibold">
+              Where I am with it
+              <select className={inputClass} value={opp.status || 'Watching'} onChange={(e) => s().update('opportunity', opp.id, { status: e.target.value })}>
+                {OPP_STATUSES.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {facts.length > 0 && (
             <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
               {facts.map(([k, v]) => (
@@ -321,11 +360,7 @@ function OppDetail({ opp, onClose, onEditStep }) {
             </Button>
           </section>
           <div className="flex flex-wrap gap-2">
-            {app && !app.deletedAt ? (
-              <span className="inline-flex min-h-11 items-center gap-1 text-sm text-muted">
-                <Icon name="Check" size={14} /> On your Applications board ({app.stage})
-              </span>
-            ) : (
+            {app ? null : (
               <Button
                 variant="soft"
                 onClick={() => {
@@ -454,7 +489,7 @@ export default function Opportunities() {
   const warn = useMemo(() => watchOuts(collections, today), [collections, today]);
   const sum = useMemo(() => planSummary(collections, today), [collections, today]);
   const opps = useMemo(() => opportunitiesBy(collections, '', today), [collections, today]);
-  const openOpp = openId && collections.opportunity?.[openId];
+  const openOpp = openId && collections.opportunity?.[openId] && !collections.opportunity[openId].deletedAt ? withCard(collections, collections.opportunity[openId]) : null;
   const empty = !sum.opportunities && !plan.length;
   const stepProps = { collections, today, onOpenOpp: setOpenId, onEdit: setStepEdit };
 

@@ -63,6 +63,17 @@ export const MIGRATIONS = {
     for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
     return out;
   },
+  // Version 6 (December 2026): additive only. Applications become the Fall 2028 tracker.
+  // - Optional new fields on `application`: institution, country, funding, greRequired and
+  //   ieltsRequired ('Yes' | 'No' | 'Not sure yet'), lorCount, portalUrl. Missing reads as empty.
+  // - New stage 'Shortlisted' (between Researching and Preparing documents), new kind 'school'
+  //   (summer school), and 'Fee waiver' on each card's checklist. Existing stages, kinds and
+  //   ticks keep their values, so nothing is rewritten.
+  6: (collections) => {
+    const out = { ...collections };
+    for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
+    return out;
+  },
 };
 
 const RECIPE_FILL = Object.fromEntries(RECIPES.map((r) => [r.seedKey, r]));
