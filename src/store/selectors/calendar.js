@@ -6,6 +6,9 @@ import { dayKey } from '../../lib/dates.js';
 import { daysBetween, shiftKey, fromKey } from '../../lib/days.js';
 import { upcomingDeadlines } from './today.js';
 import { cleanTime } from './reminders.js';
+import { eventOccurrences, isRepeating, repeatsOf } from './eventDates.js';
+
+export { REPEATS, repeatLabelOf, isRepeating, isDoneOn, datesOf, eventOccurrences } from './eventDates.js';
 
 /**
  * The four kinds of event. Each has a shape as well as a colour token, so the kinds stay
@@ -112,8 +115,9 @@ function reminderTitle(e, offsetId) {
 export function eventRemindersOn(collections, date = new Date()) {
   const day = dayKey(date);
   const out = [];
-  for (const e of eventList(collections)) {
-    if (e.done) continue;
+  // Reminders reach at most a week ahead, so only the next 8 days of events can ring today.
+  for (const e of eventOccurrences(collections, day, shiftKey(day, 8))) {
+    if (e.done || !validDate(e.date)) continue;
     const seen = new Set();
     for (const id of offsetsOf(e)) {
       const t = offsetFireTime(e, id);
@@ -157,11 +161,24 @@ export function countdown(e, now = new Date()) {
   return `In ${Math.round(days / 30)} months`;
 }
 
-/** Upcoming (not done, not over) and past (done or over), for the agenda. */
+/**
+ * Upcoming (not done, not over) and past (done or over), for the agenda. A repeating event
+ * shows once, at its next date, so a weekly call doesn't fill the whole list.
+ */
 export function agenda(collections, now = new Date()) {
+  const today = dayKey(now);
   const upcoming = [];
   const past = [];
-  for (const e of eventList(collections)) (e.done || eventEnd(e) < now ? past : upcoming).push(e);
+  for (const e of eventList(collections)) {
+    if (!isRepeating(e)) {
+      (e.done || eventEnd(e) < now ? past : upcoming).push(e);
+      continue;
+    }
+    const next = eventOccurrences({ event: { [e.id]: e } }, today, shiftKey(today, 400)).find((o) => !o.done && eventEnd(o) >= now);
+    if (next) upcoming.push(next);
+    else past.push(e);
+  }
+  upcoming.sort((a, b) => eventStart(a) - eventStart(b));
   return { upcoming, past: past.reverse() };
 }
 
@@ -183,8 +200,8 @@ export function monthGrid(month, weekStartsOn = 0) {
 export function itemsByDay(collections, from, to) {
   const map = {};
   const add = (key, item) => (map[key] ||= []).push(item);
-  for (const e of eventList(collections)) {
-    if (e.date >= from && e.date <= to) add(e.date, { kind: 'event', id: e.id, title: e.title || 'Untitled', category: categoryOf(e.category).id, event: e });
+  for (const e of eventOccurrences(collections, from, to)) {
+    add(e.date, { kind: 'event', id: `${e.id}:${e.date}`, title: e.title || 'Untitled', category: categoryOf(e.category).id, event: e });
   }
   const span = Math.max(0, daysBetween(from, to));
   for (const d of upcomingDeadlines(collections, from, span)) {
@@ -201,12 +218,20 @@ export function itemsByDay(collections, from, to) {
 /** Today's events, for Home and Today. */
 export function eventsToday(collections, now = new Date()) {
   const today = dayKey(now);
-  return eventList(collections).filter((e) => e.date === today);
+  return eventOccurrences(collections, today, today);
 }
 
 const pad = (n) => String(n).padStart(2, '0');
 const stamp = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
 const ymd = (k) => k.replace(/-/g, '');
+
+/** The repeat rule other calendars understand (RFC 5545), or '' for a one-off event. */
+export function rruleOf(e) {
+  const r = repeatsOf(e);
+  if (r === 'none') return '';
+  const base = { weekly: 'FREQ=WEEKLY', biweekly: 'FREQ=WEEKLY;INTERVAL=2', monthly: 'FREQ=MONTHLY' }[r];
+  return validDate(e.repeatUntil) ? `${base};UNTIL=${ymd(e.repeatUntil)}${isAllDay(e) ? '' : 'T235959Z'}` : base;
+}
 
 /**
  * A Google Calendar "add event" link, filled in. Only the title, time, place and meeting link
@@ -218,6 +243,7 @@ export function googleCalendarUrl(e, timeZone = Intl.DateTimeFormat().resolvedOp
   const params = new URLSearchParams({ action: 'TEMPLATE', text: e.title || 'Event', dates, details });
   if (e.location || e.meetingLink) params.set('location', e.location || e.meetingLink);
   if (!isAllDay(e) && timeZone) params.set('ctz', timeZone);
+  if (rruleOf(e)) params.set('recur', `RRULE:${rruleOf(e)}`);
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 

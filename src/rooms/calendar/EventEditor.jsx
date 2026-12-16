@@ -9,11 +9,13 @@ import { toast } from '../../components/ui/toastStore.js';
 import { useStore } from '../../store/index.js';
 import { dayKey } from '../../lib/dates.js';
 import { cleanTime } from '../../store/selectors/reminders.js';
-import { DEFAULT_OFFSETS, EVENT_CATEGORIES, REMINDER_OFFSETS, categoryOf, offsetsOf, safeLink } from '../../store/selectors/calendar.js';
+import { DEFAULT_OFFSETS, EVENT_CATEGORIES, REMINDER_OFFSETS, REPEATS, categoryOf, offsetsOf, safeLink } from '../../store/selectors/calendar.js';
 
 const chip = (on) => `min-h-11 rounded-full px-3 text-sm transition ${on ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-ink hover:bg-line'}`;
 
-function startDraft(initial) {
+function startDraft(given) {
+  // A repeating event is edited as a whole series, from its stored record (not one date's copy).
+  const initial = (given?.id && useStore.getState().collections.event?.[given.id]) || given;
   const category = categoryOf(initial?.category).id;
   return {
     title: initial?.title || '',
@@ -26,13 +28,16 @@ function startDraft(initial) {
     location: initial?.location || '',
     reminderOffsets: initial?.id ? offsetsOf(initial) : DEFAULT_OFFSETS[initial?.category ? category : 'Meeting'],
     prepNotes: initial?.prepNotes || { body: '', rich: '' },
+    afterNotes: initial?.afterNotes || { body: '', rich: '' },
+    repeat: initial?.repeat || 'none',
+    repeatUntil: initial?.repeatUntil || '',
   };
 }
 
 /** Add or change an event. Prep notes use the same writing box as Heart. */
-export default function EventEditor({ initial, onClose, onSaved }) {
+export default function EventEditor({ initial, onClose, onSaved, onDuplicate }) {
   const [d, setD] = useState(() => startDraft(initial));
-  const [touchedReminders, setTouched] = useState(!!initial?.id);
+  const [touchedReminders, setTouched] = useState(!!initial?.id || !!initial?.reminderOffsets);
   const set = (patch) => setD((x) => ({ ...x, ...patch }));
 
   const setCategory = (v) => {
@@ -50,6 +55,7 @@ export default function EventEditor({ initial, onClose, onSaved }) {
     const start = d.allDay ? '' : cleanTime(d.startTime);
     if (!d.allDay && !start) return toast({ message: 'Pick a start time, or make it an all-day event.' });
     const end = d.allDay ? '' : cleanTime(d.endTime) || '';
+    if (d.repeat !== 'none' && d.repeatUntil && d.repeatUntil < d.date) return toast({ message: 'The “until” day comes before the first day. Pick a later one?' });
     if (d.meetingLink.trim() && !safeLink(d.meetingLink)) return toast({ message: 'That meeting link doesn’t look like a web address. Check it once more?' });
     const order = REMINDER_OFFSETS.map((o) => o.id);
     const rec = {
@@ -62,12 +68,15 @@ export default function EventEditor({ initial, onClose, onSaved }) {
       location: d.location.trim(),
       reminderOffsets: [...d.reminderOffsets].sort((a, b) => order.indexOf(b) - order.indexOf(a)),
       prepNotes: { body: d.prepNotes.body || '', rich: d.prepNotes.rich || '' },
+      afterNotes: { body: d.afterNotes.body || '', rich: d.afterNotes.rich || '' },
+      repeat: d.repeat,
+      repeatUntil: d.repeat !== 'none' && d.repeatUntil ? d.repeatUntil : '',
     };
     const s = useStore.getState();
     if (initial?.id) s.update('event', initial.id, rec);
     else s.add('event', { ...rec, done: false });
     toast({ message: initial?.id ? 'Saved.' : 'Added to your calendar.' });
-    onSaved?.(rec.date);
+    if (rec.repeat === 'none') onSaved?.(rec.date);
     onClose();
   }
 
@@ -96,6 +105,24 @@ export default function EventEditor({ initial, onClose, onSaved }) {
                 {(id) => <input id={id} type="time" className={inputClass} value={d.endTime} onChange={(e) => set({ endTime: e.target.value })} />}
               </Field>
             </>
+          )}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Repeat">
+            {(id) => (
+              <select id={id} className={inputClass} value={d.repeat} onChange={(e) => set({ repeat: e.target.value })}>
+                {REPEATS.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          {d.repeat !== 'none' && (
+            <Field label="Until (optional)" hint="Leave empty to keep it going. You can skip single dates from the card.">
+              {(id) => <input id={id} type="date" className={inputClass} value={d.repeatUntil} min={d.date} onChange={(e) => set({ repeatUntil: e.target.value })} />}
+            </Field>
           )}
         </div>
         <label className="flex min-h-11 items-center gap-3">
@@ -135,6 +162,20 @@ export default function EventEditor({ initial, onClose, onSaved }) {
           placeholder="What to ask, what to bring, what to share…"
           />
         </div>
+        {initial?.id && (
+          <div className="flex flex-col gap-1">
+            <p className="text-sm font-semibold">Notes afterwards</p>
+            <RichEditor
+              id="event-after"
+              key={`${initial.id}-after`}
+              label="Notes afterwards"
+              value={d.afterNotes}
+              onChange={(v) => set({ afterNotes: v })}
+              minHeight="6rem"
+              placeholder="What was said, advice to keep, what you shared…"
+            />
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={save}>
             <Icon name="Check" size={16} /> Save
@@ -142,6 +183,11 @@ export default function EventEditor({ initial, onClose, onSaved }) {
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
+          {initial?.id && onDuplicate && (
+            <Button variant="ghost" onClick={() => onDuplicate({ ...useStore.getState().collections.event[initial.id], id: undefined, title: `${d.title} (copy)`, done: false, doneDates: [], skipDates: [], afterNotes: undefined })}>
+              <Icon name="Layers" size={16} /> Duplicate
+            </Button>
+          )}
           {initial?.id && (
             <Button variant="quiet" className="ml-auto" onClick={remove}>
               Remove

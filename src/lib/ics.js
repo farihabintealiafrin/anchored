@@ -92,7 +92,7 @@ export function buildIcs({ reminders = [], settings = {}, now = new Date(), pray
  * A calendar file for one Anchored event, with an alarm for each reminder she chose.
  * Her prep notes are left out; only the title, time, place and meeting link go in.
  */
-export function buildEventIcs(e, { now = new Date(), start, end, allDay = false, offsets = [] } = {}) {
+export function buildEventIcs(e, { now = new Date(), start, end, allDay = false, offsets = [], rrule = '' } = {}) {
   const stamp = utc(now);
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Anchored//Calendar//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:event-${e.id}@anchored`, `DTSTAMP:${stamp}`];
   if (allDay) {
@@ -102,6 +102,7 @@ export function buildEventIcs(e, { now = new Date(), start, end, allDay = false,
   } else {
     lines.push(`DTSTART:${utc(start)}`, `DTEND:${utc(end)}`);
   }
+  if (rrule) lines.push(`RRULE:${rrule}`);
   lines.push(`SUMMARY:${escapeIcs(e.title || 'Event')}`);
   const where = e.location || e.meetingLink;
   if (where) lines.push(`LOCATION:${escapeIcs(where)}`);

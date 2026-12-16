@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { useStore } from '../store/index.js';
 import { COLLECTIONS } from '../store/schema.js';
 import { DEFAULT_SETTINGS } from '../config/app.js';
 import {
-  agenda, countdown, eventRemindersOn, googleCalendarUrl, itemsByDay, monthGrid, offsetFireTime, offsetsOf, safeLink,
+  datesOf, rruleOf, agenda, countdown, eventRemindersOn, googleCalendarUrl, itemsByDay, monthGrid, offsetFireTime, offsetsOf, safeLink,
 } from '../store/selectors/calendar.js';
 import { remindersOn, pushScheduleRows } from '../store/selectors/reminders.js';
 import { upcomingDeadlines } from '../store/selectors/today.js';
@@ -89,7 +89,7 @@ describe('calendar events', () => {
   it('reaches Do First: deadlines up to 14 days, meetings today and tomorrow', () => {
     const c = { event: { m: ev({ id: 'm', date: '2026-12-17' }), far: ev({ id: 'far', date: '2026-12-25' }), dl: ev({ id: 'dl', category: 'Deadline', date: '2026-12-25' }) } };
     const ids = upcomingDeadlines(c, '2026-12-16').map((d) => d.id);
-    expect(ids).toEqual(['event:m', 'event:dl']);
+    expect(ids).toEqual(['event:m:2026-12-17', 'event:dl:2026-12-25']);
   });
 
   it('makes a Google Calendar link without her prep notes', () => {
@@ -124,6 +124,43 @@ describe('calendar events', () => {
   });
 });
 
+describe('repeating events', () => {
+  const weekly = ev({ repeat: 'weekly' }); // Thursdays from 17 Dec
+
+  it('works out the dates, with an end date, skipped dates and monthly gaps', () => {
+    expect(datesOf(weekly, '2026-12-16', '2027-01-07')).toEqual(['2026-12-17', '2026-12-24', '2026-12-31', '2027-01-07']);
+    expect(datesOf(ev({ repeat: 'biweekly' }), '2026-12-20', '2027-01-31')).toEqual(['2026-12-31', '2027-01-14', '2027-01-28']);
+    expect(datesOf({ ...weekly, repeatUntil: '2026-12-28', skipDates: ['2026-12-24'] }, '2026-12-01', '2027-02-01')).toEqual(['2026-12-17']);
+    expect(datesOf(ev({ date: '2027-01-31', repeat: 'monthly' }), '2027-01-01', '2027-05-31')).toEqual(['2027-01-31', '2027-03-31', '2027-05-31']);
+    expect(datesOf(ev({ date: '' , repeat: 'weekly' }), '2026-12-01', '2027-01-01')).toEqual([]);
+  });
+
+  it('shows each date on the grid, done per date, and only the next one in the agenda', () => {
+    const c = { event: { e1: { ...weekly, doneDates: ['2026-12-24'] } } };
+    const byDay = itemsByDay(c, '2026-12-01', '2026-12-31');
+    expect(Object.keys(byDay).sort()).toEqual(['2026-12-17', '2026-12-24', '2026-12-31']);
+    expect(byDay['2026-12-24'][0].event.done).toBe(true);
+    expect(byDay['2026-12-17'][0].event.done).toBe(false);
+    const { upcoming } = agenda(c, NOW);
+    expect(upcoming.map((e) => e.date)).toEqual(['2026-12-17']);
+    expect(agenda(c, new Date(2026, 11, 20)).upcoming.map((e) => e.date)).toEqual(['2026-12-31']);
+  });
+
+  it('rings before each date and reaches Do First', () => {
+    const c = { event: { e1: weekly } };
+    expect(eventRemindersOn(c, new Date(2026, 11, 23, 8)).map((r) => r.key)).toEqual(['event:e1:1d:2026-12-24T15:00']);
+    expect(upcomingDeadlines({ event: { e1: { ...weekly, date: '2026-12-09' } } }, '2026-12-16').map((d) => d.id)).toEqual(['event:e1:2026-12-16']);
+  });
+
+  it('carries the repeat into Google Calendar and .ics', () => {
+    expect(rruleOf(weekly)).toBe('FREQ=WEEKLY');
+    expect(rruleOf({ ...weekly, repeat: 'biweekly', repeatUntil: '2027-03-01' })).toBe('FREQ=WEEKLY;INTERVAL=2;UNTIL=20270301T235959Z');
+    expect(new URL(googleCalendarUrl(weekly)).searchParams.get('recur')).toBe('RRULE:FREQ=WEEKLY');
+    expect(new URL(googleCalendarUrl(ev())).searchParams.get('recur')).toBeNull();
+    expect(buildEventIcs(weekly, { start: NOW, end: NOW, rrule: 'FREQ=WEEKLY' })).toContain('RRULE:FREQ=WEEKLY');
+  });
+});
+
 describe('the Calendar room', () => {
   beforeAll(async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -152,5 +189,31 @@ describe('the Calendar room', () => {
     expect(screen.getByText('Coffee with Dr. A')).toBeTruthy();
     expect(screen.getByText('In 2 days')).toBeTruthy();
     expect(localStorage.getItem('anchored.calendarView')).toBe('agenda');
+  });
+
+  it('makes a weekly event, ticks and skips single dates, and sends a follow-up to Today', () => {
+    render(
+      <MemoryRouter initialEntries={['/calendar']}>
+        <Calendar />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Add event/ }));
+    fireEvent.change(screen.getByLabelText('What is it?'), { target: { value: 'Weekly RA sync' } });
+    fireEvent.change(screen.getByLabelText('Repeat'), { target: { value: 'weekly' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const rec = Object.values(useStore.getState().collections.event).find((e) => e.title === 'Weekly RA sync');
+    expect(rec).toEqual(expect.objectContaining({ repeat: 'weekly', repeatUntil: '' }));
+    expect(screen.getByText('Every week')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Skip this one/ }));
+    expect(useStore.getState().collections.event[rec.id].skipDates).toEqual(['2026-12-16']);
+    // The next one (23 Dec) shows now; mark it done for that date only.
+    fireEvent.click(screen.getAllByRole('button', { name: /^Done$/ }).at(-1));
+    expect(useStore.getState().collections.event[rec.id].doneDates.length).toBe(1);
+    // A finished meeting moves to "Past and done", where a follow-up can go to Today.
+    const coffee = screen.getByText('Coffee with Dr. A').closest('article');
+    fireEvent.click(within(coffee).getByRole('button', { name: /^Done$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Past and done/ }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Follow-up/ })[0]);
+    expect(Object.values(useStore.getState().collections.task).some((t) => t.title.startsWith('Follow up:') && t.eventId)).toBe(true);
   });
 });

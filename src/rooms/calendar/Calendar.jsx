@@ -231,7 +231,7 @@ export default function Calendar() {
       ) : (
         <AgendaView collections={collections} now={now} onAdd={(d) => setEditing({ date: d })} onEdit={setEditing} />
       )}
-      {editing && <EventEditor initial={editing} onClose={close} onSaved={(date) => setSelected(date)} />}
+      {editing && <EventEditor key={editing.id || `new-${editing.title || ''}-${editing.date}`} initial={editing} onClose={close} onSaved={(date) => setSelected(date)} onDuplicate={setEditing} />}
       <p className="text-xs text-[color:var(--shell-muted)]">
         Deadlines, exam dates and decision reviews from your other rooms show here too. Tap one to open it where it lives.
       </p>
