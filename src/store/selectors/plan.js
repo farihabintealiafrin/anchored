@@ -1,6 +1,7 @@
 // Fitting the year plan into real weeks: tiers, quiet periods, the burnout rule and this
 // week's plan steps. All worked out from records and settings; nothing here is stored.
 import { isLive } from '../records.js';
+import { opportunityList } from './opportunities.js';
 import { daysBetween, fromKey, shiftKey, toKey, weekStartKey, WEEKDAYS_SHORT } from '../../lib/days.js';
 import { hijriParts } from '../../lib/hijri.js';
 import { format } from 'date-fns';
@@ -122,7 +123,7 @@ export function burnoutCheck(collections, settings, today) {
 /** The lowest tier that still has open opportunities and isn't resting. Tier 1 never rests. */
 export function lowestActiveTier(collections, settings) {
   const paused = planSettings(settings).pausedTiers;
-  const tiers = live(collections.opportunity)
+  const tiers = opportunityList(collections)
     .filter((o) => ['Watching', 'Planning', 'Applied'].includes(o.status || 'Watching'))
     .map((o) => cleanTier(o.tier))
     .filter((t) => t && t > 1 && !paused.includes(t));
@@ -141,7 +142,7 @@ export const isResting = (tier, settings) => planSettings(settings).pausedTiers.
  */
 export function weekPlan(collections, settings, today) {
   const p = planSettings(settings);
-  const opps = Object.fromEntries(live(collections.opportunity).map((o) => [o.id, o]));
+  const opps = Object.fromEntries(opportunityList(collections).map((o) => [o.id, o]));
   const sent = new Map(live(collections.task).filter((t) => t.opportunityStepId).map((t) => [t.opportunityStepId, t]));
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = shiftKey(today, i);

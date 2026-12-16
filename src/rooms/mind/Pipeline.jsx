@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { DndContext, useDraggable, PointerSensor, TouchSensor, KeyboardSensor, useSensor, useSensors } from '@dnd-kit/core';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -9,6 +10,7 @@ import Droppable from '../today/Droppable.jsx';
 import { useStore } from '../../store/index.js';
 import { PIPELINE, APP_KINDS, docProgress, lorProgress, checklistFor, linkedDocs, currentIntake, intakeOptions, masterDocs, applicationRows, applicationCountries } from '../../store/selectors/mind.js';
 import { MASTER_DOC_GROUPS } from '../../data/seed/mind.js';
+import { cardFor } from '../../store/selectors/opportunities.js';
 import { inputClass } from '../../components/ui/Field.jsx';
 import { useMind, SectionTitle, Countdown, IconButton, chip } from './shared.jsx';
 import { format, parseISO } from 'date-fns';
@@ -109,8 +111,18 @@ function AppDetail({ app, onClose }) {
   const linked = useMemo(() => linkedDocs(collections, app.id), [collections, app.id]);
   const s = useStore.getState;
   const docs = app.docs || {};
+  const fromPlan = useMemo(() => Object.values(collections.opportunity || {}).find((o) => !o.deletedAt && cardFor(collections, o)?.id === app.id), [collections, app.id]);
   return (
     <Modal open onClose={onClose} title={app.name || 'Application'} variant="sheet" wide>
+      {fromPlan && (
+        <p className="mb-3 text-sm text-muted">
+          From your plan:{' '}
+          <Link to="/mind/opportunities?view=all" className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4">
+            {fromPlan.title}
+          </Link>
+          . Its steps and tier stay there; this card holds the stage, deadline and checklist.
+        </p>
+      )}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Countdown date={app.deadline} today={today} />
         <span className="text-sm text-muted">{app.stage}</span>
@@ -387,14 +399,19 @@ export default function Pipeline() {
     return out;
   }, [rows]);
   const fields = fieldsFor(intakes);
-  const [open, setOpen] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const [open, setOpenState] = useState(() => params.get('card'));
+  const setOpen = (id) => {
+    setOpenState(id);
+    if (!id && params.get('card')) setParams({}, { replace: true });
+  };
   const [adding, setAdding] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
     useSensor(KeyboardSensor)
   );
-  const openApp = open && collections.application?.[open];
+  const openApp = open && collections.application?.[open] && !collections.application[open].deletedAt ? collections.application[open] : null;
   const filtered = kind || country || (view === 'table' && stageF);
 
   return (

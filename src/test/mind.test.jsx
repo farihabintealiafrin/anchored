@@ -228,6 +228,16 @@ describe('the Mind room', () => {
 });
 
 describe('the grad applications tracker', () => {
+  it('opens a card straight from a link, and shows the plan it came from', () => {
+    const st = useStore.getState();
+    const app = st.add('application', { name: 'Linked school', kind: 'school', stage: 'Shortlisted', docs: {} });
+    st.add('opportunity', { title: 'Linked school in my plan', type: 'school', status: 'Planning', applicationId: app.id });
+    const { unmount } = at(`/mind/applications?card=${app.id}`);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByText('Linked school in my plan')).toBeTruthy();
+    unmount();
+  });
+
   const c = (apps, lors = []) => ({
     application: Object.fromEntries(apps.map((a) => [a.id, a])),
     lorRequest: Object.fromEntries(lors.map((l) => [l.id, l])),
