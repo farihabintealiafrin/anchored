@@ -243,7 +243,7 @@ describe('Opportunities tab', () => {
     expect(screen.getByRole('link', { name: 'Opportunities' })).toBeTruthy();
     expect(screen.getByText('December 2026')).toBeTruthy();
     expect(screen.getAllByText('Email the organisers').length).toBeGreaterThan(0);
-    expect(screen.getByText("This week's plan")).toBeTruthy();
+    expect(screen.getByText("This Week's Plan")).toBeTruthy();
     expect(screen.getByText('Keep the paper unpublished until results.')).toBeTruthy();
     expect(EMOJI.test(container.textContent)).toBe(false);
   });

@@ -97,7 +97,7 @@ function ProjectCard({ project, tags }) {
           <Materials project={project} />
           {project.steps && (
             <div>
-              <p className="text-sm font-semibold">How to make it</p>
+              <p className="text-sm font-semibold">How to Make It</p>
               <p className="whitespace-pre-wrap text-sm">{project.steps}</p>
             </div>
           )}

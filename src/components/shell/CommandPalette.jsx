@@ -41,6 +41,7 @@ export default function CommandPalette() {
       { id: 'install', label: 'Install Anchored as an app', icon: 'MonitorDown', run: () => navigate('/settings?section=install') },
       { id: 'backup', label: 'Back up my data', icon: 'Save', run: () => open('backup') },
       { id: 'shortcuts', label: 'Keyboard shortcuts', icon: 'Keyboard', run: () => open('shortcuts') },
+      { id: 'guide', label: 'Guide: what each part of Anchored is for', icon: 'Compass', run: () => navigate('/settings/guide') },
       { id: 'writing', label: 'All my writing', icon: 'Library', run: () => navigate('/heart/archive') },
       { id: 'write', label: 'Write a reflection or rambling', icon: 'PencilLine', run: () => navigate('/heart/reflections') },
       ...Object.entries(THEMES).map(([id, t]) => ({

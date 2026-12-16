@@ -96,7 +96,7 @@ export default function HabitsPage() {
       </Card>
       {archived.length > 0 && (
         <Card>
-          <h2 className="font-heading text-xl">Resting habits</h2>
+          <h2 className="font-heading text-xl">Resting Habits</h2>
           <ul className="mt-2 flex flex-wrap gap-2">
             {archived.map((h) => (
               <li key={h.id}>

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import Modal from '../../components/ui/Modal.jsx';
 import RecordForm from '../../components/ui/RecordForm.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
+import { headingText } from '../../lib/titleCase.js';
 import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { useCollections, useToday } from '../../store/useDerived.js';
 import { useSettings } from '../../store/hooks.js';
@@ -40,7 +41,7 @@ export function SectionTitle({ icon, children, sub, action, fold = true, summary
       <div className="min-w-[13rem] flex-1">
         <h2 className="flex items-center gap-2 font-heading text-2xl">
           {icon && <Icon name={icon} size={20} className="text-accent" />}
-          {children}
+          {headingText(children)}
         </h2>
         {sub && <p className="text-sm text-muted">{sub}</p>}
       </div>

@@ -151,7 +151,7 @@ describe('News tab', () => {
         </Routes>
       </MemoryRouter>
     );
-    expect(await screen.findByText("Today's stories")).toBeTruthy();
+    expect(await screen.findByText("Today's Stories")).toBeTruthy();
     expect((await screen.findAllByText('Your usual lens')).length).toBe(3);
     expect(screen.getAllByText('Another view').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Headline only/).length).toBeGreaterThan(0);

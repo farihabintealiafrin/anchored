@@ -213,7 +213,7 @@ export function PlanSettings({ onClose }) {
     <Modal open onClose={onClose} title="Plan settings" variant="sheet" wide>
       <div className="flex flex-col gap-5 text-sm">
         <section className="flex flex-col gap-2">
-          <h3 className="font-semibold">Your Drive links</h3>
+          <h3 className="font-semibold">Your Drive Links</h3>
           <p className="text-muted">Paste the links to your folder, plan doc and tracker sheet. They're saved in your account only, never in the app's code.</p>
           {[
             ['folder', 'Drive folder'],
@@ -230,7 +230,7 @@ export function PlanSettings({ onClose }) {
           </Button>
         </section>
         <section className="flex flex-col gap-2">
-          <h3 className="font-semibold">Free daytime days</h3>
+          <h3 className="font-semibold">Free Daytime Days</h3>
           <p className="text-muted">Days with time for plan steps. Leave out your class and rest days.</p>
           <div role="group" aria-label="Free daytime days" className="flex flex-wrap gap-2">
             {WEEKDAYS_SHORT.map((w, d) => (
@@ -245,7 +245,7 @@ export function PlanSettings({ onClose }) {
           </label>
         </section>
         <section className="flex flex-col gap-2">
-          <h3 className="font-semibold">Tiers resting</h3>
+          <h3 className="font-semibold">Tiers Resting</h3>
           <p className="text-muted">A resting tier stays in your plan but isn't put into your weeks. Tier 1 never rests.</p>
           <div role="group" aria-label="Tiers resting" className="flex flex-wrap gap-2">
             {TIERS.filter((t) => t.value > 1).map((t) => {
@@ -259,7 +259,7 @@ export function PlanSettings({ onClose }) {
           </div>
         </section>
         <section className="flex flex-col gap-2">
-          <h3 className="font-semibold">Quiet periods</h3>
+          <h3 className="font-semibold">Quiet Periods</h3>
           <label className="flex min-h-11 items-center gap-2">
             <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={p.calendarQuiet} onChange={(e) => savePlan({ calendarQuiet: e.target.checked })} />
             Keep Ramadan (lighter), both Eids, Ashura and Pohela Boishakh (rest days) clear. Hijri dates follow your ±1 day setting.

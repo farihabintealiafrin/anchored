@@ -13,14 +13,16 @@ import { supabase } from '../../auth/supabaseClient.js';
 import { wipeThisDevice } from '../../store/persistence.js';
 import { useUi } from '../../components/shell/uiStore.js';
 import TwoStepDevices from './TwoStepDevices.jsx';
-import { RoomHeading } from '../../components/ui/RoomIcon.jsx';
+import { RoomHeading, Icon } from '../../components/ui/RoomIcon.jsx';
 import ThemePicker from '../../components/ui/ThemePicker.jsx';
 import DayModeTemplates from './DayModeTemplates.jsx';
 import Reminders from './Reminders.jsx';
 import InstallApp from './InstallApp.jsx';
 import CalmLibrary from '../../components/calm/CalmLibrary.jsx';
 import { useVoices, NO_VOICE } from '../../components/calm/SlowVoice.jsx';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { GuidePage } from '../../components/guide/Guide.jsx';
+import Card from '../../components/ui/Card.jsx';
 import { loadSampleData, clearSampleData, hasSampleData } from '../../data/demo.js';
 import { toast } from '../../components/ui/toastStore.js';
 import { useToday } from '../../store/useDerived.js';
@@ -120,6 +122,12 @@ function VoiceChoice() {
 }
 
 export default function Settings() {
+  const { pathname } = useLocation();
+  if (pathname.replace(/\/+$/, '').endsWith('/settings/guide')) return <GuidePage />;
+  return <SettingsPage />;
+}
+
+function SettingsPage() {
   const s = useSettings();
   const save = (patch) => useStore.getState().setSingleton('settings', patch);
   const removed = useRecentlyRemoved();
@@ -153,6 +161,18 @@ export default function Settings() {
   return (
     <div className="flex flex-col gap-6">
       <RoomHeading icon="Settings">Settings</RoomHeading>
+
+      <Card className="flex flex-wrap items-center gap-3">
+        <Icon name="Compass" size={24} className="shrink-0 text-accent" />
+        <div className="min-w-[12rem] flex-1">
+          <h2 className="font-heading text-2xl">Guide</h2>
+          <p className="text-sm text-muted">What every room and section is for, what you can do there, and &ldquo;Where does this go?&rdquo;</p>
+        </div>
+        <Link to="/settings/guide" className="inline-flex min-h-11 items-center gap-1 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-ink">
+          Open the guide
+          <Icon name="ChevronRight" size={16} />
+        </Link>
+      </Card>
 
       <Section title="You">
         <Field label="Your name" hint="Used in the greeting.">

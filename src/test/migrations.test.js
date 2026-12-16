@@ -28,4 +28,15 @@ describe('migrations', () => {
     expect(version).toBe(7);
     expect(collections.application.p).toEqual(app);
   });
+
+  it('version 8 renames only the untouched seeded GRE launcher to Title Case', () => {
+    const seeded = { id: 'g', seedKey: 'gre', name: 'GRE Prep app', url: '' };
+    const hers = { id: 'h', seedKey: 'gre', name: 'my gre stuff', url: '' };
+    const other = { id: 'i', seedKey: 'ielts', name: 'IELTS Writing Studio' };
+    const { collections, version } = migrate({ prepApp: { g: seeded, i: other } }, 7, 8);
+    expect(version).toBe(8);
+    expect(collections.prepApp.g).toEqual({ ...seeded, name: 'GRE Prep App' });
+    expect(collections.prepApp.i).toEqual(other);
+    expect(migrate({ prepApp: { h: hers } }, 7, 8).collections.prepApp.h).toEqual(hers);
+  });
 });

@@ -157,6 +157,6 @@ describe('installing and notifications', () => {
     expect(list[0]).toMatchObject({ title: 'Surah Al-Kahf and salawat', repeat: 'days', days: [5], time: '10:00' });
     expect(screen.getByText('Fri')).toBeTruthy();
     expect(screen.getByText(/Pin to taskbar/)).toBeTruthy();
-    expect(screen.getByText('Push reminders (even when Anchored is closed)')).toBeTruthy();
+    expect(screen.getByText(/Push reminders \(even when Anchored is closed\)/i)).toBeTruthy();
   });
 });

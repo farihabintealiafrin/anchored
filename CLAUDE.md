@@ -128,3 +128,8 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - The calendar shows other rooms' dates by reading `upcomingDeadlines` (never copying them); `SOURCE_INFO` maps each source to the page where it lives. Deadline/Exam events reach Do First up to 14 days ahead, meetings and personal plans today and tomorrow.
 - Event reminders ring through `remindersOn` (`eventRemindersOn`), so they reach the in-app ring, device notifications and closed-app push with no extra code. All-day events ring at 8 am on the day or 9 am the days before.
 - "Add to Google Calendar" is a plain link that opens only when tapped, with the title, time, place and meeting link; prep notes never leave Anchored. The `.ics` download does the same for other calendar apps.
+
+## Guide and headings
+- Settings → Guide (`/settings/guide`, `GuidePage` in `src/components/guide/Guide.jsx`) is drawn from `src/data/guide.js`: one entry per room tab (purpose, what you can do, how it links up), `GUIDE_ANYWHERE`, and `WHERE_DOES_IT_GO`. A new tab or section gets a guide entry in the same change (`guide.test.jsx` checks every room tab has one). The ? beside each `RoomHeading` opens the entry for the current page (`guideFor`).
+- Headings read in Title Case: `SectionTitle`, `FoldHeading`, `Fold`, `RoomHeading` and tab labels pass plain-string titles through `titleCase` (`src/lib/titleCase.js`; small words stay lower, words with a capital stay as they are, sentences are left alone). Hand-written `<h2>`/`<h3>` headings are written in Title Case. Fold memory keys use the original words, so folds stay remembered.
+- Room tabs (`Tabs`) never show a scrollbar: a ‹ or › button appears only on a side where tabs are cut off, and the open tab is centred.

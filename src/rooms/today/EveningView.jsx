@@ -52,7 +52,7 @@ export default function EveningView({ onPeek }) {
       </div>
 
       <Card>
-        <h2 className="font-heading text-2xl">Nights you rested</h2>
+        <h2 className="font-heading text-2xl">Nights You Rested</h2>
         <KindnessChart />
       </Card>
     </div>

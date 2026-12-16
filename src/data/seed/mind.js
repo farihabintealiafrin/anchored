@@ -5,7 +5,7 @@
 
 export const PREP_APPS = [
   { seedKey: 'ielts', name: 'IELTS Writing Studio', url: '', notes: 'My app (repo: ielts-writing-band9-studio). Add the link when you have it.', status: 'In use', nextDeadline: '', order: 1 },
-  { seedKey: 'gre', name: 'GRE Prep app', url: '', notes: '', status: 'In use', nextDeadline: '', order: 2 },
+  { seedKey: 'gre', name: 'GRE Prep App', url: '', notes: '', status: 'In use', nextDeadline: '', order: 2 },
   { seedKey: 'claude', name: 'Claude Projects', url: '', notes: '', status: 'In use', nextDeadline: '', order: 3 },
 ];
 

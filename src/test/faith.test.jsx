@@ -19,7 +19,7 @@ import DayModeSwitcher from '../rooms/today/DayModeSwitcher.jsx';
 
 /** Opens a fold-away section by its title (a no-op when it is already open). */
 const openFold = (title) => {
-  const b = screen.getByRole('button', { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
+  const b = screen.getByRole('button', { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') });
   if (b.getAttribute('aria-expanded') === 'false') fireEvent.click(b);
 };
 

@@ -245,7 +245,7 @@ function BookDetail({ book, shelves, onClose }) {
         onRemove={() => (s().remove('book', book.id, { label: 'Book removed' }), onClose())}
       />
       <div className="mt-6">
-        <h3 className="font-heading text-xl">Quotes & notes</h3>
+        <h3 className="font-heading text-xl">Quotes & Notes</h3>
         <form
           className="mt-2 flex flex-col gap-2"
           onSubmit={(e) => {

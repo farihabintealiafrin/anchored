@@ -40,7 +40,7 @@ export default function Welcome() {
         )}
         {step === 1 && (
           <div className="flex flex-col gap-4">
-            <h2 className="font-heading text-3xl">Pick a feeling</h2>
+            <h2 className="font-heading text-3xl">Pick a Feeling</h2>
             <p className="text-muted">You can change it anytime, even per room.</p>
             <div className="grid gap-2">
               {Object.entries(THEMES).map(([id, t]) => (

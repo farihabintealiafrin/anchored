@@ -25,7 +25,7 @@ import Body from '../rooms/body/Body.jsx';
 
 /** Opens a fold-away section by its title (a no-op when it is already open). */
 const openFold = (title) => {
-  const b = screen.getByRole('button', { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
+  const b = screen.getByRole('button', { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') });
   if (b.getAttribute('aria-expanded') === 'false') fireEvent.click(b);
 };
 
@@ -167,7 +167,7 @@ describe('Faith memorisation', () => {
   it('has a Memorise tab with the rhythm, the 99 Names and the prayer recitations', () => {
     useStore.getState().setSingleton('settings', { hifz: { rhythm: 'everyOther', startedOn: '2026-12-08' } });
     const { container } = at('/faith/memorise', '/faith', Faith);
-    expect(screen.getByText('Today: revise and perfect')).toBeTruthy();
+    expect(screen.getByText('Today: Revise and Perfect')).toBeTruthy();
     openFold('The 99 Names of Allah');
     openFold('What you say in every prayer');
     expect(screen.getAllByText(/Verify before relying on this/).length).toBeGreaterThanOrEqual(3);

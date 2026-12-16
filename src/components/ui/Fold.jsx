@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import Card from './Card.jsx';
 import { Icon } from './RoomIcon.jsx';
+import { headingText } from '../../lib/titleCase.js';
 
 // Which long sections she has folded away. Kept on this device only: it is about how the
 // screen looks here, not her data, so it never syncs.
@@ -57,7 +58,7 @@ export default function Fold({ name, title, icon, sub, summary, action, defaultO
       <H className={`min-w-[12rem] flex-1 ${card ? 'font-heading text-2xl' : 'text-base font-semibold'}`}>
         <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center gap-2 rounded-xl text-left">
           {icon && <Icon name={icon} size={card ? 20 : 16} className="text-accent" />}
-          <span className="flex-1">{title}</span>
+          <span className="flex-1">{headingText(title)}</span>
           <Icon name="ChevronDown" size={18} className={`text-muted transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
         </button>
       </H>
@@ -122,7 +123,7 @@ export function FoldHeading({ name, children, icon, sub, summary, action, as: H 
         <H className={className}>
           <button type="button" aria-expanded={open} aria-controls={boxId} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center gap-2 rounded-xl text-left">
             {icon && <Icon name={icon} size={20} className="shrink-0 text-accent" />}
-            <span className="flex flex-1 flex-wrap items-center gap-2">{children}</span>
+            <span className="flex flex-1 flex-wrap items-center gap-2">{headingText(children)}</span>
             <Icon name="ChevronDown" size={18} className={`shrink-0 text-muted transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
           </button>
         </H>

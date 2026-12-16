@@ -32,7 +32,7 @@ export default function Home() {
       <Glance />
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
-          <h2 className="font-heading text-2xl">For today</h2>
+          <h2 className="font-heading text-2xl">For Today</h2>
           {today.length ? (
             <ul className="mt-3 flex flex-col gap-2">
               {today.map((t) => (

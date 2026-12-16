@@ -33,7 +33,7 @@ export default function CheckInStrip() {
   const save = (patch) => setDay(today, patch);
   return (
     <Card>
-      <h2 className="font-heading text-2xl">Check in</h2>
+      <h2 className="font-heading text-2xl">Check In</h2>
       <p className="mb-3 text-sm text-muted">Ten seconds. Tap what's true.</p>
       <div className="grid gap-4 md:grid-cols-2">
         <Choice label="Mood" options={MOODS.map(([icon, name], i) => ({ value: i + 1, name, label: <Icon name={icon} size={22} /> }))} value={log.mood} onChange={(v) => save({ mood: v })} />
