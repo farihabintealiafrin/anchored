@@ -4,6 +4,7 @@
 export const GO_KEYS = [
   { key: 'h', label: 'Home', to: '/' },
   { key: 't', label: 'Today', to: '/today' },
+  { key: 'd', label: 'Calendar', to: '/calendar' },
   { key: 'o', label: 'Goals & Habits', to: '/goals' },
   { key: 'f', label: 'Faith', to: '/faith' },
   { key: 'm', label: 'Mind & Learning', to: '/mind' },

@@ -11,6 +11,7 @@ const clip = (s, n = 90) => {
 };
 
 const SOURCES = [
+  { c: 'event', kind: 'Calendar event', icon: 'CalendarDays', title: (r) => r.title, body: (r) => [r.category, r.date, r.location, r.prepNotes?.body].filter(Boolean).join(' '), to: (r) => `/calendar?d=${r.date}&e=${r.id}` },
   { c: 'task', kind: 'Task', icon: 'ListChecks', title: (r) => r.title, to: () => '/today' },
   { c: 'takeaway', kind: 'Takeaway', icon: 'Pin', title: (r) => r.text, body: (r) => (r.tags || []).join(' '), to: () => '/goals' },
   { c: 'goal', kind: 'Goal', icon: 'Target', title: (r) => r.title || r.name, to: () => '/goals' },
