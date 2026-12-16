@@ -74,9 +74,9 @@ describe('exam selectors', () => {
   });
 
   it('is an additive schema step', () => {
-    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(5);
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(6);
     const plan = { id: 'p', test: 'GRE', targets: {} };
-    const { collections } = migrate({ testPlan: { p: plan } }, 4);
+    const { collections } = migrate({ testPlan: { p: plan } }, 5);
     expect(collections.testPlan.p).toBe(plan);
   });
 });

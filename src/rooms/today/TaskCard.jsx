@@ -29,7 +29,11 @@ export default function TaskCard({ task, blocks = [], showMove = true }) {
         type="checkbox"
         className="h-5 w-5 shrink-0 accent-[var(--accent)]"
         checked={!!task.done}
-        onChange={(e) => update('task', task.id, { done: e.target.checked, doneAt: e.target.checked ? new Date().toISOString() : null })}
+        onChange={(e) => {
+          update('task', task.id, { done: e.target.checked, doneAt: e.target.checked ? new Date().toISOString() : null });
+          // A plan step sent to Today is ticked in Opportunities too.
+          if (task.opportunityStepId) update('opportunityStep', task.opportunityStepId, { done: e.target.checked, doneOn: e.target.checked ? task.date || null : null });
+        }}
         aria-label={`Done: ${task.title}`}
       />
       <span className={`min-w-0 flex-1 break-words text-sm ${task.done ? 'text-muted line-through' : ''}`}>

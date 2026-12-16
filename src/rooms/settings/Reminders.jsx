@@ -39,6 +39,7 @@ function ReminderForm({ initial, onDone, collections }) {
       habit: live('habit').filter((h) => !h.archived).map((h) => ({ id: h.id, label: h.name })),
       course: live('course').map((c) => ({ id: c.id, label: c.title })),
       task: live('task').filter((t) => !t.done).map((t) => ({ id: t.id, label: t.title })),
+      opportunity: live('opportunity').map((o) => ({ id: o.id, label: o.title })),
     };
   }, [collections]);
   const list = options[d.about.kind] || [];
@@ -85,6 +86,7 @@ function ReminderForm({ initial, onDone, collections }) {
               <option value="habit">A habit</option>
               <option value="course">A course</option>
               <option value="task">A task</option>
+              <option value="opportunity">An opportunity</option>
               <option value="faith">Faith</option>
             </select>
           )}
