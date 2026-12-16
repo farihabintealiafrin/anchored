@@ -34,7 +34,7 @@ function Stat({ value, label }) {
   );
 }
 
-const SOURCE_LABEL = { archiveEntry: 'Journal archive', letter: 'Letter', takeaway: 'Takeaway', goalChangeLog: 'What changed', reflection: 'Reflection', wellbeingEntry: 'Well-being' };
+const SOURCE_LABEL = { archiveEntry: 'Journal', letter: 'Letter', takeaway: 'Takeaway', goalChangeLog: 'What changed', reflection: 'Reflection', wellbeingEntry: 'Well-being' };
 const SOURCE_PATH = { archiveEntry: '/heart/archive', letter: '/heart', takeaway: '/goals', goalChangeLog: '/goals', reflection: '/heart/reflections', wellbeingEntry: '/heart/wellbeing' };
 
 /** Today across every room, this week so far, and what the data gently suggests. */

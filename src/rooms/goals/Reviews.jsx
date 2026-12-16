@@ -1,4 +1,5 @@
 import KindnessChart from '../../components/calm/KindnessChart.jsx';
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import Card from '../../components/ui/Card.jsx';
@@ -52,8 +53,9 @@ function WeeklyReview() {
 
   return (
     <Card>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-2xl">Weekly Review</h2>
+      <FoldHeading
+        wrapClass=""
+        action={
         <div className="flex items-center gap-1">
           <Button variant="ghost" onClick={() => setWeek(shiftKey(week, -7))} aria-label="Previous week">
             ←
@@ -63,7 +65,10 @@ function WeeklyReview() {
             →
           </Button>
         </div>
-      </div>
+        }
+      >
+        Weekly Review
+      </FoldHeading>
       <p className="mb-3 text-sm text-muted">A gentle look back. The numbers fill themselves in.</p>
       <StatsRow stats={stats} currency={currencySymbol} />
       {stats.growthWins.length > 0 && (
@@ -138,7 +143,7 @@ function MonthlyGrid() {
   };
   return (
     <Card>
-      <h2 className="font-heading text-2xl">Monthly Reflection · {year}</h2>
+      <FoldHeading name="Monthly Reflection" wrapClass="">Monthly Reflection · {year}</FoldHeading>
       <div className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {months.map(({ m, future, stats }) => {
           const r = reflections.find((x) => x.month === m) || {};
@@ -182,8 +187,9 @@ function YearInPixels() {
   const months = Array.from({ length: 12 }, (_, i) => pixels.filter((p) => Number(p.date.slice(5, 7)) === i + 1));
   return (
     <Card>
-      <div className="flex items-center justify-between">
-        <h2 className="font-heading text-2xl">Year in Pixels</h2>
+      <FoldHeading
+        wrapClass=""
+        action={
         <div className="flex items-center gap-1">
           <Button variant="ghost" onClick={() => setYear(year - 1)} aria-label="Previous year">
             ←
@@ -193,7 +199,10 @@ function YearInPixels() {
             →
           </Button>
         </div>
-      </div>
+        }
+      >
+        Year in Pixels
+      </FoldHeading>
       <div className="mt-3 overflow-x-auto">
         <div className="flex gap-1" role="img" aria-label={`Mood for each day of ${year}`}>
           {months.map((days, i) => (
@@ -223,7 +232,7 @@ function OnThisDay() {
   const items = useMemo(() => onThisDay(collections, today), [collections, today]);
   return (
     <Card>
-      <h2 className="font-heading text-2xl">On This Day</h2>
+      <FoldHeading wrapClass="">On This Day</FoldHeading>
       {items.length ? (
         <ul className="mt-2 flex flex-col gap-2">
           {items.map((i) => (

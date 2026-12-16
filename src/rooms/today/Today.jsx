@@ -1,3 +1,4 @@
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Tabs from '../../components/ui/Tabs.jsx';
@@ -35,7 +36,7 @@ function MyDay() {
       <div className="grid gap-5 md:grid-cols-2">
         <TopThree />
         <Card>
-          <h2 className="font-heading text-2xl">Today's habits</h2>
+          <FoldHeading wrapClass="">Today's habits</FoldHeading>
           <p className="mb-3 text-sm text-muted">Tap to tick. Hold for the floor version. Both count.</p>
           <HabitChecklist />
         </Card>

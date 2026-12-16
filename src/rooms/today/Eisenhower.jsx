@@ -1,3 +1,4 @@
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { useMemo, useState } from 'react';
 import { DndContext } from '@dnd-kit/core';
 import Card from '../../components/ui/Card.jsx';
@@ -32,12 +33,16 @@ export default function Eisenhower() {
 
   return (
     <Card>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-heading text-2xl">Eisenhower Matrix</h2>
-        <Button variant="quiet" onClick={() => setDumping(!dumping)}>
-          {dumping ? 'Close brain dump' : 'Brain dump → sort'}
-        </Button>
-      </div>
+      <FoldHeading
+        wrapClass=""
+        action={
+          <Button variant="quiet" onClick={() => setDumping(!dumping)}>
+            {dumping ? 'Close brain dump' : 'Brain dump → sort'}
+          </Button>
+        }
+      >
+        Eisenhower Matrix
+      </FoldHeading>
       <p className="mb-3 text-sm text-muted">Sort by what truly matters, not what shouts loudest. Drag between boxes, or use “Move”.</p>
       {dumping && (
         <div className="mb-4 flex flex-col gap-2">

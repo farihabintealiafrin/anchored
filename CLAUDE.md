@@ -85,6 +85,8 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Heart → All my writing (`/heart/archive`) is one timeline from `allWriting` in `src/store/selectors/heart.js`: archive entries, reflections, ramblings, letters (sealed ones title-only), Faith reflections and Notes from past me, with date, time and tags. Reflections can be written several times a day, each its own record.
 
 ## Long pages and shortcuts
+- Every card heading folds its card away: `SectionTitle` (in `rooms/mind/shared.jsx` and `rooms/faith/shared.jsx`) and `FoldHeading` hide everything else in their parent element through `[data-folded]` in `index.css`, remembered per device under the heading's words (or `name`/`foldName`). New cards get this by using `SectionTitle` or `FoldHeading`; `fold={false}` opts out.
+- Bringing writing in happens in one place, Heart → Bring in writing (it reads `archive.local.json` too); All my writing links there.
 - Long sections fold away with `Fold` (`src/components/ui/Fold.jsx`): the title row is the toggle, a `summary` line shows while folded, and the open/closed choice is remembered per device in `localStorage` (`anchored.folds`), never synced. Settings sections are folds (You, Look and feel and Rhythm open by default); links that jump to a section pass `forceOpen`.
 - Keyboard shortcuts live in one list, `src/lib/shortcuts.js`; the "?" panel is drawn from it. Single keys never fire while she is typing or when a dialog is open.
 - Quran pages accept decimals; sums go through `round2`.

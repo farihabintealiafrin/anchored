@@ -98,7 +98,7 @@ Everything you bring in shows up in **Heart → All my writing**, with its date,
 1. Put the exported `.docx`, `.txt`, `.md` or `.csv` files in a folder called `import` inside this project. That folder is never committed.
 2. Run `python3 scripts/compile-archive.py`. You can add `--source "Penzu"`, `--era "Year one"` or `--private` if you like.
 3. It splits entries on date headings like `2023-08-22` and writes `archive.local.json`, which is never committed either.
-4. In Anchored, open **Heart → All my writing → Import your journals** and choose that file. You'll see a preview first.
+4. In Anchored, open **Heart → Bring in writing** and choose that file. You check every piece before anything is saved.
 
 Entries marked private go straight into the **Private Journal**, encrypted on your device, so unlock it before you import.
 
