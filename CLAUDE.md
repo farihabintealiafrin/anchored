@@ -56,6 +56,7 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Applications carry an `intake` year (no intake = the current one, `currentIntake`). The master document list is the `masterDoc` collection.
 - IELTS scores go in half bands (`cleanScore`); a target is a number or `{ min, max }`; real exam results are `testResult` records.
 - A programme at Applying has exactly one pipeline card (`ensureApplication`). Deadlines and exam dates ≤ 14 days show in Do First via `upcomingDeadlines`, never as stored tasks.
+- Mind → Mentors (`/mind/mentors`) is the Mentorship & LoR log: `mentor` records (name, `roleAffiliation`, `category`, `contact`, `lorStatus`, `nextFollowup`, `followupReminder`, `followupTime`, `archived`) and one `mentorNote` per dated conversation (`kind`: talk/advice/shared). Last contacted comes from `lastContacted` in `src/store/selectors/mentors.js` (latest note or her hand-set date), never copied. Follow-ups ≤ 14 days reach Do First through `upcomingDeadlines`; with the reminder on they ring through `remindersOn` (so push gets them), never as stored `reminder` records. Per-application letters stay `lorRequest` records, linked by `mentorId`.
 - Book covers come from Open Library only when she taps "Find cover", or from her own upload (`cover.data`, shrunk by `src/lib/images.js`); otherwise the generated spine colour shows. "Find details" asks Open Library only when tapped and fills only empty fields.
 
 ## Courage & Clarity

@@ -24,6 +24,8 @@ const SOURCES = [
   { c: 'hifzPiece', kind: 'Memorised piece', icon: 'BookOpen', title: (r) => [r.surah, r.ayahs].filter(Boolean).join(' '), to: () => '/faith/memorise' },
   { c: 'programme', kind: 'Programme', icon: 'Compass', title: (r) => [r.programmeName, r.university].filter(Boolean).join(' · '), to: () => '/mind/compass' },
   { c: 'application', kind: 'Application', icon: 'FileText', title: (r) => r.name, to: () => '/mind/applications' },
+  { c: 'mentor', kind: 'Mentor', icon: 'Users', title: (r) => r.name, body: (r) => [r.category, r.roleAffiliation, r.about].filter(Boolean).join(' '), to: () => '/mind/mentors' },
+  { c: 'mentorNote', kind: 'Mentor note', icon: 'NotebookPen', title: (r) => r.text, to: () => '/mind/mentors' },
   { c: 'debate', kind: 'Talk or idea', icon: 'Mic', title: (r) => r.title || r.motion, body: (r) => r.notes, to: () => '/mind/ideas' },
   { c: 'dare', kind: 'Dare', icon: 'Flame', title: (r) => r.text, body: (r) => [r.happened, r.learned].filter(Boolean).join(' '), to: () => '/courage' },
   { c: 'decision', kind: 'Decision', icon: 'Scale', title: (r) => r.title, to: (r) => `/courage/decisions/${r.id}` },
