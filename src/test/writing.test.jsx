@@ -73,10 +73,10 @@ describe('formatted writing', () => {
   });
 
   it('is an additive schema step: old records read as plain text', () => {
-    expect(SCHEMA_VERSION).toBe(4);
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(4);
     const letter = { id: 'l1', title: 'Old', body: 'plain words' };
     const { collections, version } = migrate({ letter: { l1: letter } }, 3);
-    expect(version).toBe(4);
+    expect(version).toBe(SCHEMA_VERSION);
     expect(collections.letter.l1).toBe(letter);
     expect(richOf(letter)).toBe('<p>plain words</p>');
   });

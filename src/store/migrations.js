@@ -51,6 +51,18 @@ export const MIGRATIONS = {
     for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
     return out;
   },
+  // Version 5 (December 2026): self-serve exams, additive only.
+  // - testPlan gains optional `scoreFields` (her own score parts), `status` ('active' |
+  //   'archived') and `finalScore`. A plan without `scoreFields` uses the built-in parts for
+  //   IELTS/GRE; a plan without `status` counts as finished once it has a real result
+  //   (`examStatus`), so nothing is rewritten.
+  // - practiceScore can be a whole mock: `{ date, source, scores: { part: n }, takeaways }`.
+  //   Older one-part rows (`section`, `score`) are read as part of that day's mock (`examMocks`).
+  5: (collections) => {
+    const out = { ...collections };
+    for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
+    return out;
+  },
 };
 
 const RECIPE_FILL = Object.fromEntries(RECIPES.map((r) => [r.seedKey, r]));

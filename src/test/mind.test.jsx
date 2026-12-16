@@ -187,7 +187,7 @@ describe('the Mind room', () => {
   it('shows launchers and test countdowns with line icons only', () => {
     const { container } = at('/mind');
     expect(screen.getByText('IELTS Writing Studio')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'GRE' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /^GRE/ })).toBeTruthy();
     expect(EMOJI.test(container.textContent)).toBe(false);
   });
 
