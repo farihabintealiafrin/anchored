@@ -7,13 +7,50 @@ import { format } from 'date-fns';
 const live = (byId) => Object.values(byId || {}).filter(isLive);
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.createdAt).localeCompare(String(b.createdAt));
 
-export const PIPELINE = ['Researching', 'Preparing documents', 'Submitted', 'Interview', 'Result'];
+export const PIPELINE = ['Researching', 'Shortlisted', 'Preparing documents', 'Submitted', 'Interview', 'Result'];
 export const APP_KINDS = [
-  { value: 'programme', label: 'MSc programme' },
+  { value: 'programme', label: 'University programme' },
   { value: 'scholarship', label: 'Scholarship' },
-  { value: 'job', label: 'Job' },
+  { value: 'school', label: 'Summer school' },
+  { value: 'job', label: 'RA role or job' },
 ];
-export const DOC_CHECKLIST = ['SOP', 'CV', 'LORs', 'Transcripts', 'Test scores'];
+export const DOC_CHECKLIST = ['CV', 'SOP', 'Transcripts', 'LORs', 'Test scores', 'Fee waiver'];
+
+/**
+ * The checklist one card needs. "Test scores" drops out only when she has said
+ * neither GRE nor IELTS is needed (unknown still counts, so nothing is forgotten).
+ */
+export function checklistFor(app) {
+  const noTests = app?.greRequired === 'No' && app?.ieltsRequired === 'No';
+  return DOC_CHECKLIST.filter((d) => !(noTests && d === 'Test scores'));
+}
+
+const deadlineSort = (a, b) => {
+  if (!a.deadline && !b.deadline) return byOrder(a, b);
+  if (!a.deadline) return 1;
+  if (!b.deadline) return -1;
+  return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : byOrder(a, b);
+};
+
+/** Cards for the table: one intake ('' for all), filtered, nearest deadline first (no date last). */
+export function applicationRows(collections, { intake = '', kind = '', stage = '', country = '' } = {}, today = '') {
+  return live(collections.application)
+    .filter((a) => !intake || intakeOf(a, today) === intake)
+    .filter((a) => !kind || (a.kind || 'programme') === kind)
+    .filter((a) => !stage || (PIPELINE.includes(a.stage) ? a.stage : 'Researching') === stage)
+    .filter((a) => !country || (a.country || '').trim().toLowerCase() === country.toLowerCase())
+    .sort(deadlineSort);
+}
+
+/** Countries her cards use, for the filter. */
+export function applicationCountries(collections) {
+  const seen = new Map();
+  for (const a of live(collections.application)) {
+    const c = (a.country || '').trim();
+    if (c && !seen.has(c.toLowerCase())) seen.set(c.toLowerCase(), c);
+  }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}
 export const COMPASS_STAGES = ['Exploring', 'Shortlisting', 'Preparing', 'Applying', 'Deciding', 'Enrolled'];
 export const PROGRAMME_STATUSES = ['Considering', 'Shortlisted', 'Applying', 'Applied', 'Not for me'];
 export const CRITERIA = [
@@ -71,7 +108,7 @@ export function intakeOptions(collections, today) {
 /** Pipeline columns; pass an intake year to see only that intake ('' for all). */
 export function pipelineColumns(collections, intake = '', today = '') {
   const cols = Object.fromEntries(PIPELINE.map((s) => [s, []]));
-  for (const a of live(collections.application).sort(byOrder)) {
+  for (const a of live(collections.application).sort(deadlineSort)) {
     if (intake && intakeOf(a, today) !== intake) continue;
     (cols[a.stage] || cols.Researching).push(a);
   }
@@ -91,8 +128,16 @@ export function masterDocs(collections) {
 
 export function docProgress(app) {
   const docs = app.docs || {};
-  const done = DOC_CHECKLIST.filter((d) => docs[d]).length;
-  return { done, total: DOC_CHECKLIST.length };
+  const list = checklistFor(app);
+  const done = list.filter((d) => docs[d]).length;
+  return { done, total: list.length, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
+}
+
+/** LoRs: how many she needs (from the card) against the LOR requests linked to it and received. */
+export function lorProgress(collections, app) {
+  const need = Number(app.lorCount) || 0;
+  const linked = live(collections.lorRequest).filter((l) => (l.applicationIds || []).includes(app.id));
+  return { need, asked: linked.length, received: linked.filter((l) => l.received).length };
 }
 
 /** Documents and LOR requests linked to an application. */

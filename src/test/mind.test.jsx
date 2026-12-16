@@ -4,7 +4,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { useStore } from '../store/index.js';
 import { seedBasics } from '../store/seed.js';
 import { upcomingDeadlines } from '../store/selectors/today.js';
-import { weightedScore, parseModules, courseStats, readingPagesPerWeek, genreCounts, PIPELINE, applicationFor, spineFor, SPINES, currentIntake, pipelineColumns, masterDocs } from '../store/selectors/mind.js';
+import { weightedScore, parseModules, courseStats, readingPagesPerWeek, genreCounts, PIPELINE, applicationFor, spineFor, SPINES, currentIntake, pipelineColumns, masterDocs, docProgress, checklistFor, applicationRows, applicationCountries, lorProgress } from '../store/selectors/mind.js';
 import { contrast as contrastRatio } from '../lib/contrast.js';
 import { ensureApplication } from '../rooms/mind/Compass.jsx';
 import { setCourseStatus } from '../rooms/mind/Courses.jsx';
@@ -196,7 +196,26 @@ describe('the Mind room', () => {
     for (const stage of PIPELINE) expect(screen.getByText(stage)).toBeTruthy();
     const next = screen.getAllByRole('button', { name: /^Move Stipendium Hungaricum on to/ })[0];
     act(() => fireEvent.click(next));
-    expect(live('application').find((a) => a.name === 'Stipendium Hungaricum').stage).toBe('Preparing documents');
+    expect(live('application').find((a) => a.name === 'Stipendium Hungaricum').stage).toBe('Shortlisted');
+  });
+
+  it('switches to a table sorted by deadline, filters by kind, and remembers the view on this device', () => {
+    const s = useStore.getState();
+    s.add('application', { name: 'Zeta Summer School', kind: 'school', stage: 'Researching', intake: '2028', country: 'Hungary', deadline: '2027-03-01', docs: {} });
+    s.add('application', { name: 'Alpha MSc', kind: 'programme', stage: 'Shortlisted', intake: '2028', country: 'Sweden', deadline: '2027-01-10', greRequired: 'No', ieltsRequired: 'Yes', lorCount: '2', docs: { CV: true } });
+    localStorage.removeItem('anchored.applications');
+    const { unmount } = at('/mind/applications');
+    act(() => fireEvent.change(screen.getByLabelText('Intake'), { target: { value: '2028' } }));
+    act(() => fireEvent.click(screen.getByRole('button', { name: /Table/ })));
+    expect(JSON.parse(localStorage.getItem('anchored.applications'))).toEqual({ intake: '2028', view: 'table' });
+    const table = document.querySelector('table');
+    const names = [...table.querySelectorAll('tbody tr td:first-child button')].map((b) => b.textContent);
+    expect(names.indexOf('Alpha MSc')).toBeLessThan(names.indexOf('Zeta Summer School'));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Summer school' })));
+    const after = [...document.querySelectorAll('tbody tr td:first-child button')].map((b) => b.textContent);
+    expect(after).toEqual(['Zeta Summer School']);
+    unmount();
+    localStorage.removeItem('anchored.applications');
   });
 
   it('the compass, courses and debates open without emoji', () => {
@@ -205,5 +224,63 @@ describe('the Mind room', () => {
       expect(EMOJI.test(container.textContent), path).toBe(false);
       unmount();
     }
+  });
+});
+
+describe('the grad applications tracker', () => {
+  it('opens a card straight from a link, and shows the plan it came from', () => {
+    const st = useStore.getState();
+    const app = st.add('application', { name: 'Linked school', kind: 'school', stage: 'Shortlisted', docs: {} });
+    st.add('opportunity', { title: 'Linked school in my plan', type: 'school', status: 'Planning', applicationId: app.id });
+    const { unmount } = at(`/mind/applications?card=${app.id}`);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByText('Linked school in my plan')).toBeTruthy();
+    unmount();
+  });
+
+  const c = (apps, lors = []) => ({
+    application: Object.fromEntries(apps.map((a) => [a.id, a])),
+    lorRequest: Object.fromEntries(lors.map((l) => [l.id, l])),
+  });
+
+  it('counts the checklist per card, dropping test scores only when neither test is needed', () => {
+    expect(checklistFor({})).toContain('Test scores');
+    expect(checklistFor({ greRequired: 'No', ieltsRequired: 'Not sure yet' })).toContain('Test scores');
+    expect(checklistFor({ greRequired: 'No', ieltsRequired: 'No' })).not.toContain('Test scores');
+    expect(checklistFor({})).toContain('Fee waiver');
+    const p = docProgress({ greRequired: 'No', ieltsRequired: 'No', docs: { CV: true, SOP: true, 'Test scores': true } });
+    expect(p).toEqual({ done: 2, total: 5, pct: 40 });
+  });
+
+  it('sorts by nearest deadline with undated cards last, and filters by intake, kind, stage and country', () => {
+    const data = c([
+      { id: 'a', name: 'A', kind: 'scholarship', stage: 'Researching', intake: '2028', country: 'UK', deadline: '2027-11-01' },
+      { id: 'b', name: 'B', kind: 'programme', stage: 'Shortlisted', intake: '2028', country: 'uk ', deadline: '2027-02-01' },
+      { id: 'd', name: 'D', kind: 'programme', stage: 'Researching', intake: '2028' },
+      { id: 'e', name: 'E', kind: 'programme', stage: 'Researching', intake: '2027', deadline: '2026-12-20' },
+      { id: 'x', name: 'X', stage: 'Researching', intake: '2028', deadline: '2027-01-01', deletedAt: '2026-12-01' },
+    ]);
+    expect(applicationRows(data, { intake: '2028' }).map((r) => r.id)).toEqual(['b', 'a', 'd']);
+    expect(applicationRows(data, { intake: '2028', kind: 'programme' }).map((r) => r.id)).toEqual(['b', 'd']);
+    expect(applicationRows(data, { stage: 'Shortlisted' }).map((r) => r.id)).toEqual(['b']);
+    expect(applicationRows(data, { country: 'UK' }).map((r) => r.id)).toEqual(['b', 'a']);
+    expect(applicationCountries(data)).toEqual(['UK']);
+  });
+
+  it('counts LoRs received against the number the card needs', () => {
+    const data = c([{ id: 'a', lorCount: '3' }], [
+      { id: 'l1', applicationIds: ['a'], received: true },
+      { id: 'l2', applicationIds: ['a'], received: false },
+      { id: 'l3', applicationIds: ['z'], received: true },
+    ]);
+    expect(lorProgress(data, data.application.a)).toEqual({ need: 3, asked: 2, received: 1 });
+  });
+
+  it('a programme moved to Applying brings its country and funding notes to its card', () => {
+    const s = useStore.getState();
+    const p = s.add('programme', { university: 'Test Uni', programmeName: 'MSc Econ', status: 'Applying', country: 'Germany', funding: 'DAAD maybe' });
+    const app = ensureApplication(p);
+    expect(app.country).toBe('Germany');
+    expect(app.funding).toBe('DAAD maybe');
   });
 });

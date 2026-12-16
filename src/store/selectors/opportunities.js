@@ -76,11 +76,41 @@ export function yearPlan(collections) {
     });
 }
 
+// ---------- One home for each thing ----------
+// While an opportunity has an Applications card, the card is the only place for its progress,
+// deadline and checklist. The opportunity keeps its plan (why, tier, steps) and the outcome.
+export const OUTCOMES = ['Accepted', 'Not this time', 'Skipped'];
+const STAGE_STATUS = { Shortlisted: 'Planning', 'Preparing documents': 'Planning', Submitted: 'Applied', Interview: 'Applied', Result: 'Applied' };
+
+/** The live Applications card for an opportunity: linked by id, by the card's opportunityId, or by the same seed. */
+export function cardFor(collections, opp) {
+  const apps = collections.application || {};
+  const byId = opp.applicationId && apps[opp.applicationId];
+  if (byId && isLive(byId)) return byId;
+  return (
+    Object.values(apps).find((a) => isLive(a) && ((a.opportunityId && a.opportunityId === opp.id) || (opp.applicationSeed && a.seedKey === opp.applicationSeed))) || null
+  );
+}
+
+/** An opportunity as she sees it: with a card, its deadline and progress come from the card. */
+export function withCard(collections, opp) {
+  const card = cardFor(collections, opp);
+  if (!card) return opp;
+  const own = opp.status || 'Watching';
+  const status = OUTCOMES.includes(own) ? own : STAGE_STATUS[card.stage] || (OPEN_STATUSES.includes(own) ? own : 'Watching');
+  return { ...opp, deadline: card.deadline || opp.deadline || '', status, card, ownStatus: own };
+}
+
+/** Every live opportunity, each merged with its card. */
+export function opportunityList(collections) {
+  return live(collections.opportunity).map((o) => withCard(collections, o));
+}
+
 export const isShortlisted = (o) => Number.isFinite(Number(o.rank)) && o.rank !== '' && o.rank != null;
 
 /** The ranked shortlist, 1 first. */
 export function shortlist(collections) {
-  return live(collections.opportunity)
+  return opportunityList(collections)
     .filter(isShortlisted)
     .sort((a, b) => Number(a.rank) - Number(b.rank) || String(a.createdAt).localeCompare(String(b.createdAt)));
 }
@@ -97,7 +127,7 @@ export function rerank(list, id, dir) {
 
 /** All opportunities, filtered by type ('' for all), shortlist first, then by next date. */
 export function opportunitiesBy(collections, type = '', today = '') {
-  return live(collections.opportunity)
+  return opportunityList(collections)
     .filter((o) => !type || (o.type || 'other') === type)
     .sort((a, b) => {
       const ra = isShortlisted(a) ? Number(a.rank) : 999;
@@ -125,7 +155,7 @@ export function nextDateFor(collections, opp, today) {
 
 /** Watch-outs still in force: pinned notes she hasn't cleared and whose end date hasn't passed. */
 export function watchOuts(collections, today) {
-  return live(collections.opportunity)
+  return opportunityList(collections)
     .filter((o) => String(o.watchOut || '').trim() && !o.watchOutCleared && (!o.watchOutUntil || o.watchOutUntil >= today))
     .sort((a, b) => String(a.watchOutUntil || '9999').localeCompare(String(b.watchOutUntil || '9999')));
 }
@@ -150,7 +180,7 @@ export function stepDocs(collections, step) {
 
 /** A short summary line for the tab header. */
 export function planSummary(collections, today) {
-  const opps = live(collections.opportunity);
+  const opps = opportunityList(collections);
   const { now } = thisMonth(collections, today);
   return {
     opportunities: opps.length,
@@ -166,7 +196,7 @@ export function planSummary(collections, today) {
  */
 export function opportunityDeadlines(collections, today, withinDays = 14) {
   const out = [];
-  const opps = Object.fromEntries(live(collections.opportunity).map((o) => [o.id, o]));
+  const opps = Object.fromEntries(opportunityList(collections).map((o) => [o.id, o]));
   const push = (id, title, date, source) => {
     const days = daysBetween(today, String(date).slice(0, 10));
     if (days >= 0 && days <= withinDays) out.push({ id, title, days, source, to: '/mind/opportunities' });
@@ -178,7 +208,7 @@ export function opportunityDeadlines(collections, today, withinDays = 14) {
     push(`opportunityStep:${s.id}`, s.text || 'A step', s.date, 'opportunityStep');
   }
   for (const o of Object.values(opps)) {
-    if (!o.deadline || o.applicationId || !OPEN_STATUSES.includes(o.status || 'Watching')) continue;
+    if (!o.deadline || o.card || o.applicationId || !OPEN_STATUSES.includes(o.status || 'Watching')) continue;
     push(`opportunity:${o.id}`, `${o.title || 'An opportunity'}: deadline`, o.deadline, 'opportunity');
   }
   return out;

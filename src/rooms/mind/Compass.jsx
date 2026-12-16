@@ -63,6 +63,8 @@ export function ensureApplication(programme) {
     stage: 'Preparing documents',
     deadline: programme.deadline || '',
     links: programme.link || '',
+    country: programme.country || '',
+    funding: programme.funding || '',
     notes: '',
     docs: {},
     programmeId: programme.id,
