@@ -4,6 +4,7 @@
 export const ROOMS = [
   { id: 'home', path: '/', label: 'Home', icon: 'House', group: 'main', phase: 9 },
   { id: 'today', path: '/today', label: 'Today', icon: 'Sun', group: 'main', phase: 2 },
+  { id: 'calendar', path: '/calendar', label: 'Calendar', icon: 'CalendarDays', group: 'main', phase: 10 },
   { id: 'goals', path: '/goals', label: 'Goals & Habits', icon: 'Target', group: 'main', phase: 2 },
   { id: 'mind', path: '/mind', label: 'Mind & Learning', icon: 'BookOpen', group: 'growth', phase: 5 },
   { id: 'faith', path: '/faith', label: 'Faith', icon: 'Moon', group: 'main', phase: 4 },

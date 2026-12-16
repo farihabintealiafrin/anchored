@@ -2,6 +2,7 @@
 // Worked out from her `reminder` records and settings; nothing here is stored.
 import { dayKey } from '../../lib/dates.js';
 import { prayerTimesFor } from '../../lib/prayerTimes.js';
+import { eventRemindersOn } from './calendar.js';
 
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -82,6 +83,8 @@ export function remindersOn(collections, settings, date = new Date()) {
       kind: 'own',
     });
   }
+  // Calendar events ring before they start, at the times she chose (src/store/selectors/calendar.js).
+  out.push(...eventRemindersOn(collections, date));
   const opts = settings?.reminders || {};
   if (opts.prayers && settings?.prayer) {
     try {

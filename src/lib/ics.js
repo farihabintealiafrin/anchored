@@ -87,3 +87,28 @@ export function buildIcs({ reminders = [], settings = {}, now = new Date(), pray
   lines.push('END:VCALENDAR');
   return `${lines.map(fold).join('\r\n')}\r\n`;
 }
+
+/**
+ * A calendar file for one Anchored event, with an alarm for each reminder she chose.
+ * Her prep notes are left out; only the title, time, place and meeting link go in.
+ */
+export function buildEventIcs(e, { now = new Date(), start, end, allDay = false, offsets = [] } = {}) {
+  const stamp = utc(now);
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Anchored//Calendar//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:event-${e.id}@anchored`, `DTSTAMP:${stamp}`];
+  if (allDay) {
+    const next = new Date(start);
+    next.setDate(next.getDate() + 1);
+    lines.push(`DTSTART;VALUE=DATE:${ymd(start)}`, `DTEND;VALUE=DATE:${ymd(next)}`);
+  } else {
+    lines.push(`DTSTART:${utc(start)}`, `DTEND:${utc(end)}`);
+  }
+  lines.push(`SUMMARY:${escapeIcs(e.title || 'Event')}`);
+  const where = e.location || e.meetingLink;
+  if (where) lines.push(`LOCATION:${escapeIcs(where)}`);
+  if (e.meetingLink) lines.push(`DESCRIPTION:${escapeIcs(`Join: ${e.meetingLink}`)}`);
+  for (const minutes of offsets) {
+    lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapeIcs(e.title || 'Event')}`, `TRIGGER:-PT${minutes}M`, 'END:VALARM');
+  }
+  lines.push('END:VEVENT', 'END:VCALENDAR');
+  return `${lines.map(fold).join('\r\n')}\r\n`;
+}

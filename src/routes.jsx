@@ -9,6 +9,7 @@ import { ROOMS } from './config/rooms.js';
 const BUILT = {
   home: Home,
   today: lazy(() => import('./rooms/today/Today.jsx')),
+  calendar: lazy(() => import('./rooms/calendar/Calendar.jsx')),
   goals: lazy(() => import('./rooms/goals/Goals.jsx')),
   faith: lazy(() => import('./rooms/faith/Faith.jsx')),
   mind: lazy(() => import('./rooms/mind/Mind.jsx')),

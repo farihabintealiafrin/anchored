@@ -56,7 +56,7 @@ export default function Glance() {
   });
   if (!t.mode?.hidePrayers) tiles.push({ to: '/faith', icon: 'Moon', label: 'Prayers', value: `${t.prayers.done} of ${t.prayers.total}`, sub: t.prayers.done ? 'checked in today' : 'Whenever you are ready' });
   else tiles.push({ to: '/faith', icon: 'Moon', label: 'Prayers', value: 'Resting', sub: 'Period Mode. Rest is part of the rhythm.' });
-  if (t.deadlines[0]) tiles.push({ to: '/today', icon: 'CalendarDays', label: 'Coming up', value: t.deadlines[0].title, sub: `${countdownText(t.deadlines[0].days)}${t.deadlines.length > 1 ? ` · and ${t.deadlines.length - 1} more` : ''}` });
+  if (t.deadlines[0]) tiles.push({ to: '/calendar', icon: 'CalendarDays', label: 'Coming up', value: t.deadlines[0].title, sub: `${countdownText(t.deadlines[0].days)}${t.deadlines.length > 1 ? ` · and ${t.deadlines.length - 1} more` : ''}` });
   if (t.dare) tiles.push({ to: '/courage', icon: 'Flame', label: 'Brave thing in progress', value: t.dare.text || 'A dare', sub: 'Whatever happens, trying counts.' });
   if (t.decisionsDue) tiles.push({ to: '/courage/decisions', icon: 'Scale', label: 'Look back', value: `${t.decisionsDue} decision${t.decisionsDue === 1 ? '' : 's'} ready to review`, sub: 'How did it turn out?' });
   if (t.phase) tiles.push({ to: '/body/cycle', icon: 'CalendarHeart', label: 'Cycle', value: `${t.phase} phase`, sub: 'An estimate. Be kind to your body.' });
