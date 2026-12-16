@@ -103,37 +103,101 @@ export function linkedDocs(collections, appId) {
   };
 }
 
-/** Practice scores for one test, by date, one series per section. */
-export function scoreTrend(collections, testPlanId) {
-  const rows = live(collections.practiceScore)
-    .filter((s) => s.testPlanId === testPlanId)
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  const byDate = new Map();
-  for (const r of rows) {
-    const row = byDate.get(r.date) || { date: r.date, label: format(fromKey(r.date), 'd MMM') };
-    row[r.section] = Number(r.score);
-    byDate.set(r.date, row);
-  }
-  return { rows, points: [...byDate.values()] };
+// ---------- Exams (self-serve) ----------
+// An exam is a `testPlan` record: `test` (its name), `examDate`, `targets` (per score part),
+// `notes`, and since version 5 also `scoreFields` (her own parts, e.g. Total, Quant, Verbal,
+// AWA), `status` ('active' | 'archived') and an optional `finalScore`.
+// A mock is a `practiceScore` record: `{ testPlanId, date, source, scores: { part: n }, takeaways }`.
+// Older practice scores were one record per part (`section`, `score`); they are read as part
+// of the mock from the same date, so nothing is rewritten.
+
+/** The score parts of an exam, total first. */
+export function examFields(plan, sections = {}) {
+  const own = Array.isArray(plan?.scoreFields) ? plan.scoreFields.map((f) => String(f).trim()).filter(Boolean) : [];
+  if (own.length) return [...new Set(own)];
+  return sections[plan?.test] || ['Total'];
 }
 
+/** 'active' or 'archived'. An older exam with no status but a real result counts as finished. */
+export function examStatus(plan, collections) {
+  if (plan?.status === 'archived' || plan?.status === 'active') return plan.status;
+  return live(collections?.testResult).some((r) => r.testPlanId === plan?.id) ? 'archived' : 'active';
+}
+
+/** Every mock for one exam, oldest first. Old one-part rows from the same day are grouped into one mock. */
+export function examMocks(collections, testPlanId) {
+  const out = [];
+  const legacy = new Map();
+  for (const r of live(collections.practiceScore)) {
+    if (r.testPlanId !== testPlanId) continue;
+    if (r.scores && typeof r.scores === 'object') {
+      out.push({ id: r.id, date: r.date, source: r.source || '', scores: { ...r.scores }, takeaways: r.takeaways || '', ids: [r.id], createdAt: r.createdAt });
+      continue;
+    }
+    if (!r.section) continue;
+    const key = r.date;
+    const m = legacy.get(key) || { id: `legacy:${key}`, date: r.date, source: '', scores: {}, takeaways: '', ids: [], legacy: true, createdAt: r.createdAt };
+    m.scores[r.section] = Number(r.score);
+    if (r.source && !m.source) m.source = r.source;
+    m.ids.push(r.id);
+    legacy.set(key, m);
+  }
+  return [...out, ...legacy.values()].sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.createdAt).localeCompare(String(b.createdAt)));
+}
+
+/** Chart points (one per mock) and the parts that have any score. */
+export function scoreTrend(collections, testPlanId) {
+  const mocks = examMocks(collections, testPlanId);
+  const points = mocks.map((m) => ({ id: m.id, date: m.date, label: m.date ? format(fromKey(m.date), 'd MMM') : '', source: m.source, ...m.scores }));
+  const parts = [...new Set(mocks.flatMap((m) => Object.keys(m.scores)))];
+  return { mocks, points, parts };
+}
+
+/** The most recent mock score for each part: { part: { score, date } }. */
 export function latestScores(collections, testPlanId) {
   const out = {};
-  for (const r of scoreTrend(collections, testPlanId).rows) out[r.section] = r;
+  for (const m of examMocks(collections, testPlanId)) {
+    for (const [k, v] of Object.entries(m.scores)) if (v !== '' && v != null) out[k] = { score: v, date: m.date };
+  }
   return out;
+}
+
+/** Final score and date for a finished exam: her own final score, else the real result's first part. */
+export function examFinal(plan, collections, sections = {}) {
+  const result = testResults(collections, plan.id)[0];
+  const fields = examFields(plan, sections);
+  let score = plan.finalScore;
+  if (score === '' || score == null) {
+    const scores = result?.scores || {};
+    const key = fields.find((f) => scores[f] != null && scores[f] !== '') || Object.keys(scores)[0];
+    score = key != null ? scores[key] : null;
+  }
+  return { score: score === '' ? null : score ?? null, date: result?.date || plan.examDate || null };
+}
+
+/** Active exams (soonest exam date first) and completed ones (newest first). */
+export function examLists(collections, sections = {}) {
+  const plans = live(collections.testPlan);
+  const active = plans.filter((p) => examStatus(p, collections) === 'active')
+    .sort((a, b) => (a.examDate || '9999').localeCompare(b.examDate || '9999') || byOrder(a, b));
+  const archived = plans.filter((p) => examStatus(p, collections) === 'archived')
+    .map((p) => ({ plan: p, ...examFinal(p, collections, sections) }))
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  return { active, archived };
 }
 
 /** IELTS bands go up in halves, 0 to 9. */
 export const IELTS_BANDS = Array.from({ length: 19 }, (_, i) => i / 2);
-export const scoreStep = (test) => (test === 'IELTS' ? 0.5 : 1);
+export const scoreStep = (test) => (test === 'IELTS' ? 0.5 : test === 'GRE' ? 1 : 'any');
 
-/** Rounds to the nearest step (IELTS: nearest half band). Empty stays empty. */
+/** IELTS rounds to the nearest half band, GRE to whole points; any other exam keeps up to two decimals. Empty stays empty. */
 export function cleanScore(v, test) {
   if (v === '' || v == null) return '';
   const n = Number(v);
   if (!Number.isFinite(n)) return '';
-  const step = scoreStep(test);
-  return Math.round(n / step) * step;
+  if (test === 'IELTS') return Math.round(n * 2) / 2;
+  if (test === 'GRE') return Math.round(n);
+  return Math.round(n * 100) / 100;
 }
 
 /** A target is a number (7) or a range ({ min: 6.5, max: 7 }). */
