@@ -23,6 +23,8 @@ const SOURCES = [
   { c: 'makeProject', kind: 'Thing to make', icon: 'Shapes', title: (r) => r.title, body: (r) => [(r.tags || []).join(' '), r.notes, r.steps].filter(Boolean).join(' '), to: () => '/body/make' },
   { c: 'hifzPiece', kind: 'Memorised piece', icon: 'BookOpen', title: (r) => [r.surah, r.ayahs].filter(Boolean).join(' '), to: () => '/faith/memorise' },
   { c: 'programme', kind: 'Programme', icon: 'Compass', title: (r) => [r.programmeName, r.university].filter(Boolean).join(' · '), to: () => '/mind/compass' },
+  { c: 'opportunity', kind: 'Opportunity', icon: 'Telescope', title: (r) => r.title, body: (r) => [r.why, r.where, r.fit, r.notes, r.watchOut].filter(Boolean).join(' '), to: () => '/mind/opportunities' },
+  { c: 'opportunityStep', kind: 'Plan step', icon: 'ListChecks', title: (r) => r.text, body: (r) => r.notes, to: () => '/mind/opportunities?view=year' },
   { c: 'application', kind: 'Application', icon: 'FileText', title: (r) => r.name, to: () => '/mind/applications' },
   { c: 'debate', kind: 'Talk or idea', icon: 'Mic', title: (r) => r.title || r.motion, body: (r) => r.notes, to: () => '/mind/ideas' },
   { c: 'dare', kind: 'Dare', icon: 'Flame', title: (r) => r.text, body: (r) => [r.happened, r.learned].filter(Boolean).join(' '), to: () => '/courage' },
