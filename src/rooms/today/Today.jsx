@@ -18,6 +18,7 @@ import EveningView from './EveningView.jsx';
 import NoteFromPastMe from './NoteFromPastMe.jsx';
 import { useTodayMode, useClockOut } from '../../store/useDerived.js';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
+import { WeekPlanCard } from '../mind/PlanTools.jsx';
 
 const TABS = [
   { to: '/today', label: 'My day', end: true },
@@ -41,6 +42,7 @@ function MyDay() {
         </Card>
       </div>
       <PlanBoard />
+      <WeekPlanCard compact />
       <FocusCard />
       <FaithStrip />
       <OneGoodThing />

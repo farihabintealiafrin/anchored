@@ -9,7 +9,7 @@ export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const PRAYER_LABEL = { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
 
 /** Where a reminder about something takes her when she taps it. */
-export const ABOUT_ROUTES = { habit: '/goals/habits', course: '/mind/courses', task: '/today', faith: '/faith', none: '/' };
+export const ABOUT_ROUTES = { habit: '/goals/habits', course: '/mind/courses', opportunity: '/mind/opportunities', task: '/today', faith: '/faith', none: '/' };
 
 /** Quick ideas she can add with one tap (and then change). */
 export const REMINDER_IDEAS = [

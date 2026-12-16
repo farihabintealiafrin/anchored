@@ -43,6 +43,7 @@ export const SOURCE_INFO = {
   lifeDirection: { label: 'Life directions', to: '/courage/directions', category: 'Personal' },
   mentor: { label: 'Mentors', to: '/mind/mentors', category: 'Meeting' },
   opportunity: { label: 'Opportunities', to: '/mind/opportunities', category: 'Deadline' },
+  opportunityStep: { label: 'Opportunities', to: '/mind/opportunities', category: 'Personal' },
 };
 
 const at = (key, hhmm) => {
@@ -189,7 +190,7 @@ export function itemsByDay(collections, from, to) {
   for (const d of upcomingDeadlines(collections, from, span)) {
     if (d.source === 'event') continue;
     const info = SOURCE_INFO[d.source] || { label: 'Elsewhere in Anchored', to: '/', category: 'Deadline' };
-    add(shiftKey(from, d.days), { kind: 'linked', id: d.id, title: d.title, category: info.category, from: info.label, to: info.to });
+    add(shiftKey(from, d.days), { kind: 'linked', id: d.id, title: d.title, category: info.category, from: info.label, to: d.to || info.to });
   }
   for (const list of Object.values(map)) {
     list.sort((a, b) => (a.event && !isAllDay(a.event) ? eventStart(a.event).getTime() : 0) - (b.event && !isAllDay(b.event) ? eventStart(b.event).getTime() : 0));

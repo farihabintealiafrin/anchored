@@ -8,9 +8,11 @@ import Courses from './Courses.jsx';
 import Debates from './Debates.jsx';
 import Bookshelf from './Bookshelf.jsx';
 import News from './News.jsx';
+import Opportunities from './Opportunities.jsx';
 
 const TABS = [
   { to: '/mind', label: 'Prep & tests', end: true },
+  { to: '/mind/opportunities', label: 'Opportunities' },
   { to: '/mind/applications', label: 'Applications' },
   { to: '/mind/compass', label: "Master's Compass" },
   { to: '/mind/courses', label: 'Courses' },
@@ -26,6 +28,7 @@ export default function Mind() {
       <Tabs tabs={TABS} />
       <Routes>
         <Route index element={<Prep />} />
+        <Route path="opportunities" element={<Opportunities />} />
         <Route path="applications" element={<Pipeline />} />
         <Route path="compass" element={<Compass />} />
         <Route path="courses" element={<Courses />} />
