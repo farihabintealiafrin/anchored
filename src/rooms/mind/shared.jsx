@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import Modal from '../../components/ui/Modal.jsx';
 import RecordForm from '../../components/ui/RecordForm.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { useCollections, useToday } from '../../store/useDerived.js';
 import { useSettings } from '../../store/hooks.js';
 import { useStore } from '../../store/index.js';
@@ -22,7 +23,18 @@ export function useLive(collections, name, sort) {
   }, [collections, name, sort]);
 }
 
-export function SectionTitle({ icon, children, sub, action }) {
+/**
+ * A card's heading. It folds the rest of its card away when tapped (remembered on this
+ * device), so long pages stay short. `fold={false}` keeps it a plain heading; `summary`
+ * shows while folded; `foldName` keeps a changing title remembered under one name.
+ */
+export function SectionTitle({ icon, children, sub, action, fold = true, summary, foldName, defaultOpen = true }) {
+  if (fold)
+    return (
+      <FoldHeading name={foldName} icon={icon} sub={sub} summary={summary} action={action} defaultOpen={defaultOpen}>
+        {children}
+      </FoldHeading>
+    );
   return (
     <div className="mb-3 flex flex-wrap items-start gap-2">
       <div className="min-w-[13rem] flex-1">

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import Fuse from 'fuse.js';
 import Card from '../../components/ui/Card.jsx';
 import Fold from '../../components/ui/Fold.jsx';
@@ -141,7 +142,9 @@ export default function GoalsBoard() {
           if (!list.length) return null;
           return (
             <section key={area} className="mb-5 flex break-inside-avoid flex-col gap-4">
-              <h3 className="text-sm uppercase tracking-widest text-[color:var(--shell-muted)]">{area}</h3>
+              <FoldHeading as="h3" name={`Goal area ${area}`} className="text-sm uppercase tracking-widest text-[color:var(--shell-muted)]" wrapClass="">
+                {area}
+              </FoldHeading>
               {list.map((g) => (
                 <GoalCard key={g.id} goal={g} />
               ))}
@@ -150,7 +153,7 @@ export default function GoalsBoard() {
         })}
       </div>
       <Card>
-        <h2 className="font-heading text-2xl">What Changed & Why (overall)</h2>
+        <FoldHeading wrapClass="">What Changed & Why (overall)</FoldHeading>
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           <ChangeLogForm />
           <ul className="flex flex-col gap-2">

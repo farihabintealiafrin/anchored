@@ -89,6 +89,8 @@ const piece = (fields, selfName) => {
     themes: fields.themes || [],
     private: !!fields.private,
     era: fields.era || '',
+    time: fields.time || '',
+    mood: fields.mood ? String(fields.mood) : '',
     ...guess,
   };
 };
@@ -170,13 +172,13 @@ export function piecesToEntries(pieces, today) {
       date: p.date || today,
       // A guessed date is kept, but marked so the app shows it as estimated until she sets it.
       dateGuessed: !p.date || !!p.dateGuessed,
-      time: '',
+      time: p.time || '',
       title: p.title.trim(),
       body: p.body.trim(),
       source: p.source,
       era: p.era || '',
       themes: p.themes || [],
-      mood: '',
+      mood: p.mood || '',
       private: !!p.private,
       type: p.type,
       to: p.type === 'letter' ? p.to : [],

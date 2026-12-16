@@ -1,3 +1,4 @@
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { useState } from 'react';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -30,7 +31,7 @@ export default function FocusCard() {
 
   return (
     <Card>
-      <h2 className="font-heading text-2xl">Focus timer</h2>
+      <FoldHeading wrapClass="">Focus timer</FoldHeading>
       <p className="mb-3 text-sm text-muted">Minutes go to the task, habit, course, book or Quran log you choose.</p>
       <div className="flex flex-wrap items-end gap-3">
         <Field label="For">

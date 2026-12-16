@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -17,7 +18,7 @@ function Identity() {
   const s = useStore.getState();
   return (
     <Card>
-      <h2 className="font-heading text-2xl">I am someone who…</h2>
+      <FoldHeading wrapClass="">I am someone who…</FoldHeading>
       <p className="mb-3 text-sm text-muted">Every check-in is a vote for the person you're becoming.</p>
       <ul className="grid gap-3 md:grid-cols-2">
         {items.map((i) => (
@@ -72,7 +73,7 @@ export default function AtomicHabits() {
   return (
     <div className="flex flex-col gap-5">
       <Card>
-        <h2 className="font-heading text-2xl">The 1% compounding</h2>
+        <FoldHeading wrapClass="">The 1% compounding</FoldHeading>
         <p className="font-heading text-4xl text-accent">1.01³⁶⁵ ≈ 37.78×</p>
         <p className="mt-1 text-sm text-muted">One percent better each day adds up. Your own line follows your real check-ins: rest days and excused days leave it steady.</p>
         <div className="mt-3">
@@ -96,7 +97,7 @@ export default function AtomicHabits() {
       </Card>
       <Identity />
       <Card>
-        <h2 className="font-heading text-2xl">The four laws</h2>
+        <FoldHeading wrapClass="">The four laws</FoldHeading>
         <ul className="mt-2 grid gap-2 md:grid-cols-2">
           <li className="rounded-xl bg-surface-2 p-3"><strong>Make it obvious</strong>: a clear cue (“After Fajr, I will…”).</li>
           <li className="rounded-xl bg-surface-2 p-3"><strong>Make it attractive</strong>: bundle it with something you love.</li>

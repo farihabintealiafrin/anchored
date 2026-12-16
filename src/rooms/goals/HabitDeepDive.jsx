@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { useSearchParams } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import Card from '../../components/ui/Card.jsx';
@@ -101,13 +102,13 @@ export default function HabitDeepDive() {
         <Stat label="Best time" value={data.time || '—'} />
       </div>
       <Card>
-        <h2 className="font-heading text-2xl">The last year</h2>
+        <FoldHeading wrapClass="">The last year</FoldHeading>
         <div className="mt-3">
           <Heatmap levels={data.levels} color={habit.color} label={`${habit.name} over the last year`} />
         </div>
       </Card>
       <Card>
-        <h2 className="font-heading text-2xl">Month by month</h2>
+        <FoldHeading wrapClass="">Month by month</FoldHeading>
         <div className="mt-3 h-56">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data.monthly}>
@@ -121,7 +122,7 @@ export default function HabitDeepDive() {
         </div>
       </Card>
       <Card>
-        <h2 className="font-heading text-2xl">Notes</h2>
+        <FoldHeading name="Habit notes" wrapClass="">Notes</FoldHeading>
         <form className="mt-2 flex gap-2" onSubmit={saveNote}>
           <input className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} placeholder="A note for today" aria-label="Note for today" />
           <Button type="submit" variant="soft">

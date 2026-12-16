@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { Link } from 'react-router-dom';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -82,7 +83,7 @@ export default function HabitsPage() {
         {!habits.length && <p className="text-muted">No habits yet. Start with one tiny one.</p>}
       </Card>
       <Card>
-        <h2 className="font-heading text-2xl">Little patterns</h2>
+        <FoldHeading wrapClass="">Little patterns</FoldHeading>
         {curious.length ? (
           <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
             {curious.map((c) => (
