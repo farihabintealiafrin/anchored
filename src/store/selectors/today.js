@@ -1,6 +1,7 @@
 // Today-room selectors.
 import { isLive } from '../records.js';
 import { daysBetween } from '../../lib/days.js';
+import { opportunityDeadlines } from './opportunities.js';
 
 export const QUADRANTS = [
   { id: 'doFirst', label: 'Do First', hint: 'Urgent and important: an exam date, an application deadline.' },
@@ -16,7 +17,8 @@ export const LISTS = [
 ];
 
 /**
- * Deadlines 14 days away or less: applications, Master's Compass programmes and exam dates.
+ * Deadlines 14 days away or less: applications, Master's Compass programmes, exam dates,
+ * and Opportunities steps and deadlines.
  * They show in Do First automatically (no task copy is stored). A programme that already
  * has a pipeline card shows once, through its card.
  */
@@ -35,6 +37,7 @@ export function upcomingDeadlines(collections, today, withinDays = 14) {
   for (const r of live('decision')) if (!r.turnedOut && !r.actual) push(`decision:${r.id}`, `Look back on: ${r.title || 'a decision'}`, r.reviewOn, 'decision');
   for (const r of live('lifeDirection')) if (!['Chosen', 'Set aside'].includes(r.status)) push(`lifeDirection:${r.id}`, `Decide: ${r.title || 'a direction'}`, r.decideBy, 'lifeDirection');
   for (const r of live('mentor')) if (!r.archived) push(`mentor:${r.id}`, `Follow up with ${r.name || 'a mentor'}`, r.nextFollowup, 'mentor');
+  out.push(...opportunityDeadlines(collections, today, withinDays));
   return out.sort((a, b) => a.days - b.days);
 }
 

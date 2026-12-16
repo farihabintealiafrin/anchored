@@ -44,6 +44,15 @@ export const DEFAULT_SETTINGS = {
     lens: {}, // sourceId → 'aligned' | 'neutral' | 'challenging' | 'off' (unset = neutral)
     perDay: 5, // about 3 from her usual lens, 1 neutral, 1 another view
   },
+  plan: {
+    links: { folder: '', doc: '', sheet: '' }, // her own Drive links (Opportunities), never in the repo
+    focusDays: [0, 1, 2, 3, 4], // daytime days free for plan steps (evenings and weekends are classes)
+    classDays: [],
+    perWeek: 6, // plan steps in a week; Tier 1 always goes first
+    pausedTiers: [], // tiers resting for now (the burnout rule); Tier 1 never rests
+    quiet: [], // her own quiet periods { id, name, from, to, kind }
+    calendarQuiet: true, // Ramadan, Eid, Ashura and Pohela Boishakh keep the plan light
+  },
   reminders: {
     notify: false, // she turns on phone/computer notifications herself, per device permission
     prayers: false, // a gentle note before each of the five prayers
