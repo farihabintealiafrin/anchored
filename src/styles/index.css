@@ -453,3 +453,12 @@ html[data-theme='lightsout'] img {
 [data-folded='true'] > :not([data-fold-head]) {
   display: none !important;
 }
+
+/* ---------- Tab rows without a scrollbar ---------- */
+/* The row still scrolls by touch; the ‹ › buttons in Tabs.jsx do it with a tap or a click. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -137,7 +137,7 @@ describe('several pieces a day, and all my writing in one place', () => {
 
   it('shows everything on the All my writing tab, with the Private Journal locked away', () => {
     at('/heart/archive');
-    expect(screen.getByRole('heading', { name: /All my writing/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /All my writing/i })).toBeTruthy();
     expect(screen.getByText('Patience')).toBeTruthy();
     expect(screen.getByText('For Amma')).toBeTruthy();
     expect(screen.getByText(/Unlock the Private Journal/)).toBeTruthy();
@@ -167,7 +167,7 @@ describe('fold-away sections', () => {
         <p>Inside</p>
       </Fold>
     );
-    const btn = screen.getByRole('button', { name: /Long list/ });
+    const btn = screen.getByRole('button', { name: /Long list/i });
     expect(btn.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(btn);
     expect(screen.queryByText('Inside')).toBeNull();

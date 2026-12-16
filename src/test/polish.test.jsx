@@ -156,9 +156,9 @@ describe('Home', () => {
         <Home />
       </MemoryRouter>
     );
-    expect(screen.getByText('Today, across your rooms')).toBeTruthy();
-    expect(screen.getByText('This week so far')).toBeTruthy();
-    expect(screen.getByText(/Little things I’ve noticed/)).toBeTruthy();
+    expect(screen.getByText('Today, Across Your Rooms')).toBeTruthy();
+    expect(screen.getByText('This Week So Far')).toBeTruthy();
+    expect(screen.getByText(/Little things I’ve noticed/i)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/failed|streak lost/i);
     clearSampleData();
   });

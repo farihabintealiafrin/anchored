@@ -5,6 +5,7 @@ import { useCollections, useToday, useTodayMode } from '../../store/useDerived.j
 import { useNow } from '../../hooks/useNow.js';
 import { prayerTimesFor } from '../../lib/prayerTimes.js';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
+import { headingText } from '../../lib/titleCase.js';
 import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { VERIFY_NOTE } from '../../data/seed/duas.js';
 
@@ -49,7 +50,7 @@ export function SectionTitle({ icon, children, sub, fold = true, summary, foldNa
     <div className="mb-3">
       <h2 className="flex items-center gap-2 font-heading text-2xl">
         {icon && <Icon name={icon} size={20} className="text-accent" />}
-        {children}
+        {headingText(children)}
       </h2>
       {sub && <p className="text-sm text-muted">{sub}</p>}
     </div>

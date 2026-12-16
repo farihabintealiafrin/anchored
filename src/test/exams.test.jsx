@@ -107,7 +107,7 @@ describe('exam tracker screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Archive MITx DEDP' }));
     expect(live('testPlan').find((p) => p.id === plan.id).status).toBe('archived');
     expect(screen.queryByRole('button', { name: 'Archive MITx DEDP' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Completed exams/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Completed exams/i }));
     expect(screen.getByText('MITx DEDP')).toBeTruthy();
     unmount();
   });
@@ -122,7 +122,7 @@ describe('exam tracker screen', () => {
     expect(archived.find((x) => x.plan.id === ielts.id)).toMatchObject({ score: 8, date: '2026-11-20' });
 
     const { unmount } = at('/mind');
-    const fold = screen.getByRole('button', { name: /Completed exams/ });
+    const fold = screen.getByRole('button', { name: /Completed exams/i });
     if (fold.getAttribute('aria-expanded') !== 'true') fireEvent.click(fold);
     const row = screen.getByText('IELTS').closest('li');
     expect(within(row).getByText('8.0')).toBeTruthy();

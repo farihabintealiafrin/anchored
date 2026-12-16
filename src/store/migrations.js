@@ -85,6 +85,24 @@ export const MIGRATIONS = {
     for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
     return out;
   },
+  // Version 8 (December 2026): headings read in Title Case. The seeded prep launcher
+  // "GRE Prep app" becomes "GRE Prep App", but only if it still has the exact seeded name;
+  // a name she typed herself is never touched. Nothing else changes.
+  8: (collections) => {
+    const out = { ...collections };
+    for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
+    const apps = out.prepApp || {};
+    let changed = false;
+    const next = {};
+    for (const [id, r] of Object.entries(apps)) {
+      if (r && r.seedKey === 'gre' && r.name === 'GRE Prep app') {
+        next[id] = { ...r, name: 'GRE Prep App' };
+        changed = true;
+      } else next[id] = r;
+    }
+    if (changed) out.prepApp = next;
+    return out;
+  },
 };
 
 const RECIPE_FILL = Object.fromEntries(RECIPES.map((r) => [r.seedKey, r]));

@@ -338,7 +338,7 @@ function RecipeDetail({ r, weekStart, onEdit, onClose }) {
           )}
         </section>
         <section>
-          <h3 className="mb-1 font-heading text-xl">How to make it</h3>
+          <h3 className="mb-1 font-heading text-xl">How to Make It</h3>
           {steps.length ? (
             <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm leading-relaxed">
               {steps.map((st, n) => (

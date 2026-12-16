@@ -257,7 +257,7 @@ function Sanctuary({ onClose }) {
 
             {section === 'voice' && (
               <>
-                <h2 className="mb-3 self-start font-heading text-2xl">A slow voice</h2>
+                <h2 className="mb-3 self-start font-heading text-2xl">A Slow Voice</h2>
                 <div className="w-full">
                   <SlowVoice readText={quote?.text} />
                 </div>

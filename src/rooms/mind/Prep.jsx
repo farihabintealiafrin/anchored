@@ -518,7 +518,7 @@ export default function Prep() {
     <div className="flex flex-col gap-4">
       <Launchers />
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="flex-1 font-heading text-2xl text-[color:var(--shell-text)]">My exams</h2>
+        <h2 className="flex-1 font-heading text-2xl text-[color:var(--shell-text)]">My Exams</h2>
         <Button onClick={() => setAdding(true)}>
           <Icon name="Plus" size={16} /> Add exam
         </Button>

@@ -158,7 +158,7 @@ describe('recipes', () => {
     // The library is compact; tapping a card opens its ingredients and steps.
     fireEvent.change(screen.getByLabelText('What are you in the mood for?'), { target: { value: 'Drinks' } });
     fireEvent.click(screen.getAllByRole('button', { name: /Spearmint & ginger tea/ }).find((b) => !b.getAttribute('aria-label')));
-    expect(screen.getByText('How to make it')).toBeTruthy();
+    expect(screen.getByText('How to Make It')).toBeTruthy();
     expect(screen.getByText(/Bring 500 ml water to a boil/)).toBeTruthy();
     unmount();
   });
@@ -184,7 +184,7 @@ describe('IELTS', () => {
     useStore.getState().update('testPlan', plan.id, { targets: { Overall: { min: 6.5, max: 7 } } });
     const { unmount } = at('/mind', <Mind />, '/mind/*');
     // With a real result it sits in Completed exams; its details still show score and target.
-    fireEvent.click(screen.getByRole('button', { name: /Completed exams/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Completed exams/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Details' }));
     expect(screen.getByText('/ target 6.5–7', { exact: false })).toBeTruthy();
     expect(screen.getAllByText('real · target reached', { exact: false }).length).toBeGreaterThan(0);

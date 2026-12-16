@@ -37,7 +37,7 @@ describe('rooms render from the one store', () => {
     expect(screen.getByText('Period / Low-Energy Day')).toBeTruthy();
     expect(screen.queryByText('Eisenhower Matrix')).toBeNull();
     expect(screen.getAllByText('Reading').length).toBeGreaterThan(0);
-    expect(screen.getByRole('link', { name: 'Priorities & rewards' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Priorities & Rewards' })).toBeTruthy();
     unmount();
     window.location.hash = '#/focus';
     wrap(<Today />);
@@ -69,6 +69,6 @@ describe('rooms render from the one store', () => {
   it('Goals board shows example goals by area', () => {
     wrap(<Goals />);
     expect(screen.getAllByText(/edit me/).length).toBeGreaterThan(0);
-    expect(screen.getByText('Learn to do · Learn to NOT do')).toBeTruthy();
+    expect(screen.getByText('Learn to Do · Learn to NOT Do')).toBeTruthy();
   });
 });

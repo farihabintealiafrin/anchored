@@ -39,7 +39,7 @@ const at = (path) =>
 describe('Mind & Learning templates', () => {
   it('seeds launchers with empty links, and placeholders with no invented facts', () => {
     const apps = live('prepApp').map((a) => a.name);
-    expect(apps).toEqual(expect.arrayContaining(['IELTS Writing Studio', 'GRE Prep app', 'Claude Projects']));
+    expect(apps).toEqual(expect.arrayContaining(['IELTS Writing Studio', 'GRE Prep App', 'Claude Projects']));
     expect(live('prepApp').every((a) => a.url === '')).toBe(true);
     const progs = live('programme');
     expect(progs).toHaveLength(7);

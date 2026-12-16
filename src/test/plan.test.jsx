@@ -108,7 +108,7 @@ describe('tiers and the week plan', () => {
         <WeekPlanCard compact />
       </MemoryRouter>
     );
-    expect(screen.getByText("This week's plan")).toBeTruthy();
+    expect(screen.getByText("This Week's Plan")).toBeTruthy();
     expect(/\p{Extended_Pictographic}/u.test(container.textContent)).toBe(false);
   });
 });

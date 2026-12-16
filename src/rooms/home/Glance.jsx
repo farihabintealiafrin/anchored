@@ -77,7 +77,7 @@ export default function Glance() {
       <Card>
         <h2 className="flex flex-wrap items-center gap-2 font-heading text-2xl">
           <Icon name="Compass" size={20} className="text-accent" />
-          Today, across your rooms
+          Today, Across Your Rooms
           {t.mode && <span className="text-sm font-normal text-muted">· {t.mode.icon} {t.mode.name}</span>}
         </h2>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -90,7 +90,7 @@ export default function Glance() {
         <Card>
           <h2 className="flex items-center gap-2 font-heading text-2xl">
             <Icon name="Leaf" size={20} className="text-accent" />
-            This week so far
+            This Week So Far
           </h2>
           <p className="text-sm text-muted">Since Monday, {format(parseISO(w.from), 'd MMM')}.</p>
           <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -105,7 +105,7 @@ export default function Glance() {
         <Card>
           <h2 className="flex items-center gap-2 font-heading text-2xl">
             <Icon name="Lightbulb" size={20} className="text-accent" />
-            Little things I’ve noticed
+            Little Things I’ve Noticed
           </h2>
           {notes.length ? (
             <ul className="mt-3 flex flex-col gap-2">
@@ -125,7 +125,7 @@ export default function Glance() {
         <Card>
           <h2 className="flex items-center gap-2 font-heading text-2xl">
             <Icon name="History" size={20} className="text-accent" />
-            On this day
+            On This Day
           </h2>
           <ul className="mt-3 flex flex-col gap-2">
             {memories.map((m) => (
