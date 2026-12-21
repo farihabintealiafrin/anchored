@@ -33,8 +33,9 @@ const deadlineSort = (a, b) => {
 };
 
 /** Cards for the table: one intake ('' for all), filtered, nearest deadline first (no date last). */
-export function applicationRows(collections, { intake = '', kind = '', stage = '', country = '' } = {}, today = '') {
+export function applicationRows(collections, { intake = '', kind = '', stage = '', country = '', archived = false } = {}, today = '') {
   return live(collections.application)
+    .filter((a) => !!a.archived === archived)
     .filter((a) => !intake || intakeOf(a, today) === intake)
     .filter((a) => !kind || (a.kind || 'programme') === kind)
     .filter((a) => !stage || (PIPELINE.includes(a.stage) ? a.stage : 'Researching') === stage)
@@ -109,6 +110,7 @@ export function intakeOptions(collections, today) {
 export function pipelineColumns(collections, intake = '', today = '') {
   const cols = Object.fromEntries(PIPELINE.map((s) => [s, []]));
   for (const a of live(collections.application).sort(deadlineSort)) {
+    if (a.archived) continue;
     if (intake && intakeOf(a, today) !== intake) continue;
     (cols[a.stage] || cols.Researching).push(a);
   }
@@ -117,7 +119,7 @@ export function pipelineColumns(collections, intake = '', today = '') {
 
 /** The master document list, grouped, with how many open application cards still need each one. */
 export function masterDocs(collections) {
-  const apps = live(collections.application).filter((a) => a.stage !== 'Result');
+  const apps = live(collections.application).filter((a) => a.stage !== 'Result' && !a.archived);
   const docs = live(collections.masterDoc).sort(byOrder);
   return {
     docs: docs.map((d) => ({ ...d, openIn: d.appKey ? apps.filter((a) => !a.docs?.[d.appKey]).length : 0 })),

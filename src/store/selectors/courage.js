@@ -146,3 +146,36 @@ export function decisionFromProgrammes(collections, programmes, weights, { title
   );
   return { title, date: today, options, criteria: [...valueCriteria(valuesRanked(collections)), ...compass], scores, from: 'compass' };
 }
+
+// ---------- Umbrella Check (Decision Desk) ----------
+// Three quick questions for a favour, plan or commitment, and her yes/no. Patterns are worked out
+// from the saved checks each time; never stored.
+export const UMBRELLA_QUESTIONS = [
+  { key: 'umbrella', label: 'Am I giving away my umbrella here?', yes: 'Yes, I am', no: 'No' },
+  { key: 'want', label: 'Do I genuinely want to be around these people, or do this, right now?', yes: 'Yes', no: 'Not really' },
+  { key: 'peace', label: 'Will saying yes protect or drain my peace this week?', yes: 'Protect', no: 'Drain' },
+];
+
+/** The gentle suggestion from the three answers (she still decides). */
+export function umbrellaHint(a = {}) {
+  const warnings = (a.umbrella === 'yes') + (a.want === 'no') + (a.peace === 'no');
+  if (warnings >= 2) return 'This looks like a kind no.';
+  if (warnings === 1) return 'Maybe a smaller yes, or a "not this week".';
+  return 'This sounds like a yes that fits you.';
+}
+
+export function umbrellaPattern(collections, last = 10) {
+  const list = Object.values(collections.umbrellaCheck || {})
+    .filter((r) => !r.deletedAt)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt).localeCompare(String(a.createdAt)));
+  const recent = list.slice(0, last);
+  return {
+    list,
+    total: list.length,
+    recent: recent.length,
+    drains: recent.filter((r) => r.peace === 'no').length,
+    umbrellas: recent.filter((r) => r.umbrella === 'yes').length,
+    saidNo: recent.filter((r) => r.verdict === 'no').length,
+    yesDespiteDrain: recent.filter((r) => r.verdict === 'yes' && r.peace === 'no').length,
+  };
+}

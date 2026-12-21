@@ -39,4 +39,16 @@ describe('migrations', () => {
     expect(collections.prepApp.i).toEqual(other);
     expect(migrate({ prepApp: { h: hers } }, 7, 8).collections.prepApp.h).toEqual(hers);
   });
+
+  it('version 9 only adds the new collections and leaves every record as it was', () => {
+    const app = { id: 'a', name: 'MSc', stage: 'Result' };
+    const note = { id: 'n', kind: 'topic', title: 'Development' };
+    const { collections, version } = migrate({ application: { a: app }, researchNote: { n: note } }, 8, 9);
+    expect(version).toBe(9);
+    expect(collections.application.a).toEqual(app);
+    expect(collections.researchNote.n).toEqual(note);
+    expect(collections.researchProject).toEqual({});
+    expect(collections.swimSession).toEqual({});
+    expect(collections.umbrellaCheck).toEqual({});
+  });
 });

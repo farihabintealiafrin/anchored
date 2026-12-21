@@ -132,6 +132,7 @@ export const WRITING_TYPES = [
   { id: 'journal', label: 'Journal' },
   { id: 'reflection', label: 'Reflections' },
   { id: 'rambling', label: 'Ramblings' },
+  { id: 'checkin', label: 'Check-ins' },
   { id: 'letter', label: 'Letters' },
   { id: 'faith', label: 'Faith reflections' },
   { id: 'note', label: 'Notes from past me' },
@@ -163,10 +164,11 @@ export function allWriting(collections, today, privateEntries = null) {
   const push = (x) => out.push({ tags: [], images: [], private: false, ...x, time: x.time || '', date: x.date || '' });
   for (const e of live(collections.archiveEntry)) {
     if (e.private) continue;
-    push({ key: `archiveEntry:${e.id}`, collection: 'archiveEntry', id: e.id, type: 'journal', date: e.date, time: e.time || hhmm(e.createdAt), title: e.title, body: e.body, rich: e.rich, tags: uniq(e.themes || []), images: e.images || [], dateGuessed: !!e.dateGuessed, source: e.source, era: e.era, thenNow: e.thenNow || [], to: '/heart/archive' });
+    push({ key: `archiveEntry:${e.id}`, collection: 'archiveEntry', id: e.id, type: 'journal', date: e.date, time: e.time || hhmm(e.createdAt), title: e.title, body: e.body, rich: e.rich, tags: uniq(e.themes || []), images: e.images || [], dateGuessed: !!e.dateGuessed, source: e.source, era: e.era, thenNow: e.thenNow || [], processLater: !!e.processLater, to: '/heart/archive' });
   }
   for (const r of live(collections.reflection)) {
-    push({ key: `reflection:${r.id}`, collection: 'reflection', id: r.id, type: r.kind === 'rambling' ? 'rambling' : 'reflection', date: r.date || dayOf(r.createdAt), time: hhmm(r.createdAt), title: r.title || r.prompt || '', body: r.body, rich: r.rich, tags: uniq(r.tags || []), to: '/heart/reflections' });
+    const type = r.kind === 'rambling' ? 'rambling' : r.kind === 'checkin' ? 'checkin' : 'reflection';
+    push({ key: `reflection:${r.id}`, collection: 'reflection', id: r.id, type, date: r.date || dayOf(r.createdAt), time: hhmm(r.createdAt), title: r.title || r.prompt || '', body: r.body, rich: r.rich, tags: uniq(r.tags || []), reaction: r.reaction || '', processLater: !!r.processLater, to: '/heart/reflections' });
   }
   for (const l of live(collections.letter)) {
     const sealed = isSealed(l, today);
@@ -229,3 +231,14 @@ export function writingCounts(items) {
   for (const x of items) out[x.type] = (out[x.type] || 0) + 1;
   return out;
 }
+
+/** Pieces she pinned to come back to (or quick stubs), oldest first: the "Process Later" drawer. */
+export function processLaterList(collections) {
+  const out = [];
+  for (const e of live(collections.archiveEntry)) if (e.processLater && !e.private) out.push({ collection: 'archiveEntry', id: e.id, date: e.date || dayOf(e.createdAt), title: e.title || '', body: e.body || '' });
+  for (const r of live(collections.reflection)) if (r.processLater) out.push({ collection: 'reflection', id: r.id, date: r.date || dayOf(r.createdAt), title: r.title || r.prompt || '', body: r.body || '' });
+  return out.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+}
+
+/** The 1-tap reactions (inspired by the Thyself habit): one word, one or two sentences, done. */
+export const REACTIONS = ['Calm', 'Tired', 'Exhausted', 'Foggy', 'Grateful', 'Saddened', 'Hopeful', 'Speechless'];

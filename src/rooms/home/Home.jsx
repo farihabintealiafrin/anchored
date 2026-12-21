@@ -7,6 +7,10 @@ import { useUi } from '../../components/shell/uiStore.js';
 import { useStore } from '../../store/index.js';
 import { TAGLINE } from '../../config/app.js';
 import Glance from './Glance.jsx';
+import { LowBatteryToggle, LowBatteryView, useLowBattery } from '../today/LowBattery.jsx';
+import WeeklyReset from './WeeklyReset.jsx';
+import MonthPlan from '../today/PlanAhead.jsx';
+import ProofOfProgress from './ProofOfProgress.jsx';
 
 /** The home summary: today across every room, this week, and gentle cross-room insights. */
 export default function Home() {
@@ -16,6 +20,7 @@ export default function Home() {
   const parked = tasks.filter((t) => t.list === 'parking');
   const { open } = useUi();
   const { update, remove } = useStore.getState();
+  const lowBattery = useLowBattery();
 
   return (
     <div className="flex flex-col gap-6">
@@ -23,13 +28,19 @@ export default function Home() {
         <RoomHeading icon="House">Home</RoomHeading>
         <p className="text-[color:var(--shell-muted)]">{TAGLINE}</p>
       </div>
+      <LowBatteryToggle />
+      {lowBattery && <LowBatteryView />}
+      {lowBattery && <ProofOfProgress compact />}
       {!settings.name && (
         <Card>
           <p className="font-heading text-2xl">Welcome. This is your quiet place.</p>
           <p className="mt-1 text-muted">Add your name in Settings and the greeting will know you.</p>
         </Card>
       )}
-      <Glance />
+      {!lowBattery && <Glance />}
+      {!lowBattery && <WeeklyReset />}
+      {!lowBattery && <MonthPlan />}
+      {!lowBattery && (
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <h2 className="font-heading text-2xl">For Today</h2>
@@ -71,6 +82,8 @@ export default function Home() {
           )}
         </Card>
       </div>
+      )}
+      {!lowBattery && <ProofOfProgress />}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import TagInput from '../../components/ui/TagInput.jsx';
 import { useStore } from '../../store/index.js';
 import { useVault, saveVaultEntry } from '../../store/vault.js';
 import { daysBetween } from '../../lib/days.js';
+import ReactionCheckIn from './ReactionCheckIn.jsx';
 import { REFLECTION_PROMPTS, RAMBLING_TAGS } from '../../data/seed/heart.js';
 import { words } from '../../store/selectors/heart.js';
 import { useMind, useLive, SectionTitle, IconButton, EditSheet, chip } from '../mind/shared.jsx';
@@ -19,7 +20,7 @@ import { scrubAndRemove } from './Letters.jsx';
 const fields = [
   { key: 'title', label: 'Title (optional)', wide: true },
   { key: 'date', label: 'Date', type: 'date' },
-  { key: 'kind', label: 'Kind', type: 'select', options: [{ value: 'reflection', label: 'Reflection' }, { value: 'rambling', label: 'Rambling (essay or opinion)' }] },
+  { key: 'kind', label: 'Kind', type: 'select', options: [{ value: 'reflection', label: 'Reflection' }, { value: 'rambling', label: 'Rambling (essay or opinion)' }, { value: 'checkin', label: '1-tap check-in' }] },
   { key: 'prompt', label: 'Prompt', wide: true },
   { key: 'body', label: 'Writing', type: 'richtext' },
   { key: 'tags', label: 'Tags', type: 'tagInput', suggestions: RAMBLING_TAGS },
@@ -104,7 +105,7 @@ function Write({ onSaved }) {
             {todays.map((r) => (
               <li key={r.id} className="flex flex-wrap items-baseline gap-2 text-sm">
                 <span className="text-xs text-muted">{format(parseISO(r.createdAt), 'HH:mm')}</span>
-                <span className="rounded-full bg-surface-2 px-2 text-xs">{r.kind === 'rambling' ? 'Rambling' : 'Reflection'}</span>
+                <span className="rounded-full bg-surface-2 px-2 text-xs">{r.kind === 'rambling' ? 'Rambling' : r.kind === 'checkin' ? `Check-in · ${r.reaction || ''}` : 'Reflection'}</span>
                 <span className="min-w-0 flex-1 truncate">{r.title || r.prompt || r.body}</span>
               </li>
             ))}
@@ -159,6 +160,7 @@ export default function Reflections() {
   const fieldsWithTags = fields.map((f) => (f.key === 'tags' ? { ...f, suggestions: tags } : f));
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      <ReactionCheckIn />
       <Write />
       <Card>
         <SectionTitle icon="BookMarked" sub="Reflections, and Ramblings: essays and opinions on society, media, faith and philosophy.">
@@ -193,7 +195,7 @@ export default function Reflections() {
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs uppercase tracking-widest text-muted">
-                    {format(parseISO(r.date), 'd MMM yyyy')}{r.createdAt ? ` · ${format(parseISO(r.createdAt), 'HH:mm')}` : ''} · {r.kind === 'rambling' ? 'Rambling' : 'Reflection'}
+                    {format(parseISO(r.date), 'd MMM yyyy')}{r.createdAt ? ` · ${format(parseISO(r.createdAt), 'HH:mm')}` : ''} · {r.kind === 'rambling' ? 'Rambling' : r.kind === 'checkin' ? `Check-in · ${r.reaction || ''}` : 'Reflection'}
                     {r.maybePublish ? ' · maybe publish' : ''}
                   </p>
                   <p className="font-heading text-xl">{r.title || r.prompt || 'Untitled'}</p>

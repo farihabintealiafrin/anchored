@@ -8,6 +8,7 @@ import { useUi } from '../../components/shell/uiStore.js';
 import { useClockOut } from '../../store/useDerived.js';
 import { CLOSING_LINE } from '../../components/shell/ShutdownRitual.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
+import { PlanTomorrow } from './PlanAhead.jsx';
 
 const EVENING_HABITS = ['reading', 'sleepOnTime'];
 
@@ -31,6 +32,8 @@ export default function EveningView({ onPeek }) {
           </Button>
         </div>
       </Card>
+
+      <PlanTomorrow />
 
       <OneGoodThing />
 

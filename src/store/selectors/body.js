@@ -185,7 +185,7 @@ export function groceryList(collections, weekStart) {
   }
   const extras = live(collections.groceryItem).filter((g) => g.weekStart === weekStart && !g.key && g.name);
   const list = [...items.values()].map((i) => ({ ...i, qty: round1(i.qty), cost: Math.round(i.cost), recipes: [...i.recipes], inPantry: pantry.has(norm(i.name)), checked: checked.has(i.key) }));
-  for (const e of extras) list.push({ key: `extra:${e.id}`, id: e.id, name: e.name, unit: '', qty: null, category: e.category || 'Other', cost: num(e.cost) || 0, recipes: [], inPantry: false, checked: !!e.checked, extra: true });
+  for (const e of extras) list.push({ key: `extra:${e.id}`, id: e.id, name: e.name, unit: e.unit || '', qty: num(e.qty), category: e.category || 'Other', cost: num(e.cost) || 0, recipes: [], inPantry: false, checked: !!e.checked, extra: true });
   const groups = {};
   for (const i of list.sort((a, b) => a.name.localeCompare(b.name))) (groups[i.category] ||= []).push(i);
   const toBuy = list.filter((i) => !i.inPantry);
@@ -310,3 +310,50 @@ export function savingsProgress(collections, goal) {
 
 export const money = (n, symbol = '৳') => `${symbol}${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 export { weekStartKey };
+
+// ---------- Recipe scaler and "send missing to groceries" (worked out each time; never stored) ----------
+
+/**
+ * Scale a recipe from the amount she has of one ingredient: 'have' grams of ingredient #index.
+ * Returns the factor and every ingredient at the new amount (rounded to one decimal).
+ */
+export function scaleRecipe(recipe, index, have) {
+  const list = recipe?.ingredients || [];
+  const base = num(list[index]?.qty);
+  const amount = num(have);
+  if (!base || !amount || amount <= 0) return { factor: 1, ingredients: list };
+  const factor = amount / base;
+  return {
+    factor,
+    ingredients: list.map((i, n) => (n === index ? { ...i, qty: amount } : num(i.qty) ? { ...i, qty: round1(num(i.qty) * factor) } : i)),
+  };
+}
+
+/**
+ * Ingredients of a recipe that are not in her pantry and not already on this week's grocery list
+ * (from the meal plan or added by hand). These are what "Send missing to groceries" adds.
+ */
+export function missingIngredients(collections, recipe, weekStart, ingredients = recipe?.ingredients || []) {
+  const { groups } = groceryList(collections, weekStart);
+  const onList = new Set(Object.values(groups).flat().filter((i) => !i.inPantry).map((i) => norm(i.name)));
+  const pantry = new Set(live(collections.pantryItem).filter((p) => p.have !== false).map((p) => norm(p.name)));
+  return ingredients.filter((i) => i.name && !pantry.has(norm(i.name)) && !onList.has(norm(i.name)));
+}
+
+// ---------- Swim log (Body → Movement) ----------
+export const SWIM_FOCUS = ['Kicking mechanics', 'Vertical drills', 'Breathing', 'Freestyle', 'Breaststroke', 'Backstroke', 'Treading water', 'Endurance'];
+
+/** Swim sessions, newest first, each with distance worked out from laps × pool length. */
+export function swimSessions(collections) {
+  return live(collections.swimSession)
+    .map((s) => ({ ...s, distance: num(s.laps) && num(s.poolLength) ? Math.round(num(s.laps) * num(s.poolLength)) : null }))
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+}
+
+/** The last `n` sessions in date order, for the trend chart. */
+export function swimTrend(collections, n = 12) {
+  return swimSessions(collections)
+    .slice(0, n)
+    .reverse()
+    .map((s) => ({ date: s.date, laps: num(s.laps), minutes: num(s.minutes), distance: s.distance }));
+}

@@ -1,6 +1,6 @@
 // The in-app Guide: what each room and section is for, what can be done there, and how it
 // links to the rest of Anchored. Settings → Guide shows all of it (searchable), and the
-// small ? beside each room heading opens the entry for the page she is on.
+// faint "About this page" link at the foot of each page opens the entry for the page she is on.
 // Keep this in step with the app: a new tab or section gets an entry here (guide.test.js
 // checks that every room tab has one).
 
@@ -16,12 +16,19 @@ export const GUIDE = [
       'See today at a glance: prayers, Top 3, habits and the nearest dates.',
       'Read gentle observations from your logs (they need at least 5 days of data on each side).',
       'Jot a stray thought in the Parking Lot so it stops circling.',
+      'Tap "Low battery today?" on a foggy day: only your habit floors, one tiny thing and the Calm Sanctuary stay. It turns itself off tomorrow.',
+      'On Fridays to Sundays, fill the 2-Minute Weekly Reset: 3 things you finished, 1 thing that felt stuck, and next week\'s Top 3.',
+      'Open Proof of Progress for a calm receipt of finished exams, courses, books, applications, brave things and habits kept.',
+      'In the last three days of a month, set next month\'s main goals.',
+      'Tap "Show me a small light" for one warm moment you once kept.',
     ],
     connects: [
       { text: 'Everything here comes from the other rooms; nothing is stored twice.' },
       { text: 'Parked thoughts can be turned into tasks on Today.', to: '/today' },
+      { text: 'The Weekly Reset writes into the same weekly review as Goals → Reviews.', to: '/goals/reviews' },
+      { text: 'Proof of Progress is also a section in the Calm Sanctuary.' },
     ],
-    keywords: 'dashboard start insights greeting parking lot',
+    keywords: 'dashboard start insights greeting parking lot low battery foggy weekly reset proof of progress receipt',
   },
 
   // ── Today ─────────────────────────────────────────────────────────────
@@ -37,13 +44,17 @@ export const GUIDE = [
       'Tick habits. A habit done at its 2-minute floor still counts, shown in a softer shade.',
       'Check in on mood, energy, water and sleep, and read the du\'a of the day.',
       'Run a focus timer, then clock out with the shutdown ritual in the evening.',
+      'Turn on Low-Battery for a foggy day: the boards fold away until tomorrow. (A day mode changes your schedule; Low-Battery only quiets the page.)',
+      'Tap Pause & redirect before numbing out: one physical reset first, then one gentle alternative.',
+      'In the evening, set tomorrow\'s Top 3. This week\'s Top 3 and this month\'s goals show at the top when you have set them.',
+      'Do the 1-tap check-in: one word and a sentence or two.',
     ],
     connects: [
       { text: 'Do First collects deadlines, exams, follow-ups and reviews from every room, up to 14 days ahead.' },
       { text: 'Habits are set up in Goals & Habits.', to: '/goals/habits' },
       { text: 'Steps from Opportunities, Declutter and Calendar can be sent here as tasks.' },
     ],
-    keywords: 'tasks top three day mode plan board check in focus timer clock out shutdown habits do first',
+    keywords: 'tasks top three day mode plan board check in focus timer clock out shutdown habits do first low battery pause redirect plan tomorrow',
   },
   {
     id: 'today-focus',
@@ -193,10 +204,13 @@ export const GUIDE = [
       'Fill in institution, country, funding, GRE/IELTS needed, letters needed and the portal link.',
       'Tick each card\'s documents; the master list is "Documents I\'ll need".',
       'Link letter requests to your mentors to see how many letters have come in.',
+      'Mark how it ended (Accepted or Not this time). A no gets a one-tap "Log in Dare & Do".',
+      'Move a finished card to the folded Completed drawer at the bottom; nothing is deleted.',
     ],
     connects: [
       { text: 'Deadlines reach Do First and the Calendar.', to: '/calendar' },
       { text: 'Referees live in Mentors.', to: '/mind/mentors' },
+      { text: 'A no becomes a Badge of Courage in your 1000 Rejections Diary.', to: '/courage' },
       { text: "Programmes you are comparing live in Master's Compass.", to: '/mind/compass' },
     ],
     keywords: 'application programme scholarship grad school deadline sop cv lor documents portal board table fall 2028',
@@ -231,6 +245,24 @@ export const GUIDE = [
       { text: 'Letters for a specific application are linked from its card.', to: '/mind/applications' },
     ],
     keywords: 'mentor referee recommendation letter lor follow up professor supervisor',
+  },
+  {
+    id: 'mind-research',
+    room: 'Mind & Learning',
+    path: '/mind/research',
+    title: 'Research',
+    purpose: 'Your active papers, and a fast inbox for research questions, datasets and papers you skim.',
+    canDo: [
+      'Track each paper: where the draft is, a bugs & to-fix checklist, target venues and feedback notes.',
+      'Drop a half-baked idea in one line, with tags like Health, Development, Finance, Policy or Econometrics.',
+      'Filter the bank by kind and tags, or search it.',
+      'Move a finished paper to Completed; it stays there with its history.',
+    ],
+    connects: [
+      { text: "Master's Compass points here for your research interests.", to: '/mind/compass' },
+      { text: 'Quick capture (N or the + button) can drop a research idea from anywhere.' },
+    ],
+    keywords: 'research paper thesis idea dataset econometrics draft venue feedback bank inbox',
   },
   {
     id: 'mind-courses',
@@ -402,9 +434,10 @@ export const GUIDE = [
       'Rank your top 5 values; they become the first criteria of every new decision.',
       'Use the weighted matrix, the reversible-or-not check, 10/10/10 and regret.',
       "Read the istikhara du'a, and keep a decision journal to review later.",
+      'For a favour, plan or commitment, run the Umbrella Check: am I giving away my umbrella, do I want this, will it protect or drain my peace? Then say yes or no, and see your pattern over time.',
     ],
     connects: [{ text: 'Review dates reach Do First on Today.', to: '/today' }],
-    keywords: 'decision values matrix istikhara regret journal',
+    keywords: 'decision values matrix istikhara regret journal umbrella favour boundaries peace',
   },
   {
     id: 'courage-directions',
@@ -449,11 +482,11 @@ export const GUIDE = [
     id: 'body-strength',
     room: 'Body, Home & Money',
     path: '/body/strength',
-    title: 'Strength',
-    purpose: 'Workouts and progressive overload.',
-    canDo: ['Run a session with a timer.', 'Use the 10-minute floor on low days; it still counts.', 'See recent workouts and how your lifts grow.'],
+    title: 'Movement',
+    purpose: 'Gym workouts, swims and progressive overload, without the bloat.',
+    canDo: ['Run a gym session with a timer and log sets, reps and weight.', 'Log a swim: minutes, laps, pool length and technique focus, with a trend line.', 'Use the 10-minute floor on low days; it still counts.', 'See recent workouts and how your lifts grow.'],
     connects: [{ text: 'A workout counts for your habit when it is done.', to: '/goals/habits' }],
-    keywords: 'workout gym exercise strength lifting',
+    keywords: 'workout gym exercise strength lifting movement swim pool laps',
   },
   {
     id: 'body-meals',
@@ -461,7 +494,7 @@ export const GUIDE = [
     path: '/body/meals',
     title: 'Meals',
     purpose: 'Recipes and the week\'s meal plan.',
-    canDo: ['Keep recipes with category, tags and steps.', 'Plan meals (one day at a time on a phone, the full week on a computer).', 'Tick off the meal-prep checklist.'],
+    canDo: ['Keep recipes with category, tags and steps.', 'Plan meals (one day at a time on a phone, the full week on a computer).', 'Tick off the meal-prep checklist.', 'Scale a recipe to what you have: type the grams of one ingredient and the rest follow.', 'Send a recipe\'s missing ingredients to this week\'s grocery list.'],
     connects: [{ text: 'The grocery list is made from this plan.', to: '/body/groceries' }],
     keywords: 'meal recipe plan cook prep protein',
   },
@@ -530,9 +563,9 @@ export const GUIDE = [
     path: '/heart/wellbeing',
     title: 'Well-being',
     purpose: 'Small practices that rewire the day towards good.',
-    canDo: ['Write 3 good things and savour them.', 'Do a connection check-in.', 'Note acts of kindness.'],
-    connects: [],
-    keywords: 'gratitude good things kindness connection wellbeing',
+    canDo: ['Write 3 good things and savour them.', 'Do a connection check-in.', 'Note acts of kindness.', 'Tap any good thing, warm moment or kindness to add a line or a photo. These are your small lights.'],
+    connects: [{ text: '"Show me a small light" on Home, on a Low-Battery day and in the Sanctuary picks one of these at random.' }],
+    keywords: 'gratitude good things kindness connection wellbeing small lights memory jar photo',
   },
   {
     id: 'heart-reflections',
@@ -540,9 +573,9 @@ export const GUIDE = [
     path: '/heart/reflections',
     title: 'Reflections & Ramblings',
     purpose: 'Quick writing whenever you need it, as many times a day as you like.',
-    canDo: ['Write a reflection or a rambling (press W from anywhere).'],
-    connects: [{ text: 'Each one appears in All My Writing.', to: '/heart/archive' }],
-    keywords: 'reflection rambling journal write diary',
+    canDo: ['Write a reflection or a rambling (press W from anywhere).', 'On a busy day, do the 1-tap check-in: one word (Calm, Tired, Foggy…) and a sentence or two. It counts as writing. It is on Today too.'],
+    connects: [{ text: 'Each one appears in All My Writing, check-ins with their word as a badge.', to: '/heart/archive' }],
+    keywords: 'reflection rambling journal write diary check in reaction thyself',
   },
   {
     id: 'heart-archive',
@@ -553,9 +586,11 @@ export const GUIDE = [
     canDo: [
       'Filter by kind and tags; see On this day and Then & Now.',
       'While the Private Journal is unlocked, you can include private writing on this device.',
+      'See where an imported piece came from (Word, Keep, Penzu, Thyself…) as a small badge.',
+      'Pin a piece to Process Later, or jot a quick stub like "Unpack X when I have energy". They wait in a folded drawer at the top.',
     ],
     connects: [{ text: 'Old writing comes in through Bring in Writing.', to: '/heart/import' }],
-    keywords: 'archive timeline writing history',
+    keywords: 'archive timeline writing history source badge process later unfinished pin',
   },
   {
     id: 'heart-import',
@@ -597,6 +632,7 @@ export const GUIDE = [
     canDo: [
       'Pick a theme (one per room if you like), turn on Reduce effects, or let the theme follow the day.',
       'Set prayer times, the Hijri offset, reminders and closed-app push.',
+      'From 2027, choose your planning nudges: tomorrow\'s Top 3 each night, the week ahead at the weekend, next month\'s goals two days before a month ends.',
       'Edit habits, day-mode templates, Calm Sanctuary quotes and du\'as.',
       'Back up, import, restore something you removed in the last 30 days, and sign out.',
     ],
@@ -608,8 +644,9 @@ export const GUIDE = [
 // Tools that are not a room: they live in the top bar or open from anywhere.
 export const GUIDE_ANYWHERE = [
   { title: 'Search (Ctrl K or /)', text: 'Find anything you wrote, or run a command like "Weekly review" or "Theme: …".' },
-  { title: 'Quick Add (N or +)', text: 'Add a task, park a thought or tick a habit without leaving the page.' },
-  { title: 'Calm Sanctuary (S)', text: 'Quotes, du\'as and soft sounds when you need a pause.' },
+  { title: 'Quick Add (N or +)', text: 'One line, sent straight where it belongs: a task, a thought, a rambling, a research idea, a rejection, a mentor note and more. Enter saves.' },
+  { title: 'Calm Sanctuary (S)', text: 'Quotes, du\'as and soft sounds when you need a pause. Also: Pause & Redirect, the body map, small lights and Proof of Progress.' },
+  { title: 'About This Page', text: 'The faint link at the foot of every page explains what that page is for.' },
   { title: 'Shutdown Ritual', text: 'Clock out at the end of the day and close open loops.' },
   { title: 'Keyboard Shortcuts (?)', text: 'Press ? to see every shortcut.' },
   { title: 'Fold Any Card', text: 'Tap a card\'s heading to fold it away. This device remembers it.' },
@@ -624,6 +661,10 @@ export const WHERE_DOES_IT_GO = [
   { thing: 'A programme or scholarship you are applying to', place: 'Mind → Applications', to: '/mind/applications' },
   { thing: 'A deadline for an application', place: 'On its Applications card (it reaches the Calendar on its own)', to: '/mind/applications' },
   { thing: 'A professor, referee or a talk you had with them', place: 'Mind → Mentors', to: '/mind/mentors' },
+  { thing: 'A research question, dataset or paper you skimmed', place: 'Mind → Research (or N → Research idea)', to: '/mind/research' },
+  { thing: 'A paper you are writing', place: 'Mind → Research → Paper & Research Tracker', to: '/mind/research' },
+  { thing: 'A rejection', place: 'Courage & Clarity → Dare & Do (or N → Rejection)', to: '/courage' },
+  { thing: 'A swim', place: 'Body → Movement', to: '/body/strength' },
   { thing: 'Comparing universities or programmes', place: "Mind → Master's Compass", to: '/mind/compass' },
   { thing: 'A course', place: 'Mind → Courses', to: '/mind/courses' },
   { thing: 'A book or a quote from it', place: 'Mind → Bookshelf', to: '/mind/books' },

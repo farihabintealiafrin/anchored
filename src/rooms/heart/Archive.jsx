@@ -12,7 +12,8 @@ import { useStore } from '../../store/index.js';
 import { useVault, saveVaultEntry } from '../../store/vault.js';
 import { ARCHIVE_THEMES, ARCHIVE_SOURCES } from '../../data/seed/heart.js';
 import { entryKey } from '../../lib/archiveImport.js';
-import { byYear, allWriting, filterWriting, writingCounts, WRITING_TYPES } from '../../store/selectors/heart.js';
+import { byYear, allWriting, filterWriting, writingCounts, WRITING_TYPES, processLaterList } from '../../store/selectors/heart.js';
+import Fold from '../../components/ui/Fold.jsx';
 import { allTags, filterByTags } from '../../store/selectors/tags.js';
 import TagFilter from '../../components/ui/TagFilter.jsx';
 import RichText from '../../components/ui/RichText.jsx';
@@ -150,7 +151,7 @@ function Themes() {
   );
 }
 
-const ONE = { journal: 'Journal', reflection: 'Reflection', rambling: 'Rambling', letter: 'Letter', faith: 'Faith reflection', note: 'Note from past me', private: 'Private' };
+const ONE = { journal: 'Journal', reflection: 'Reflection', rambling: 'Rambling', checkin: 'Check-in', letter: 'Letter', faith: 'Faith reflection', note: 'Note from past me', private: 'Private' };
 const PRIVATE_KIND = { journal: 'journal', archive: 'archive entry', letter: 'letter' };
 const INCLUDE_KEY = 'anchored.writing.includePrivate';
 const readInclude = () => {
@@ -168,13 +169,29 @@ function metaLine(x, { withDate = false } = {}) {
     !withDate && x.date ? `${format(parseISO(x.date), 'd MMM')}${x.dateGuessed ? ' · date guessed' : ''}` : '',
     x.time,
     x.type === 'private' ? `Private ${PRIVATE_KIND[x.privateKind] || 'entry'}` : ONE[x.type],
-    x.source && x.source !== 'Anchored' ? x.source : '',
     x.era,
     (x.thenNow || []).length ? 'Then & Now' : '',
     (x.images || []).length ? `${x.images.length} picture${x.images.length === 1 ? '' : 's'}` : '',
   ]
     .filter(Boolean)
     .join(' · ');
+}
+
+/** Small pills: where an imported piece came from, a check-in's reaction, and a Process Later pin. */
+function Pills({ x }) {
+  const source = x.source && x.source !== 'Anchored' ? x.source : '';
+  if (!source && !x.reaction && !x.processLater) return null;
+  return (
+    <span className="flex flex-wrap gap-1">
+      {x.reaction && <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-accent-ink">{x.reaction}</span>}
+      {source && <span className="rounded-full border border-line px-2 py-0.5 text-xs text-muted">{source}</span>}
+      {x.processLater && (
+        <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-xs text-muted">
+          <Icon name="Pin" size={10} /> Process later
+        </span>
+      )}
+    </span>
+  );
 }
 
 /** Fuzzy search across every kind of writing. */
@@ -208,6 +225,11 @@ function Reader({ list, index, setIndex, onEdit }) {
           <span className="flex-1">
             {index + 1} of {list.length}
           </span>
+          {editable && (
+            <Button variant="ghost" aria-pressed={!!x.processLater} onClick={() => useStore.getState().update(x.collection, x.id, { processLater: !x.processLater })}>
+              <Icon name={x.processLater ? 'PinOff' : 'Pin'} size={16} /> {x.processLater ? 'Unpin' : 'Process later'}
+            </Button>
+          )}
           {editable ? (
             <Button variant="ghost" onClick={() => onEdit(x)}>
               <Icon name="Pencil" size={16} /> Edit
@@ -226,6 +248,9 @@ function Reader({ list, index, setIndex, onEdit }) {
             {x.private && <Icon name="Lock" size={12} className="text-accent" />}
             {metaLine(x, { withDate: true })}
           </p>
+          <div className="mt-2">
+            <Pills x={x} />
+          </div>
           {x.title && <h2 className="mt-2 font-heading text-3xl">{x.title}</h2>}
           {x.sealed ? (
             <p className="mt-4 flex items-center gap-2">
@@ -285,9 +310,10 @@ function Reader({ list, index, setIndex, onEdit }) {
 const reflectionFields = (tags) => [
   { key: 'title', label: 'Title (optional)', wide: true },
   { key: 'date', label: 'Date', type: 'date' },
-  { key: 'kind', label: 'Kind', type: 'select', options: [{ value: 'reflection', label: 'Reflection' }, { value: 'rambling', label: 'Rambling (essay or opinion)' }] },
+  { key: 'kind', label: 'Kind', type: 'select', options: [{ value: 'reflection', label: 'Reflection' }, { value: 'rambling', label: 'Rambling (essay or opinion)' }, { value: 'checkin', label: '1-tap check-in' }] },
   { key: 'body', label: 'Writing', type: 'richtext' },
   { key: 'tags', label: 'Tags', type: 'tagInput', suggestions: tags },
+  { key: 'processLater', label: 'Pin to Process Later', type: 'checkbox' },
 ];
 
 /**
@@ -332,6 +358,7 @@ export default function Archive() {
     { key: 'mood', label: 'Mood (optional)', type: 'select', options: ['', '1', '2', '3', '4', '5'] },
     { key: 'themes', label: 'Themes', type: 'tags', options: [...new Set([...themes, ...(editing?.themes || [])])] },
     { key: 'images', label: 'Pictures', type: 'images' },
+    { key: 'processLater', label: 'Pin to Process Later', type: 'checkbox' },
   ];
   const reset = () => setShown(PAGE);
   const toggleType = (t) => (setTypes(types.includes(t) ? types.filter((x) => x !== t) : [...types, t]), reset());
@@ -379,6 +406,7 @@ export default function Archive() {
           </ul>
         </Card>
       )}
+      <ProcessLater onOpen={openEdit} />
       <Card>
         <SectionTitle
           icon="Library"
@@ -496,6 +524,50 @@ export default function Archive() {
   );
 }
 
+/** Pieces pinned to finish later, and quick stubs ("Unpack X when I have energy"). Folded by default. */
+function ProcessLater({ onOpen }) {
+  const { collections, today } = useMind();
+  const list = useMemo(() => processLaterList(collections), [collections]);
+  const [stub, setStub] = useState('');
+  return (
+    <Fold name="writing-process-later" title="Process Later" icon="Pin" defaultOpen={false} summary={list.length ? `${list.length} waiting, whenever you have the energy` : 'Nothing waiting. Pin a piece, or jot a stub.'}>
+      {list.length > 0 && (
+        <ul className="mb-3 flex flex-col gap-2">
+          {list.map((x) => (
+            <li key={`${x.collection}:${x.id}`} className="flex items-center gap-2 rounded-2xl bg-surface-2 p-3">
+              <button type="button" onClick={() => onOpen(x)} className="min-h-11 min-w-0 flex-1 text-left">
+                <span className="block text-xs text-muted">{x.date ? fmt(x.date) : ''}</span>
+                <span className="block truncate">{x.title || x.body || 'Untitled'}</span>
+              </button>
+              <Button variant="quiet" onClick={() => useStore.getState().update(x.collection, x.id, { processLater: false })}>
+                Done
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const t = stub.trim();
+          if (!t) return;
+          useStore.getState().add('reflection', { date: today, kind: 'reflection', prompt: '', title: t, body: '', tags: [], processLater: true, maybePublish: false });
+          setStub('');
+        }}
+      >
+        <label htmlFor="process-stub" className="sr-only">
+          A quick stub
+        </label>
+        <input id="process-stub" className={`${inputClass} min-w-0 flex-1`} placeholder="e.g. Unpack the talk with Ammu when I have energy" value={stub} onChange={(e) => setStub(e.target.value)} />
+        <Button type="submit" variant="soft">
+          Pin it
+        </Button>
+      </form>
+    </Fold>
+  );
+}
+
 function WritingRow({ x, onOpen }) {
   return (
     <li>
@@ -504,6 +576,7 @@ function WritingRow({ x, onOpen }) {
           {x.private && <Icon name="Lock" size={12} className="text-accent" aria-label="Private" />}
           {metaLine(x)}
         </span>
+        <Pills x={x} />
         {x.title && <span className="font-heading text-lg">{x.title}</span>}
         {x.sealed ? <span className="text-sm italic text-muted">Sealed until {fmt(x.openOn)}</span> : <span className="line-clamp-2 text-sm">{x.body}</span>}
         {(x.tags || []).length > 0 && <span className="text-xs text-muted">{x.tags.join(' · ')}</span>}

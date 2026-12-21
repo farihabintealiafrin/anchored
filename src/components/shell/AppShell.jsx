@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
+import { PageHelp } from '../guide/Guide.jsx';
 import FocusTimer from './FocusTimer.jsx';
 import Welcome from './Welcome.jsx';
 import { seedBasics } from '../../store/seed.js';
@@ -57,6 +58,7 @@ export default function AppShell() {
         <ClockOutBanner />
         <main id="main" tabIndex={-1} className="anim-rise outline-none mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-8">
           <Outlet />
+          <PageHelp />
         </main>
       </div>
       <BottomBar />

@@ -3,6 +3,7 @@
 import { dayKey } from '../../lib/dates.js';
 import { prayerTimesFor } from '../../lib/prayerTimes.js';
 import { eventRemindersOn } from './calendar.js';
+import { planningRemindersOn } from './planAhead.js';
 
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -99,6 +100,8 @@ export function remindersOn(collections, settings, date = new Date()) {
   }
   // Calendar events ring before they start, at the times she chose (src/store/selectors/calendar.js).
   out.push(...eventRemindersOn(collections, date));
+  // Planning nudges (tomorrow, the week, the month), from her settings: nothing stored.
+  out.push(...planningRemindersOn(settings, date));
   const opts = settings?.reminders || {};
   if (opts.prayers && settings?.prayer) {
     try {

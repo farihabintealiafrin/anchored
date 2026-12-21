@@ -10,6 +10,7 @@ import { useStore } from '../../store/index.js';
 import { VALUE_SUGGESTIONS } from '../../data/seed/courage.js';
 import { MAX_VALUES, valuesRanked, valueCriteria, decisionsByStatus, judgmentTrust, matrixRows } from '../../store/selectors/courage.js';
 import { useMind, SectionTitle, IconButton } from '../mind/shared.jsx';
+import UmbrellaCheck from './UmbrellaCheck.jsx';
 
 /** Keeps ranks 1..n in the order given. */
 function rerank(list) {
@@ -182,6 +183,7 @@ export default function DecisionDesk() {
           </div>
         ))}
       </Card>
+      <UmbrellaCheck />
       {adding && (
         <Modal open onClose={() => setAdding(false)} title="A new decision" variant="sheet">
           <form onSubmit={create} className="flex flex-col gap-3">

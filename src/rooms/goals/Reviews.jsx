@@ -156,6 +156,12 @@ function MonthlyGrid() {
                   {stats.spent.toLocaleString()}
                 </p>
               )}
+              {(r.goals || []).some((g) => String(g || '').trim()) && (
+                <p className="mt-1 text-xs">
+                  <span className="text-muted">Main goals: </span>
+                  {r.goals.filter((g) => String(g || '').trim()).join(' · ')}
+                </p>
+              )}
               <textarea
                 rows={2}
                 className={`${inputClass} mt-2 text-sm`}

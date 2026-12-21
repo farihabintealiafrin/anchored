@@ -24,12 +24,18 @@ export default function CommandPalette() {
   const [q, setQ] = useState('');
   const toggle = useCallback(() => (useUi.getState().palette ? close('palette') : open('palette')), [open, close]);
   useHotkey('k', toggle);
+  const today = useToday();
 
   const commands = useMemo(
     () => [
       ...ROOMS.map((r) => ({ id: `go-${r.id}`, label: `Go to ${r.label}`, roomIcon: r.icon, run: () => navigate(r.path) })),
       { id: 'task', label: 'Add a task', icon: 'PencilLine', run: () => open('capture', 'task') },
       { id: 'parking', label: 'Park a thought', icon: 'SquareParking', run: () => open('capture', 'parking') },
+      { id: 'rambling', label: 'Quick rambling', icon: 'Feather', run: () => open('capture', 'rambling') },
+      { id: 'research', label: 'Drop a research idea', icon: 'Lightbulb', run: () => open('capture', 'research') },
+      { id: 'rejection', label: 'Log a rejection in Dare & Do', icon: 'Award', run: () => open('capture', 'rejection') },
+      { id: 'mentorNote', label: 'Add a mentor note', icon: 'MessageCircle', run: () => open('capture', 'mentorNote') },
+      { id: 'lowBattery', label: 'Low-Battery mode for today (on/off)', icon: 'BatteryLow', run: () => { const k = today; const d = Object.values(useStore.getState().collections.dayLog || {}).find((x) => x.date === k && !x.deletedAt); useStore.getState().upsertKeyed('dayLog', k, { date: k, lowBattery: !d?.lowBattery }); } },
       { id: 'habit', label: 'Log a habit', icon: 'SquareCheck', run: () => open('capture', 'habit') },
       { id: 'focus', label: 'Start a focus timer (25 min)', icon: 'Hourglass', run: () => (useFocus.getState().running ? toast({ message: 'A timer is already running.' }) : useFocus.getState().start({ minutes: 25 })) },
       { id: 'review', label: 'Weekly review', icon: 'Leaf', run: () => navigate('/goals/reviews') },
@@ -41,6 +47,7 @@ export default function CommandPalette() {
       { id: 'install', label: 'Install Anchored as an app', icon: 'MonitorDown', run: () => navigate('/settings?section=install') },
       { id: 'backup', label: 'Back up my data', icon: 'Save', run: () => open('backup') },
       { id: 'shortcuts', label: 'Keyboard shortcuts', icon: 'Keyboard', run: () => open('shortcuts') },
+      { id: 'about', label: 'About this page', icon: 'CircleHelp', run: () => open('pageHelp') },
       { id: 'guide', label: 'Guide: what each part of Anchored is for', icon: 'Compass', run: () => navigate('/settings/guide') },
       { id: 'writing', label: 'All my writing', icon: 'Library', run: () => navigate('/heart/archive') },
       { id: 'write', label: 'Write a reflection or rambling', icon: 'PencilLine', run: () => navigate('/heart/reflections') },
@@ -51,14 +58,13 @@ export default function CommandPalette() {
         run: () => useStore.getState().setSingleton('settings', { defaultTheme: id }),
       })),
     ],
-    [navigate, open]
+    [navigate, open, today]
   );
 
   const fuse = useMemo(() => new Fuse(commands, { keys: ['label'], threshold: 0.4 }), [commands]);
   const results = q.trim() ? fuse.search(q).map((r) => r.item) : commands.slice(0, 12);
 
   // Her records are indexed only while the palette is open, so typing elsewhere stays light.
-  const today = useToday();
   const collections = useStore((s) => (palette ? s.collections : null));
   const recordFuse = useMemo(
     () => (collections ? new Fuse(searchIndex(collections, today), { keys: [{ name: 'title', weight: 2 }, 'body', 'kind'], threshold: 0.35, ignoreLocation: true, minMatchCharLength: 2 }) : null),

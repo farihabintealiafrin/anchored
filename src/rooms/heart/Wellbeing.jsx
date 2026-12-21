@@ -36,6 +36,19 @@ function AddLine({ id, label, placeholder, onAdd, button = 'Keep it' }) {
 
 const add = (date, kind, text) => useStore.getState().add('wellbeingEntry', { date, kind, text });
 
+const lightFields = [
+  { key: 'date', label: 'Date', type: 'date' },
+  { key: 'text', label: 'The moment', type: 'textarea', rows: 3, hint: 'Two or three lines is plenty.' },
+  { key: 'images', label: 'A photo (optional)', type: 'images' },
+];
+
+/** Tap a good thing, warm moment or kindness to add a line or a photo. They become "small lights". */
+function LightEditor({ editing, onClose }) {
+  return <EditSheet collection="wellbeingEntry" editing={editing} onClose={onClose} fields={lightFields} title="A small light" removeLabel="Removed" />;
+}
+const editLight = (e) => ({ ...e, images: e.images || [] });
+const photoMark = (e) => (e.images?.length ? <Icon name="ImageIcon" size={14} className="ml-1 inline text-muted" aria-label="has a photo" /> : null);
+
 function Rewire() {
   const { collections, today } = useMind();
   const list = useMemo(() => rewirements(collections, today), [collections, today]);
@@ -66,6 +79,7 @@ function GoodThings() {
   const good = entriesOn(collections, today, 'goodThing');
   const savour = entriesOn(collections, today, 'savouring');
   const past = recentEntries(collections, 'goodThing', 12).filter((e) => e.date !== today);
+  const [editing, setEditing] = useState(null);
   return (
     <Card>
       <SectionTitle icon="Flower2" sub="Three small good things, and one warm moment to linger in.">
@@ -75,7 +89,11 @@ function GoodThings() {
         {good.map((g, i) => (
           <li key={g.id} className="flex items-center gap-2 rounded-xl bg-surface-2 pl-3 text-sm">
             <span className="text-muted">{i + 1}.</span>
-            <span className="flex-1">{g.text}</span>
+            <span className="flex-1">
+              {g.text}
+              {photoMark(g)}
+            </span>
+            <IconButton icon="Pencil" label={`Add a line or photo: ${g.text}`} onClick={() => setEditing(editLight(g))} />
             <IconButton icon="X" label={`Remove: ${g.text}`} onClick={() => useStore.getState().remove('wellbeingEntry', g.id, { label: 'Removed' })} />
           </li>
         ))}
@@ -88,9 +106,10 @@ function GoodThings() {
       <div className="mt-4">
         <p className="mb-1 text-sm font-semibold">Savouring</p>
         {savour.map((s) => (
-          <p key={s.id} className="mb-1 rounded-xl bg-surface-2 px-3 py-2 text-sm italic">
+          <button type="button" key={s.id} onClick={() => setEditing(editLight(s))} className="mb-1 block min-h-11 w-full rounded-xl bg-surface-2 px-3 py-2 text-left text-sm italic hover:bg-line">
             {s.text}
-          </p>
+            {photoMark(s)}
+          </button>
         ))}
         <AddLine id="savouring" label="A small warm moment" placeholder="A small warm moment, e.g. a quiet cup of tea" onAdd={(t) => add(today, 'savouring', t)} />
       </div>
@@ -100,8 +119,11 @@ function GoodThings() {
           <ul className="flex flex-col gap-1">
             {past.map((p) => (
               <li key={p.id}>
-                <span className="text-muted">{format(parseISO(p.date), 'd MMM')} · </span>
-                {p.text}
+                <button type="button" onClick={() => setEditing(editLight(p))} className="min-h-11 text-left hover:underline">
+                  <span className="text-muted">{format(parseISO(p.date), 'd MMM')} · </span>
+                  {p.text}
+                  {photoMark(p)}
+                </button>
               </li>
             ))}
           </ul>
@@ -113,6 +135,8 @@ function GoodThings() {
         </Link>{' '}
         <span className="text-muted">to someone who changed something for you.</span>
       </p>
+      <p className="mt-2 text-xs text-muted">Tap any moment to add a line or a photo. They come back as small lights on heavy days.</p>
+      <LightEditor editing={editing} onClose={() => setEditing(null)} />
     </Card>
   );
 }
@@ -226,6 +250,7 @@ function Connection() {
 function Kindness() {
   const { collections, today } = useMind();
   const list = recentEntries(collections, 'kindness', 8);
+  const [editing, setEditing] = useState(null);
   return (
     <Card>
       <SectionTitle icon="Heart" sub="Small kindnesses, given or noticed.">
@@ -236,14 +261,18 @@ function Kindness() {
         <ul className="mt-3 flex flex-col gap-1 text-sm">
           {list.map((k) => (
             <li key={k.id}>
-              <span className="text-muted">{format(parseISO(k.date), 'd MMM')} · </span>
-              {k.text}
+              <button type="button" onClick={() => setEditing(editLight(k))} className="min-h-11 text-left hover:underline">
+                <span className="text-muted">{format(parseISO(k.date), 'd MMM')} · </span>
+                {k.text}
+                {photoMark(k)}
+              </button>
             </li>
           ))}
         </ul>
       ) : (
         <p className="mt-2 text-sm text-muted">Nothing here yet. Even holding a door counts.</p>
       )}
+      <LightEditor editing={editing} onClose={() => setEditing(null)} />
     </Card>
   );
 }
