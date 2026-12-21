@@ -103,10 +103,12 @@ export const MIGRATIONS = {
     if (changed) out.prepApp = next;
     return out;
   },
-  // Version 9 (December 2026): additive only. New collections researchProject and swimSession;
-  // optional new fields read with safe defaults: application.archived / application.outcome,
-  // dayLog.lowBattery, weeklyReview.finished / .stuck, dare.applicationId, groceryItem.mealId
-  // and researchNote.tags (older notes simply have none). Existing records are untouched.
+  // Version 9 (December 2026): additive only. New collections researchProject, swimSession and
+  // umbrellaCheck; optional new fields read with safe defaults: application.archived / .outcome,
+  // dayLog.lowBattery, weeklyReview.finished / .stuck, monthlyReflection.goals, dare.applicationId,
+  // groceryItem.qty / .unit / .mealId, researchNote.tags, reflection kind 'checkin' with .reaction,
+  // .processLater on reflections and archive entries, and images on well-being entries.
+  // Existing records are untouched.
   9: (collections) => {
     const out = { ...collections };
     for (const c of COLLECTIONS) if (!out[c]) out[c] = {};

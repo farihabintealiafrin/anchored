@@ -78,3 +78,20 @@ export function weeklyClockOuts(collections, today, weeks = 8, fallbackTarget = 
 export function isEvening(dayLog, minutesLeft) {
   return !!dayLog?.shutdownDone || minutesLeft <= 0;
 }
+
+// ---------- Small lights ----------
+// Tiny moments of warmth she already keeps in Heart → Well-being (good things, savouring and acts
+// of kindness, each can carry a photo). On heavy days one is drawn at random; nothing is copied.
+export const SMALL_LIGHT_KINDS = ['goodThing', 'savouring', 'kindness'];
+
+export function smallLights(collections) {
+  return liveOf(collections, 'wellbeingEntry').filter((e) => SMALL_LIGHT_KINDS.includes(e.kind) && String(e.text || '').trim());
+}
+
+/** One small light, picked by `seed`; a different one than `notId` when there is a choice. */
+export function smallLightFor(collections, seed = 0, notId = null) {
+  const all = smallLights(collections).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  const pool = all.length > 1 ? all.filter((e) => e.id !== notId) : all;
+  if (!pool.length) return null;
+  return pool[rng(seed + 1)() * pool.length | 0];
+}

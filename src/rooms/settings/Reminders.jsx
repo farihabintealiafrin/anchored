@@ -13,10 +13,56 @@ import { buildIcs } from '../../lib/ics.js';
 import { notifyPermission, askToNotify, showNotification } from '../../lib/notify.js';
 import { toast } from '../../components/ui/toastStore.js';
 import PushSetup from './PushSetup.jsx';
+import { PLAN_DEFAULTS } from '../../store/selectors/planAhead.js';
+import { format, parseISO } from 'date-fns';
 import { WEEKDAYS, REMINDER_IDEAS, reminderList, repeatLabel, upcomingReminders, cleanTime } from '../../store/selectors/reminders.js';
 
 const chip = (on) => `min-h-11 min-w-11 rounded-full px-3 text-sm transition ${on ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-ink hover:bg-line'}`;
 const EMPTY = { title: '', time: '09:00', repeat: 'daily', days: [], date: '', note: '', about: { kind: 'none', id: '' } };
+
+function TimeField({ label, value, onChange }) {
+  return (
+    <label className="ml-8 flex items-center gap-2 text-sm">
+      {label}
+      <input type="time" className={`${inputClass} !w-32`} value={value} onChange={(e) => cleanTime(e.target.value) && onChange(cleanTime(e.target.value))} />
+    </label>
+  );
+}
+
+/** Planning nudges: one place to set each plan, worked out each day (nothing stored per reminder). */
+function PlanningToggles({ s, save }) {
+  const p = { ...PLAN_DEFAULTS, ...s };
+  const starts = p.planFrom ? `Starting ${format(parseISO(p.planFrom), 'd MMMM yyyy')}.` : '';
+  return (
+    <div className="mt-2 flex flex-col gap-1 border-t border-line pt-2">
+      <p className="text-sm font-semibold">Planning ahead</p>
+      <p className="text-xs text-muted">{starts} Each one opens the one place that plan lives, so nothing is written twice.</p>
+      <Toggle label="Each night: plan tomorrow's Top 3" hint="Opens Today; the three you write are tomorrow's Top 3." checked={p.planDay} onChange={(v) => save({ planDay: v })} />
+      {p.planDay && <TimeField label="At" value={p.planDayTime} onChange={(v) => save({ planDayTime: v })} />}
+      <Toggle label="Weekend: plan the week ahead" hint="Opens the 2-Minute Weekly Reset on Home; next week's Top 3 then shows on Today all week." checked={p.planWeek} onChange={(v) => save({ planWeek: v })} />
+      {p.planWeek && (
+        <div className="ml-8 flex flex-wrap items-center gap-2 text-sm">
+          <label className="flex items-center gap-2">
+            On
+            <select className={`${inputClass} !w-32`} value={p.planWeekDay} onChange={(e) => save({ planWeekDay: Number(e.target.value) })}>
+              {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((d, i) => (
+                <option key={d} value={i}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2">
+            at
+            <input type="time" className={`${inputClass} !w-32`} value={p.planWeekTime} onChange={(e) => cleanTime(e.target.value) && save({ planWeekTime: cleanTime(e.target.value) })} />
+          </label>
+        </div>
+      )}
+      <Toggle label="Two days before a month ends: next month's main goals" hint="Opens Home, where the month plan card waits for the last three days of the month." checked={p.planMonth} onChange={(v) => save({ planMonth: v })} />
+      {p.planMonth && <TimeField label="At" value={p.planMonthTime} onChange={(v) => save({ planMonthTime: v })} />}
+    </div>
+  );
+}
 
 function Toggle({ label, checked, onChange, hint }) {
   return (
@@ -203,6 +249,7 @@ export default function Reminders() {
           </Field>
         )}
         <Toggle label="Before clock-out" hint="A note thirty minutes before your clock-out time." checked={s.clockOut} onChange={(v) => save({ clockOut: v })} />
+        <PlanningToggles s={s} save={save} />
       </div>
 
       <Fold card={false} headingLevel={3} name="settings-reminders-mine" title="Your reminders" summary={list.length ? `${list.length} ${list.length === 1 ? 'reminder' : 'reminders'}. Tap to see or change them.` : 'None yet. Tap to add one.'}>

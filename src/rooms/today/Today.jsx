@@ -19,7 +19,11 @@ import EveningView from './EveningView.jsx';
 import NoteFromPastMe from './NoteFromPastMe.jsx';
 import { useTodayMode, useClockOut } from '../../store/useDerived.js';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
+import { useUi } from '../../components/shell/uiStore.js';
 import { WeekPlanCard } from '../mind/PlanTools.jsx';
+import { PlanTomorrow, FocusStrip } from './PlanAhead.jsx';
+import ReactionCheckIn from '../heart/ReactionCheckIn.jsx';
+import { useNow } from '../../hooks/useNow.js';
 import { LowBatteryToggle, LowBatteryView, useLowBattery } from './LowBattery.jsx';
 
 const TABS = [
@@ -28,14 +32,25 @@ const TABS = [
 ];
 
 /** Everything for the day itself. */
+/** Opens the Sanctuary straight on Pause & Redirect, for the moment before numbing out. */
+function PauseButton() {
+  return (
+    <button type="button" onClick={() => useUi.getState().open('calm', 'pause')} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-2 px-4 text-sm text-ink">
+      <Icon name="Hand" size={18} /> Pause &amp; redirect
+    </button>
+  );
+}
+
 function MyDay() {
   const mode = useTodayMode();
+  const evening = useNow().getHours() >= 17;
   if (useLowBattery()) return <LowBatteryView />;
   return (
     <div className="flex flex-col gap-5">
       <DayModeSwitcher />
       {mode?.floorsOn && <NoteFromPastMe />}
       <CheckInStrip />
+      <FocusStrip />
       <div className="grid gap-5 md:grid-cols-2">
         <TopThree />
         <Card>
@@ -44,10 +59,12 @@ function MyDay() {
           <HabitChecklist />
         </Card>
       </div>
+      {evening && <PlanTomorrow />}
       <PlanBoard />
       <WeekPlanCard compact />
       <FocusCard />
       <FaithStrip />
+      <ReactionCheckIn />
       <OneGoodThing />
     </div>
   );
@@ -96,7 +113,10 @@ export default function Today() {
           <RoomHeading icon="Sun">Today</RoomHeading>
           <p className="text-[color:var(--shell-muted)]">{mode ? `${mode.icon} ${mode.name}` : 'Choose how today feels, and the day will shape itself around it.'}</p>
         </div>
-        <LowBatteryToggle />
+        <div className="flex flex-wrap gap-2">
+          <LowBatteryToggle />
+          <PauseButton />
+        </div>
         {peeking && (
           <Button variant="soft" onClick={() => setPeekedOn(null)}>
             <Icon name="MoonStar" /> Back to the evening view

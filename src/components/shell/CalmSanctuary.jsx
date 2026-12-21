@@ -13,12 +13,15 @@ import SomaticCheckIn from '../calm/SomaticCheckIn.jsx';
 import { useShuffle, ShuffleControls } from '../calm/Shuffle.jsx';
 import { useSoundscape, countdownText } from '../calm/useSoundscape.js';
 import { Icon } from '../ui/RoomIcon.jsx';
+import PauseRedirect from '../calm/PauseRedirect.jsx';
+import SmallLight from '../calm/SmallLight.jsx';
 import { ProgressReceipt } from '../../rooms/home/ProofOfProgress.jsx';
 
 export const SECTIONS = [
   { key: 'quote', label: 'Quote', icon: 'MessageSquareQuote' },
   { key: 'dua', label: "Du'a & Dhikr", icon: 'HandHeart' },
   { key: 'notes', label: 'Notes', icon: 'MailOpen' },
+  { key: 'pause', label: 'Pause & redirect', icon: 'Hand' },
   { key: 'sound', label: 'Sound', icon: 'Music' },
   { key: 'breathe', label: 'Breathe', icon: 'Wind' },
   { key: 'voice', label: 'Voice', icon: 'Volume2' },
@@ -52,7 +55,11 @@ function Sanctuary({ onClose }) {
   const calmSettings = useSettings().calm;
   const saveCalm = (patch) => useStore.getState().setSingleton('settings', { calm: { ...calmSettings, ...patch } });
   const [seed] = useState(() => Math.floor(Math.random() * 1e9));
-  const [section, setSection] = useState(() => openingSection());
+  // open('calm', 'pause') opens straight on a section; a plain open('calm') starts on Quote or Du'a.
+  const [section, setSection] = useState(() => {
+    const asked = useUi.getState().calm;
+    return typeof asked === 'string' && SECTIONS.some((x) => x.key === asked) ? asked : openingSection();
+  });
   const [noteIndex, setNoteIndex] = useState(() => seed);
   const sound = useSoundscape();
   const touch = useRef(null);
@@ -247,6 +254,7 @@ function Sanctuary({ onClose }) {
               ) : (
                 <Empty onClick={() => editMine('noteFromPastMe')}>No notes yet. Want to leave one for a hard day?</Empty>
               ))}
+            {section === 'notes' && <SmallLight className="mt-6 w-full items-center" />}
 
             {section === 'sound' && (
               <>
@@ -265,6 +273,8 @@ function Sanctuary({ onClose }) {
                 </div>
               </>
             )}
+
+            {section === 'pause' && <PauseRedirect />}
 
             {section === 'body' && <SomaticCheckIn />}
             {section === 'proof' && (

@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button.jsx';
 import { FoldHeading } from '../../components/ui/Fold.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
 import { useCollections, useToday } from '../../store/useDerived.js';
+import SmallLight from '../../components/calm/SmallLight.jsx';
 import { proofOfProgress } from '../../store/selectors/progress.js';
 
 const when = (d) => {
@@ -83,6 +84,7 @@ export default function ProofOfProgress() {
           <Icon name="Receipt" size={16} /> Show me
         </Button>
       )}
+      <SmallLight className="mt-4" />
     </Card>
   );
 }

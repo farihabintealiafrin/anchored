@@ -199,3 +199,90 @@ describe('Swim log', () => {
     expect(swimTrend(c).map((r) => r.laps)).toEqual([20, 24]);
   });
 });
+
+// ---------- Second round: planning ahead and the journal ideas ----------
+import { planningRemindersOn, monthPlanDay, isMonthPlanWindow, weekFocus, monthGoals, nextMonthKey } from '../store/selectors/planAhead.js';
+import { remindersOn } from '../store/selectors/reminders.js';
+import { DEFAULT_SETTINGS } from '../config/app.js';
+import { pickRedirect } from '../components/calm/PauseRedirect.jsx';
+import { smallLights, smallLightFor } from '../store/selectors/calm.js';
+import { umbrellaHint, umbrellaPattern } from '../store/selectors/courage.js';
+import { allWriting, processLaterList } from '../store/selectors/heart.js';
+import SomaticCheckIn from '../components/calm/SomaticCheckIn.jsx';
+import ReactionCheckIn from '../rooms/heart/ReactionCheckIn.jsx';
+
+describe('planning ahead', () => {
+  it('rings nothing before 2027, then nightly, Saturday evening and two days before month end', () => {
+    expect(planningRemindersOn(DEFAULT_SETTINGS, new Date(2026, 11, 26, 8))).toEqual([]);
+    const fri = planningRemindersOn(DEFAULT_SETTINGS, new Date(2027, 0, 1, 8)).map((r) => r.key);
+    expect(fri).toEqual(['plan:day:2027-01-01']);
+    const sat = planningRemindersOn(DEFAULT_SETTINGS, new Date(2027, 0, 2, 8));
+    expect(sat.map((r) => r.key)).toEqual(['plan:day:2027-01-02', 'plan:week:2027-01-02']);
+    expect(sat[0].at.getHours()).toBe(21);
+    expect(monthPlanDay('2027-01')).toBe('2027-01-29');
+    expect(monthPlanDay('2027-02')).toBe('2027-02-26');
+    expect(planningRemindersOn(DEFAULT_SETTINGS, new Date(2027, 0, 29, 8)).some((r) => r.key === 'plan:month:2027-01-29')).toBe(true);
+    const off = { ...DEFAULT_SETTINGS, reminders: { ...DEFAULT_SETTINGS.reminders, planDay: false } };
+    expect(planningRemindersOn(off, new Date(2027, 0, 5, 8))).toEqual([]);
+  });
+  it('reaches the shared reminder list (so push gets them), once per key', () => {
+    const list = remindersOn({}, DEFAULT_SETTINGS, new Date(2027, 0, 2, 8)).filter((r) => r.kind === 'plan');
+    expect(new Set(list.map((r) => r.key)).size).toBe(list.length);
+    expect(list).toHaveLength(2);
+  });
+  it('reads each plan from its one home', () => {
+    expect(isMonthPlanWindow('2027-01-29')).toBe(true);
+    expect(isMonthPlanWindow('2027-01-28')).toBe(false);
+    expect(nextMonthKey('2027-12')).toBe('2028-01');
+    const c = {
+      weeklyReview: byId({ id: 'w', weekStart: '2027-01-04', nextTop3: ['SOP draft', '', 'Swim twice'] }),
+      monthlyReflection: byId({ id: 'm', month: '2027-02', goals: ['GRE verbal', 'Two applications', ''] }),
+    };
+    expect(weekFocus(c, '2027-01-13')).toEqual(['SOP draft', 'Swim twice']);
+    expect(monthGoals(c, '2027-02')).toEqual(['GRE verbal', 'Two applications']);
+  });
+});
+
+describe('journal ideas', () => {
+  it('body map: tap one place for its reset and mantra', () => {
+    render(<SomaticCheckIn />);
+    fireEvent.click(screen.getByRole('button', { name: 'Fingertips' }));
+    expect(screen.getByText(/Press each fingertip to your thumb/)).toBeTruthy();
+    expect(screen.getByText(/I am here/)).toBeTruthy();
+  });
+  it('pause & redirect picks a different alternative when it can', () => {
+    expect(pickRedirect(['a', 'b'], 'a', () => 0)).toBe('b');
+    expect(pickRedirect(['a'], 'a', () => 0)).toBe('a');
+    expect(pickRedirect([], null)).toBe(null);
+  });
+  it('small lights come from good things, warm moments and kindnesses already kept', () => {
+    const c = { wellbeingEntry: byId({ id: 'g', kind: 'goodThing', text: 'Sharbat with the kids' }, { id: 'k', kind: 'kindness', text: 'Chatted with a boy at the banana stall' }, { id: 'x', kind: 'gratitudeLetter', text: 'no' }) };
+    expect(smallLights(c).map((e) => e.id).sort()).toEqual(['g', 'k']);
+    expect(smallLightFor(c, 3, 'g').id).toBe('k');
+    expect(smallLightFor({}, 1)).toBe(null);
+  });
+  it('umbrella check: a gentle hint and the pattern over time', () => {
+    expect(umbrellaHint({ umbrella: 'yes', want: 'no', peace: 'no' })).toMatch(/kind no/);
+    expect(umbrellaHint({ umbrella: 'no', want: 'yes', peace: 'yes' })).toMatch(/yes that fits/);
+    const c = { umbrellaCheck: byId({ id: '1', date: '2027-01-01', peace: 'no', verdict: 'yes', umbrella: 'yes' }, { id: '2', date: '2027-01-02', peace: 'no', verdict: 'no' }, { id: '3', date: '2027-01-03', peace: 'yes', verdict: 'yes' }) };
+    expect(umbrellaPattern(c)).toMatchObject({ total: 3, drains: 2, saidNo: 1, yesDespiteDrain: 1, umbrellas: 1 });
+  });
+  it('a 1-tap check-in is a reflection that shows in All my writing with its reaction', () => {
+    render(<ReactionCheckIn />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Foggy' }));
+    fireEvent.change(screen.getByLabelText(/sentence or two/), { target: { value: 'Long day of forms.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const r = live('reflection').find((x) => x.kind === 'checkin');
+    expect(r).toMatchObject({ reaction: 'Foggy', body: 'Long day of forms.' });
+    const w = allWriting(s().collections, TODAY).find((x) => x.id === r.id);
+    expect(w).toMatchObject({ type: 'checkin', reaction: 'Foggy' });
+  });
+  it('process later: pinned pieces and stubs wait in one drawer', () => {
+    const c = {
+      reflection: byId({ id: 'r', kind: 'reflection', title: 'Unpack the talk', processLater: true, date: '2027-01-02' }, { id: 'q', kind: 'reflection', title: 'Done one' }),
+      archiveEntry: byId({ id: 'a', title: 'Old Penzu entry', source: 'Penzu', processLater: true, date: '2024-03-01' }, { id: 'p', title: 'Private', processLater: true, private: true }),
+    };
+    expect(processLaterList(c).map((x) => x.id)).toEqual(['a', 'r']);
+    expect(allWriting(c, TODAY).find((x) => x.id === 'a')).toMatchObject({ source: 'Penzu', processLater: true });
+  });
+});

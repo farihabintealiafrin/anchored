@@ -4,7 +4,9 @@ import {
   SquareCheck, Hourglass, Sparkles, TrendingUp, Archive, Palette, Pin, PinOff, Smartphone, CalendarDays, Bed, Frown, Annoyed,
   Meh, Smile, Laugh, Zap, Flower2, Quote, SquareParking, MoonStar, Clock, Wallet, Smartphone as Phone,
   ExternalLink, Bookmark, Sunrise, Check, RotateCcw, Minus, Plus, Pencil, X, Timer, Star, Undo2, ChevronDown, ChevronLeft, ChevronRight, GripVertical, GraduationCap, Library, Mic, ListChecks, FileText, Lightbulb, PiggyBank, Compass, Scale, BookMarked, ImageIcon, Award, DoorOpen, DoorClosed, Signpost, Gauge, ArrowUp, ArrowDown, History, ShieldCheck, ShoppingBasket, Dumbbell, Bus, Droplets, Footprints, Ruler, Salad, Utensils, ShoppingCart, Activity, CalendarHeart, Coins, Play, Pause, Square, ChevronUp, Upload, Paperclip, Users, ClipboardList, Images, FileUp, CalendarClock, Tag, Hammer, Power, Filter, Eraser, Gift, Shapes, Newspaper, Globe, Bell, BellOff, MonitorDown, Download, CalendarPlus, Bold, Italic, Underline, Strikethrough, List, ListOrdered, TextQuote, Heading, RemoveFormatting, Keyboard, Feather, Layers, LockOpen, Telescope, Briefcase, TriangleAlert, Route, MessageCircle, Send, Mail, NotebookPen, Trash2, ArchiveRestore, Columns3, Table2, CircleHelp,
-  Battery, BatteryLow, Receipt, FlaskConical, Microscope, Bug, CalendarCheck2, Trophy
+  Battery, BatteryLow, Receipt, FlaskConical, Microscope, Bug, CalendarCheck2, Trophy,
+  Hand, Sparkle,
+  Umbrella
 } from 'lucide-react';
 import { headingText } from '../../lib/titleCase.js';
 
@@ -16,7 +18,9 @@ const ICONS = {
   SquareCheck, Hourglass, Sparkles, TrendingUp, Archive, Palette, Pin, PinOff, Smartphone, CalendarDays, Bed, Frown, Annoyed,
   Meh, Smile, Laugh, Zap, Flower2, Quote, SquareParking, MoonStar, Clock, Wallet, Phone,
   ExternalLink, Bookmark, Sunrise, Check, RotateCcw, Minus, Plus, Pencil, X, Timer, Star, Undo2, ChevronDown, ChevronLeft, ChevronRight, GripVertical, GraduationCap, Library, Mic, ListChecks, FileText, Lightbulb, PiggyBank, Compass, Scale, BookMarked, ImageIcon, Award, DoorOpen, DoorClosed, Signpost, Gauge, ArrowUp, ArrowDown, History, ShieldCheck, ShoppingBasket, Dumbbell, Bus, Droplets, Footprints, Ruler, Salad, Utensils, ShoppingCart, Activity, CalendarHeart, Coins, Play, Pause, Square, ChevronUp, Upload, Paperclip, Users, ClipboardList, Images, FileUp, CalendarClock, Tag, Hammer, Power, Filter, Eraser, Gift, Shapes, Newspaper, Globe, Bell, BellOff, MonitorDown, Download, CalendarPlus, Bold, Italic, Underline, Strikethrough, List, ListOrdered, TextQuote, Heading, RemoveFormatting, Keyboard, Feather, Layers, LockOpen, Telescope, Briefcase, TriangleAlert, Route, MessageCircle, Send, Mail, NotebookPen, Trash2, ArchiveRestore, Columns3, Table2, CircleHelp,
-  Battery, BatteryLow, Receipt, FlaskConical, Microscope, Bug, CalendarCheck2, Trophy
+  Battery, BatteryLow, Receipt, FlaskConical, Microscope, Bug, CalendarCheck2, Trophy,
+  Hand, Sparkle,
+  Umbrella
 };
 
 export const ICON_NAMES = Object.keys(ICONS);

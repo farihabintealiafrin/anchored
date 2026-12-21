@@ -32,7 +32,7 @@ export const COLLECTIONS = [
   // Calendar & meetings (new collection, created empty on load; no shape change elsewhere).
   'event',
   // Added in version 9: active research projects (Mind → Research) and swim sessions (Body → Movement).
-  'researchProject', 'swimSession',
+  'researchProject', 'swimSession', 'umbrellaCheck',
   // Courage & clarity
   'dare', 'dareIdea', 'value', 'decision', 'lifeDirection',
   // Body, home & money
@@ -74,7 +74,7 @@ export const COLLECTION_LABELS = {
   transaction: 'Transactions', quote: 'Calm quotes', noteFromPastMe: 'Notes from past me',
   settings: 'Settings', dayLog: 'Day logs', habit: 'Habits', habitEntry: 'Habit check-ins',
   goal: 'Goals', letter: 'Letters', quranLog: 'Quran log', prayerLog: 'Prayer check-ins', dua: "Du'as & dhikr",
-  dhikrPreset: 'Dhikr presets', dhikrCount: 'Dhikr counts', fastLog: 'Fasts', islamicReflection: 'Islamic reflections', archiveEntry: 'Journal archive', testResult: 'Test results', masterDoc: 'Application documents', newsSaved: 'Saved news stories', reminder: 'Reminders', event: 'Calendar events', memoryItem: 'Memorisation (Names & prayer)', hifzPiece: 'Quran memorisation', tidyJob: 'Declutter & admin jobs', makeProject: 'Things to make', opportunity: 'Opportunities', opportunityStep: 'Opportunity steps', planCheck: 'Weekly plan check-ins', mentor: 'Mentors & referees', mentorNote: 'Mentor conversation notes', researchNote: 'Research ideas & paper bank', researchProject: 'Research projects', swimSession: 'Swim sessions', vault: 'Private Journal (encrypted)',
+  dhikrPreset: 'Dhikr presets', dhikrCount: 'Dhikr counts', fastLog: 'Fasts', islamicReflection: 'Islamic reflections', archiveEntry: 'Journal archive', testResult: 'Test results', masterDoc: 'Application documents', newsSaved: 'Saved news stories', reminder: 'Reminders', event: 'Calendar events', memoryItem: 'Memorisation (Names & prayer)', hifzPiece: 'Quran memorisation', tidyJob: 'Declutter & admin jobs', makeProject: 'Things to make', opportunity: 'Opportunities', opportunityStep: 'Opportunity steps', planCheck: 'Weekly plan check-ins', mentor: 'Mentors & referees', mentorNote: 'Mentor conversation notes', researchNote: 'Research ideas & paper bank', researchProject: 'Research projects', swimSession: 'Swim sessions', umbrellaCheck: 'Umbrella checks', vault: 'Private Journal (encrypted)',
 };
 
 export function labelFor(collection) {

@@ -49,5 +49,6 @@ describe('migrations', () => {
     expect(collections.researchNote.n).toEqual(note);
     expect(collections.researchProject).toEqual({});
     expect(collections.swimSession).toEqual({});
+    expect(collections.umbrellaCheck).toEqual({});
   });
 });

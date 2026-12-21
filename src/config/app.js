@@ -18,6 +18,8 @@ export const DEFAULT_SETTINGS = {
     favQuotesOnly: false,
     favDuasOnly: false,
     breath: 'box', // 'box' (4-4-4-4) or '478'
+    // Pause & Redirect: gentle, low-friction things to spin from. She edits this list herself.
+    redirects: ['5 minutes of a course', 'Reply to 2 unread messages', 'Braid my hair', 'Make tea or a healthy snack', 'Read 3 pages of a non-fiction book'],
   },
   prayer: {
     city: 'Dhaka',
@@ -59,6 +61,16 @@ export const DEFAULT_SETTINGS = {
     prayerLeadMinutes: 10,
     clockOut: false, // a note 30 minutes before clock-out
     push: false, // closed-app push, once she has set up the anchored-push function
+    // Planning nudges, from 1 January 2027: tomorrow's Top 3 each night, next week's Top 3 on
+    // Saturday evening, next month's goals two days before the month ends (planAhead.js).
+    planDay: true,
+    planDayTime: '21:00',
+    planWeek: true,
+    planWeekDay: 6, // 0 = Sunday … 6 = Saturday
+    planWeekTime: '20:00',
+    planMonth: true,
+    planMonthTime: '20:00',
+    planFrom: '2027-01-01',
   },
 };
 

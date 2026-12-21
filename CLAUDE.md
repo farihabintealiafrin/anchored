@@ -41,6 +41,7 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - The top bar never changes layout between themes: controls stay on one line (`flex-nowrap`), the theme picker has a fixed width and truncates names.
 - Main-page atmosphere lives in `src/components/shell/MainDecor.jsx` (behind content, `z-0`), same rules as the sidebar decor.
 - Each theme has a sidebar panel (`--panel`, `--panel-bg`, `--panel-edge`, `--brand`) and atmosphere in `src/components/shell/SidebarDecor.jsx`: inline SVG and CSS only, soft, blurred, low-contrast, hidden with "Reduce effects". Sidebar text must pass AA on `--panel`.
+- Calm Sanctuary sections: Quote, Du'a & Dhikr, Notes (with "Show me a small light"), Pause & redirect (`PauseRedirect`: one physical reset, then one alternative spun from `settings.calm.redirects`), Sound, Breathe, Voice, Body check-in (a tappable body map, `SOMATIC_STEPS` with `reset` and `mantra`, or all four in turn) and Proof of progress. `open('calm', '<section>')` opens straight on one.
 - Respect `prefers-reduced-motion` and the "Reduce effects" setting. Motion is slow (200–400 ms) and nothing blinks.
 
 ## Faith
@@ -68,6 +69,7 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Book covers come from Open Library only when she taps "Find cover", or from her own upload (`cover.data`, shrunk by `src/lib/images.js`); otherwise the generated spine colour shows. "Find details" asks Open Library only when tapped and fills only empty fields.
 
 ## Courage & Clarity
+- The Umbrella Check (Decision Desk) is `umbrellaCheck` records (`what`, `umbrella`, `want`, `peace` as 'yes'/'no', `verdict`); the hint and pattern come from `umbrellaHint`/`umbrellaPattern` in `courage.js`.
 - The room always uses Crimson & Gold (`fixedTheme` in `src/config/rooms.js`).
 - Brave-thing counts, XP, level, badges and the fear chart come from `src/store/selectors/courage.js`; never store them. A Rejected dare earns +10 XP and a gold Badge of Courage; Started counts as courage too.
 - Values (top 5, ranked) become the first criteria of every new decision. Decision reviews and life-direction decide-by dates reach Do First through `upcomingDeadlines`, never as stored tasks.
@@ -84,6 +86,8 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - A workout counts for habits only when `done !== false`; the 10-minute floor counts as a floor-level workout. Measurements stay hidden until she turns them on.
 
 ## Heart & Private Journal
+- Small lights are the good things, savouring and kindness `wellbeingEntry` records (each may carry `images`); `smallLights`/`smallLightFor` in `calm.js` pick one for Home, Low-Battery and the Sanctuary. Never a separate collection.
+- The 1-tap check-in is a `reflection` with `kind: 'checkin'` and a `reaction` from `REACTIONS`; All my writing shows it as type checkin with a badge. Pieces pinned with `processLater` (reflections and plain archive entries) and quick stubs wait in the folded Process Later drawer (`processLaterList`). Import sources show as pills.
 - Crypto lives in `src/lib/vaultCrypto.js`; the unlocked key and readable entries live only in memory in `src/store/vault.js`. Save private items only through `saveVaultEntry`; never put their text in any other collection.
 - Moving something into the Private Journal scrubs its text from the plain record before the soft delete (`scrubAndRemove`).
 - `VaultGuard` locks after `settings.autoLockMinutes`, when the page is hidden, and on sign-out. Private items never appear in On this day, search, insights or CSV exports. Backups keep them encrypted. The one exception is Heart → All my writing: while the journal is unlocked and she turns on "Include private writing" (a device-only choice), `allWriting` adds the in-memory decrypted entries, each marked with a lock; they vanish again when it locks.
@@ -113,6 +117,7 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Quick capture (N, the + button, or Ctrl-K commands) saves one line straight to its home: task, parking lot, rambling (`reflection` kind rambling), research idea (`researchNote` kind idea), rejection (rejected `dare`), mentor note (`mentorNote`), dare, good thing, book quote, expense. Enter saves; Shift+Enter is a new line. Ctrl-K stays search and commands.
 - Low-Battery mode is `dayLog.lowBattery` for today only (so it ends by itself tomorrow). While on, Home and Today show only `LowBatteryView` (habit floors, one tiny thing = Top 3's first line, the Sanctuary); the boards fold away. It never changes the theme or the day mode.
 - The 2-Minute Weekly Reset (Home, Friday to Sunday, `WeeklyReset`) writes `finished`, `stuck` and `nextTop3` into the same `weeklyReview` record that Goals → Reviews shows; never a second record.
+- Planning ahead (from `settings.reminders.planFrom`, 1 Jan 2027): tomorrow's Top 3 is tomorrow's own `dayLog.top3` (`PlanTomorrow`, evening on Today), next week's Top 3 is `weeklyReview.nextTop3` (shown next week on Today as "This week" via `weekFocus`), next month's goals are `monthlyReflection.goals` of that month (`MonthPlan` on Home in the last three days, shown via `monthGoals`). The nudges come from `planningRemindersOn` in `src/store/selectors/planAhead.js` inside `remindersOn` (so push gets them); never stored as `reminder` records.
 - Proof of Progress (Home card and a Calm Sanctuary section) is worked out by `proofOfProgress` in `src/store/selectors/progress.js`: finished exams, courses, books, applications sent, brave things, rejections, milestones and habit check-ins. Never stored.
 - The greeting rotates through neutral-to-warm lines (`GREETINGS` in `src/lib/dates.js`), never consoling ones; the Sanctuary holds the gentle words. Today has two tabs: My day, and Priorities & rewards (Eisenhower + temptation bundling).
 - Home's summary comes from `src/store/selectors/insights.js` (`homeInsights`). Cross-room curiosities need at least 5 days on each side and are worded as observations, never verdicts.
