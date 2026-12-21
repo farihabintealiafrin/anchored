@@ -1,6 +1,6 @@
 // The in-app Guide: what each room and section is for, what can be done there, and how it
 // links to the rest of Anchored. Settings → Guide shows all of it (searchable), and the
-// small ? beside each room heading opens the entry for the page she is on.
+// faint "About this page" link at the foot of each page opens the entry for the page she is on.
 // Keep this in step with the app: a new tab or section gets an entry here (guide.test.js
 // checks that every room tab has one).
 

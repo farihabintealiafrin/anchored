@@ -20,6 +20,7 @@ import NoteFromPastMe from './NoteFromPastMe.jsx';
 import { useTodayMode, useClockOut } from '../../store/useDerived.js';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
 import { WeekPlanCard } from '../mind/PlanTools.jsx';
+import { LowBatteryToggle, LowBatteryView, useLowBattery } from './LowBattery.jsx';
 
 const TABS = [
   { to: '/today', label: 'My day', end: true },
@@ -29,6 +30,7 @@ const TABS = [
 /** Everything for the day itself. */
 function MyDay() {
   const mode = useTodayMode();
+  if (useLowBattery()) return <LowBatteryView />;
   return (
     <div className="flex flex-col gap-5">
       <DayModeSwitcher />
@@ -53,6 +55,14 @@ function MyDay() {
 
 /** The Eisenhower matrix and temptation bundling, side by side with a focus timer. */
 function Priorities() {
+  if (useLowBattery()) {
+    return (
+      <Card>
+        <h2 className="font-heading text-2xl">Folded Away for Today</h2>
+        <p className="text-sm text-muted">Low-Battery is on, so the boards are resting too. They'll be here tomorrow, just as you left them.</p>
+      </Card>
+    );
+  }
   return (
     <div className="flex flex-col gap-5">
       <Eisenhower />
@@ -86,6 +96,7 @@ export default function Today() {
           <RoomHeading icon="Sun">Today</RoomHeading>
           <p className="text-[color:var(--shell-muted)]">{mode ? `${mode.icon} ${mode.name}` : 'Choose how today feels, and the day will shape itself around it.'}</p>
         </div>
+        <LowBatteryToggle />
         {peeking && (
           <Button variant="soft" onClick={() => setPeekedOn(null)}>
             <Icon name="MoonStar" /> Back to the evening view

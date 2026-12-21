@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import Card from '../../components/ui/Card.jsx';
+import Fold from '../../components/ui/Fold.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { inputClass } from '../../components/ui/Field.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
@@ -223,12 +224,11 @@ export default function Courses() {
         </ul>
       </Card>
       {done.length > 0 && (
-        <Card>
-          <SectionTitle icon="Check">Finished</SectionTitle>
+        <Fold name="courses-completed" title="Completed" icon="Archive" defaultOpen={false} summary={`${done.length} finished, notes and modules kept`}>
           <ul className="grid gap-3 lg:grid-cols-2">
             {done.map(card)}
           </ul>
-        </Card>
+        </Fold>
       )}
       <EditSheet
         collection="course"

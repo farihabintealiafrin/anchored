@@ -7,6 +7,7 @@ import { Icon, RoomHeading } from '../ui/RoomIcon.jsx';
 import { inputClass } from '../ui/Field.jsx';
 import { GUIDE, GUIDE_ANYWHERE, guideFor, searchGuide, searchWhere } from '../../data/guide.js';
 import { ROOMS } from '../../config/rooms.js';
+import { useUi } from '../shell/uiStore.js';
 
 const roomIcon = (name) => ROOMS.find((r) => r.label === name)?.icon || 'Compass';
 
@@ -95,11 +96,11 @@ export function GuidePage() {
           <Icon name="ChevronLeft" size={16} /> Settings
         </Link>
       </div>
-      <RoomHeading icon="Compass" help={false}>
+      <RoomHeading icon="Compass">
         Guide
       </RoomHeading>
       <p className="-mt-4 max-w-prose text-[color:var(--shell-muted)]">
-        Everything Anchored holds, what each part is for, and how the parts talk to each other. You never need all of it at once. The small ? beside each page title opens just that page&apos;s part.
+        Everything Anchored holds, what each part is for, and how the parts talk to each other. You never need all of it at once. The faint &ldquo;About this page&rdquo; link at the foot of each page (or Ctrl-K → About this page) opens just that page&apos;s part.
       </p>
 
       <label className="block">
@@ -150,7 +151,10 @@ export function GuidePage() {
   );
 }
 
-/** The small ? beside a page title: opens the guide for the page she is on. */
+/**
+ * "About this page": a faint link at the foot of every page (and "About this page" in Ctrl-K)
+ * opens the guide entry for the page she is on. Nothing sits beside the page title.
+ */
 export function PageHelp() {
   const inRouter = useInRouterContext();
   if (!inRouter) return null;
@@ -159,20 +163,21 @@ export function PageHelp() {
 
 function PageHelpInner() {
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
+  const open = useUi((u) => u.pageHelp);
   const entry = guideFor(pathname);
-  const close = () => setOpen(false);
+  const close = () => useUi.getState().close('pageHelp');
+  if (pathname.startsWith('/settings/guide')) return null;
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={`What is ${entry.title} for?`}
-        title="What is this page for?"
-        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-[color:var(--shell-muted)] hover:bg-white/10"
-      >
-        <Icon name="CircleHelp" size={20} />
-      </button>
+      <div className="mt-10 flex justify-center">
+        <button
+          type="button"
+          onClick={() => useUi.getState().open('pageHelp')}
+          className="inline-flex min-h-11 items-center gap-1 px-3 text-xs text-[color:var(--shell-muted)] opacity-70 underline-offset-4 hover:underline hover:opacity-100"
+        >
+          About this page
+        </button>
+      </div>
       <Modal open={open} onClose={close} variant="sheet" title={entry.room === entry.title ? entry.title : `${entry.room} · ${entry.title}`}>
         <div className="flex flex-col gap-3">
           <GuideEntry entry={entry} onNavigate={close} />

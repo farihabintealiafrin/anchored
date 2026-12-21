@@ -187,7 +187,7 @@ describe('Sanctuary, shutdown ritual and evening view', () => {
     expect(selected()).toMatch(/Du'a/);
     fireEvent.keyDown(document, { key: 'ArrowLeft' });
     fireEvent.keyDown(document, { key: 'ArrowLeft' });
-    expect(selected()).toMatch(/Body check-in/);
+    expect(selected()).toMatch(/Proof of progress/);
     fireEvent.click(screen.getByRole('button', { name: 'Next section' }));
     expect(selected()).toMatch(/Quote/);
     fireEvent.click(screen.getByRole('tab', { name: /Sound/ }));

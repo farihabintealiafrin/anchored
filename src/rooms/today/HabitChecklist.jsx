@@ -76,13 +76,13 @@ function HabitRow({ habit, today, ctx, floorsOn }) {
 }
 
 /** Today's habits as quick checks. Hold (or tap "Floor") for the 2-minute version. */
-export default function HabitChecklist({ filter, empty } = {}) {
+export default function HabitChecklist({ filter, empty, floors = false } = {}) {
   const today = useToday();
   const all = useHabits();
   const habits = filter ? all.filter(filter) : all;
   const ctx = useHabitContext();
   const mode = useTodayMode();
-  const floorsOn = !!mode?.floorsOn;
+  const floorsOn = floors || !!mode?.floorsOn;
   const shown = habits.filter((h) => isScheduled(h, today) && !isExcused(h, today, ctx));
   const excused = habits.filter((h) => isExcused(h, today, ctx));
 

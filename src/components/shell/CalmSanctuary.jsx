@@ -13,6 +13,7 @@ import SomaticCheckIn from '../calm/SomaticCheckIn.jsx';
 import { useShuffle, ShuffleControls } from '../calm/Shuffle.jsx';
 import { useSoundscape, countdownText } from '../calm/useSoundscape.js';
 import { Icon } from '../ui/RoomIcon.jsx';
+import { ProgressReceipt } from '../../rooms/home/ProofOfProgress.jsx';
 
 export const SECTIONS = [
   { key: 'quote', label: 'Quote', icon: 'MessageSquareQuote' },
@@ -22,6 +23,7 @@ export const SECTIONS = [
   { key: 'breathe', label: 'Breathe', icon: 'Wind' },
   { key: 'voice', label: 'Voice', icon: 'Volume2' },
   { key: 'body', label: 'Body check-in', icon: 'HeartPulse' },
+  { key: 'proof', label: 'Proof of progress', icon: 'Receipt' },
 ];
 
 /** Each opening starts on Quote or Du'a & Dhikr, at random. Nothing is remembered between openings. */
@@ -265,6 +267,13 @@ function Sanctuary({ onClose }) {
             )}
 
             {section === 'body' && <SomaticCheckIn />}
+            {section === 'proof' && (
+              <div className="flex w-full flex-col gap-2">
+                <h2 className="self-start font-heading text-2xl">Proof of Progress</h2>
+                <p className="text-sm text-muted">On a day that feels like limbo: here is what you have already done.</p>
+                <ProgressReceipt onNavigate={() => close('calm')} />
+              </div>
+            )}
           </div>
         </section>
         <button type="button" data-keep-open onClick={() => go(1)} aria-label="Next section" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-sm md:flex">

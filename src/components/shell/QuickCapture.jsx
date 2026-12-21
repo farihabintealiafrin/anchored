@@ -14,6 +14,10 @@ const TYPES = [
   { id: 'task', label: 'Task', icon: 'PencilLine', placeholder: 'What needs doing?' },
   { id: 'habit', label: 'Habit check', icon: 'SquareCheck' },
   { id: 'parking', label: 'Parking Lot', icon: 'SquareParking', placeholder: 'A thought to set down for later' },
+  { id: 'rambling', label: 'Rambling', icon: 'Feather', placeholder: 'Whatever is on your mind, unpolished' },
+  { id: 'research', label: 'Research idea', icon: 'Lightbulb', placeholder: 'A half-baked question, a dataset, a paper…' },
+  { id: 'rejection', label: 'Rejection', icon: 'Award', placeholder: 'What you asked for (the no is proof you asked)' },
+  { id: 'mentorNote', label: 'Mentor note', icon: 'MessageCircle', placeholder: 'What you talked about, or advice worth keeping' },
   { id: 'dare', label: 'Dare', icon: 'Flame', placeholder: 'I will try ___ regardless of the outcome.' },
   { id: 'goodThing', label: 'Good thing', icon: 'Flower2', placeholder: 'One good thing today?' },
   { id: 'quote', label: 'Book quote', icon: 'Quote', placeholder: 'The line that stayed with you' },
@@ -23,6 +27,10 @@ const TYPES = [
 const THANKS = {
   task: 'Added to today. One thing at a time.',
   parking: 'Parked. Your mind can let it rest now.',
+  rambling: 'Kept in your reflections. Thank you for letting it out.',
+  research: 'Saved to your research ideas.',
+  rejection: 'Logged in Dare & Do. +10 XP and a Badge of Courage.',
+  mentorNote: 'Note kept with them.',
   dare: 'Dare written down. That already took courage.',
   goodThing: 'Kept. Thank you for noticing it.',
   quote: 'Quote saved.',
@@ -36,7 +44,12 @@ export default function QuickCapture() {
   const [text, setText] = useState('');
   const [extra, setExtra] = useState('');
   const [category, setCategory] = useState('');
+  const [mentorId, setMentorId] = useState('');
   const categories = useStore((st) => st.collections.budgetCategory);
+  const mentorMap = useStore((st) => st.collections.mentor);
+  const mentors = Object.values(mentorMap || {})
+    .filter((m) => !m.deletedAt && !m.archived)
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)));
   const type = TYPES.find((t) => t.id === capture);
 
   function save(e) {
@@ -47,6 +60,14 @@ export default function QuickCapture() {
     const date = dayKey();
     if (capture === 'task') add('task', { title: t, list: 'today', date, done: false });
     if (capture === 'parking') add('task', { title: t, list: 'parking', done: false });
+    if (capture === 'rambling') add('reflection', { date, kind: 'rambling', prompt: '', title: '', body: t, tags: [], maybePublish: false });
+    if (capture === 'research') add('researchNote', { kind: 'idea', title: t, text: '', link: '', tags: [] });
+    if (capture === 'rejection') add('dare', { date, text: t, outcome: 'rejected' });
+    if (capture === 'mentorNote') {
+      const who = mentorId || mentors[0]?.id;
+      if (!who) return;
+      add('mentorNote', { mentorId: who, date, kind: 'talk', text: t });
+    }
     if (capture === 'dare') add('dare', { date, text: t, outcome: 'inProgress' });
     if (capture === 'goodThing') add('wellbeingEntry', { date, kind: 'goodThing', text: t });
     if (capture === 'quote') add('bookQuote', { text: t, bookTitle: extra.trim() || null });
@@ -88,11 +109,55 @@ export default function QuickCapture() {
         )}
         {type && type.id !== 'habit' && (
           <form onSubmit={save} className="flex flex-col gap-3">
-            <Field label={type.label}>
+            <div role="radiogroup" aria-label="Where it goes" className="flex flex-wrap gap-1.5">
+              {TYPES.filter((t) => t.id !== 'habit').map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={t.id === type.id}
+                  onClick={() => open('capture', t.id)}
+                  className={`inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm ${t.id === type.id ? 'bg-accent text-accent-ink' : 'bg-surface-2'}`}
+                >
+                  <Icon name={t.icon} size={14} />
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <Field label={type.label} hint="Enter saves. Shift + Enter for a new line.">
               {(id) => (
-                <textarea id={id} rows={3} className={inputClass} placeholder={type.placeholder} value={text} onChange={(e) => setText(e.target.value)} autoFocus />
+                <textarea
+                  id={id}
+                  rows={2}
+                  className={inputClass}
+                  placeholder={type.placeholder}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  autoFocus
+                />
               )}
             </Field>
+            {type.id === 'mentorNote' && (mentors.length ? (
+              <Field label="With whom?">
+                {(id) => (
+                  <select id={id} className={inputClass} value={mentorId || mentors[0].id} onChange={(e) => setMentorId(e.target.value)}>
+                    {mentors.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            ) : (
+              <p className="text-sm text-muted">Nobody in Mind → Mentors yet. Add someone there first, and their notes can land here.</p>
+            ))}
             {type.id === 'expense' && (
               <Field label={`Amount (${settings.currencySymbol})`}>
                 {(id) => <input id={id} inputMode="decimal" className={inputClass} value={extra} onChange={(e) => setExtra(e.target.value.replace(/[^\d.]/g, ''))} />}

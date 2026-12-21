@@ -11,6 +11,9 @@ import { useStore } from '../../store/index.js';
 import { PIPELINE, APP_KINDS, docProgress, lorProgress, checklistFor, linkedDocs, currentIntake, intakeOptions, masterDocs, applicationRows, applicationCountries } from '../../store/selectors/mind.js';
 import { MASTER_DOC_GROUPS } from '../../data/seed/mind.js';
 import { cardFor } from '../../store/selectors/opportunities.js';
+import { APP_OUTCOMES, appOutcome, outcomePatch, rejectionDareFor, rejectionDare, archivedApplications } from '../../store/selectors/applicationOutcome.js';
+import Fold from '../../components/ui/Fold.jsx';
+import { toast } from '../../components/ui/toastStore.js';
 import { inputClass } from '../../components/ui/Field.jsx';
 import { useMind, SectionTitle, Countdown, IconButton, chip } from './shared.jsx';
 import { format, parseISO } from 'date-fns';
@@ -105,6 +108,100 @@ function AppCard({ app, onOpen }) {
   );
 }
 
+/** How it ended (in its one home), the Dare & Do bridge for a no, and the Completed drawer. */
+function OutcomeAndArchive({ app, onClose }) {
+  const { collections, today } = useMind();
+  const s = useStore.getState;
+  const outcome = appOutcome(collections, app);
+  const dare = rejectionDareFor(collections, app);
+  const setOutcome = (value) => {
+    const { collection, id, patch } = outcomePatch(collections, app, value);
+    s().update(collection, id, patch);
+  };
+  const late = ['Submitted', 'Interview', 'Result'].includes(app.stage) || outcome;
+  return (
+    <div className="mb-4 flex flex-col gap-2 rounded-2xl border border-line p-3">
+      {late && (
+        <div role="radiogroup" aria-label="How it ended" className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold">How it ended</span>
+          {['', ...APP_OUTCOMES].map((o) => (
+            <button key={o || 'waiting'} type="button" role="radio" aria-checked={outcome === o} onClick={() => setOutcome(o)} className={chip(outcome === o)}>
+              {o || 'Still waiting'}
+            </button>
+          ))}
+        </div>
+      )}
+      {outcome === 'Not this time' && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {dare ? (
+            <Link to="/courage" className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4">
+              <Icon name="Award" size={16} className="text-accent" /> Logged in Dare &amp; Do. Every no is proof you asked.
+            </Link>
+          ) : (
+            <Button
+              variant="soft"
+              onClick={() => {
+                s().add('dare', rejectionDare(app, today));
+                toast({ message: 'Logged in your 1000 Rejections Diary. +10 XP and a Badge of Courage.' });
+              }}
+            >
+              <Icon name="Award" size={16} /> Log in Dare &amp; Do
+            </Button>
+          )}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        {app.archived ? (
+          <>
+            <span className="text-muted">In the Completed drawer.</span>
+            <Button variant="quiet" onClick={() => s().update('application', app.id, { archived: false })}>
+              <Icon name="ArchiveRestore" size={16} /> Bring it back to the board
+            </Button>
+          </>
+        ) : (
+          <Button
+            variant="quiet"
+            onClick={() => {
+              s().update('application', app.id, { archived: true });
+              toast({ message: 'Moved to Completed. Nothing was deleted.' });
+              onClose();
+            }}
+          >
+            <Icon name="Archive" size={16} /> Move to Completed
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Finished rounds and cards she has put away: folded at the bottom, history kept. */
+function CompletedDrawer({ onOpen }) {
+  const { collections } = useMind();
+  const list = archivedApplications(collections);
+  if (!list.length) return null;
+  return (
+    <Fold name="applications-completed" title="Completed" icon="Archive" defaultOpen={false} summary={`${list.length} put away, nothing deleted`}>
+      <ul className="flex flex-col gap-2">
+        {list.map((a) => {
+          const o = appOutcome(collections, a);
+          return (
+            <li key={a.id}>
+              <button type="button" onClick={() => onOpen(a.id)} className="flex min-h-11 w-full flex-wrap items-center gap-2 rounded-2xl bg-surface-2 p-3 text-left hover:bg-line">
+                <span className="font-semibold">{a.name || 'Application'}</span>
+                <span className="text-sm text-muted">
+                  {a.intake ? `${a.intake} intake · ` : ''}
+                  {o || a.stage || 'Researching'}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </Fold>
+  );
+}
+
 function AppDetail({ app, onClose }) {
   const { collections, today } = useMind();
   const fields = fieldsFor(intakeOptions(collections, today));
@@ -141,6 +238,7 @@ function AppDetail({ app, onClose }) {
           Details checked on {format(parseISO(app.checkedOn), 'd MMMM yyyy')}. Calls change every year, so verify on the official page before relying on a date.
         </p>
       )}
+      <OutcomeAndArchive app={app} onClose={onClose} />
       <fieldset className="mb-4">
         <legend className="mb-1 text-sm font-semibold">Checklist</legend>
         <div className="mb-2 flex max-w-sm items-center">
@@ -515,6 +613,7 @@ export default function Pipeline() {
         </DndContext>
         )}
       </Card>
+      <CompletedDrawer onOpen={setOpen} />
       <MasterDocs />
       {openApp && <AppDetail app={openApp} onClose={() => setOpen(null)} />}
       {adding && (
