@@ -103,6 +103,15 @@ export const MIGRATIONS = {
     if (changed) out.prepApp = next;
     return out;
   },
+  // Version 9 (December 2026): additive only. New collections researchProject and swimSession;
+  // optional new fields read with safe defaults: application.archived / application.outcome,
+  // dayLog.lowBattery, weeklyReview.finished / .stuck, dare.applicationId, groceryItem.mealId
+  // and researchNote.tags (older notes simply have none). Existing records are untouched.
+  9: (collections) => {
+    const out = { ...collections };
+    for (const c of COLLECTIONS) if (!out[c]) out[c] = {};
+    return out;
+  },
 };
 
 const RECIPE_FILL = Object.fromEntries(RECIPES.map((r) => [r.seedKey, r]));

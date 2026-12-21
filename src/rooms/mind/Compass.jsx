@@ -430,50 +430,19 @@ function Readiness() {
   );
 }
 
-const NOTE_KINDS = [
-  { value: 'topic', label: 'Topics that excite me' },
-  { value: 'paper', label: 'Papers read' },
-  { value: 'thesis', label: 'Thesis ideas' },
-  { value: 'professor', label: 'Professors I admire' },
-  { value: 'project', label: 'My research paper' },
-];
-
+/** The research notebook moved to its own tab (Mind → Research); the same notes live there. */
 function Research() {
-  const { collections } = useMind();
-  const notes = useLive(collections, 'researchNote');
-  const [editing, setEditing] = useState(null);
-  const fields = [
-    { key: 'kind', label: 'Kind', type: 'select', options: NOTE_KINDS },
-    { key: 'title', label: 'Title' },
-    { key: 'link', label: 'Link', type: 'url', placeholder: 'https://' },
-    { key: 'text', label: 'Notes', type: 'textarea', rows: 5 },
-  ];
   return (
     <Card>
-      <SectionTitle icon="Lightbulb" sub="The questions that light you up are part of your application too." action={<Button variant="soft" onClick={() => setEditing({ new: true, kind: 'topic', title: '', link: '', text: '' })}><Icon name="Plus" size={16} /> Add</Button>}>
-        Research interests notebook
+      <SectionTitle icon="Lightbulb" sub="The questions that light you up are part of your application too.">
+        Research Interests
       </SectionTitle>
-      {NOTE_KINDS.map((k) => {
-        const list = notes.filter((n) => n.kind === k.value);
-        return (
-          <div key={k.value} className="mb-4">
-            <p className="mb-1 text-sm font-semibold">{k.label}</p>
-            {!list.length && <p className="text-sm text-muted">Nothing here yet.</p>}
-            <ul className="grid gap-2 md:grid-cols-2">
-              {list.map((n) => (
-                <li key={n.id}>
-                  <button type="button" onClick={() => setEditing(n)} className="flex min-h-11 w-full flex-col items-start rounded-2xl bg-surface-2 p-3 text-left hover:bg-line">
-                    <span className="font-semibold">{n.title || 'Untitled'}</span>
-                    {n.text && <span className="line-clamp-2 text-sm text-muted">{n.text}</span>}
-                    {n.link && <span className="text-xs text-muted">Has a link</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
-      <EditSheet collection="researchNote" editing={editing} onClose={() => setEditing(null)} fields={fields} title={editing?.new ? 'Add a note' : 'Edit note'} removeLabel="Note removed" />
+      <p className="text-sm">
+        Your research notebook now lives in its own tab, with tags, a quick inbox and your paper tracker.{' '}
+        <Link to="/mind/research" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+          Open Mind → Research
+        </Link>
+      </p>
     </Card>
   );
 }

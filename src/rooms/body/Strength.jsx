@@ -11,6 +11,7 @@ import { FLOOR_ROUTINE } from '../../data/seed/body.js';
 import { workoutsSorted, exerciseProgress } from '../../store/selectors/body.js';
 import { useMind, useLive, SectionTitle, IconButton, EditSheet } from '../mind/shared.jsx';
 import { TOOLTIP } from './shared.jsx';
+import Swim from './Swim.jsx';
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
 
@@ -232,7 +233,7 @@ export default function Strength() {
       ) : (
         <Card>
           <SectionTitle icon="Dumbbell" sub="Knee-friendly splits for gym days. Pick one and start the timer.">
-            Strength
+            Gym
           </SectionTitle>
           <ul className="grid gap-3 md:grid-cols-3">
             {templates.map((t) => (
@@ -254,6 +255,7 @@ export default function Strength() {
           </ul>
         </Card>
       )}
+      <Swim />
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Floor />
         <Progress exercises={exerciseList} />

@@ -13,7 +13,7 @@ import Make from './Make.jsx';
 const TABS = [
   { to: '/body', label: 'Body', end: true },
   { to: '/body/cycle', label: 'Cycle' },
-  { to: '/body/strength', label: 'Strength' },
+  { to: '/body/strength', label: 'Movement' },
   { to: '/body/meals', label: 'Meals' },
   { to: '/body/groceries', label: 'Groceries' },
   { to: '/body/money', label: 'Money' },

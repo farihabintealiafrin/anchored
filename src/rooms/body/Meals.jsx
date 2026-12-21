@@ -11,7 +11,7 @@ import { useStore } from '../../store/index.js';
 import { toast } from '../../components/ui/toastStore.js';
 import { shiftKey } from '../../lib/days.js';
 import { GROCERY_CATEGORIES, RECIPE_CATEGORIES, RECIPE_TAGS, PREP_SECTIONS, KEEPS_FOR } from '../../data/seed/body.js';
-import { DAYS, SLOTS, slotKey, planFor, recipeCost, prepList, weekProtein, weekStartKey, money, recipesIn, recipeCategoryCounts, recipeSteps, dayIndexIn } from '../../store/selectors/body.js';
+import { DAYS, SLOTS, slotKey, planFor, recipeCost, prepList, weekProtein, weekStartKey, money, recipesIn, recipeCategoryCounts, recipeSteps, dayIndexIn, scaleRecipe, missingIngredients } from '../../store/selectors/body.js';
 import { useMind, useLive, SectionTitle, IconButton, EditSheet, chip } from '../mind/shared.jsx';
 import { WeekPicker } from './shared.jsx';
 
@@ -305,6 +305,19 @@ function RecipeDetail({ r, weekStart, onEdit, onClose }) {
   const [d, setD] = useState(DAYS[0]);
   const [slot, setSlot] = useState(r.category === 'Breakfast' ? 'Breakfast' : r.category === 'Snacks' || r.category === 'Sweet treats' || r.category === 'Drinks' ? 'Snack' : 'Lunch');
   const steps = recipeSteps(r);
+  const scalable = (r.ingredients || []).map((i, n) => ({ ...i, n })).filter((i) => Number(i.qty) > 0);
+  const [scaleBy, setScaleBy] = useState(scalable[0]?.n ?? -1);
+  const [have, setHave] = useState('');
+  const scaled = useMemo(() => scaleRecipe(r, scaleBy, have), [r, scaleBy, have]);
+  const shownIngredients = scaled.ingredients;
+  const sendMissing = () => {
+    const missing = missingIngredients(collections, r, weekStart, shownIngredients);
+    if (!missing.length) return toast({ message: 'Everything is already on this week\'s list or in your pantry.' });
+    for (const i of missing) {
+      useStore.getState().add('groceryItem', { weekStart, name: i.name, qty: i.qty === '' ? '' : i.qty, unit: i.unit || '', category: i.category || 'Other', cost: i.cost === '' || i.cost == null ? '' : Math.round(Number(i.cost) * scaled.factor), checked: false, mealId: r.id });
+    }
+    toast({ message: `${missing.length} ${missing.length === 1 ? 'thing' : 'things'} added to this week's grocery list.` });
+  };
   return (
     <Modal open onClose={onClose} title={r.name} variant="sheet" wide>
       <p className="mb-3 flex flex-wrap gap-1 text-xs">
@@ -322,8 +335,9 @@ function RecipeDetail({ r, weekStart, onEdit, onClose }) {
       <div className="grid gap-4 md:grid-cols-[2fr_3fr]">
         <section>
           <h3 className="mb-1 font-heading text-xl">Ingredients</h3>
+          {scaled.factor !== 1 && <p className="mb-1 text-xs text-muted">Scaled ×{Math.round(scaled.factor * 100) / 100} from what you have.</p>}
           <ul className="flex flex-col gap-1 text-sm">
-            {(r.ingredients || []).map((i, n) => (
+            {shownIngredients.map((i, n) => (
               <li key={`${i.name}-${n}`} className="flex gap-2">
                 <span className="text-muted">{`${i.qty ?? ''} ${i.unit || ''}`.trim()}</span>
                 <span>{i.name}</span>
@@ -336,6 +350,35 @@ function RecipeDetail({ r, weekStart, onEdit, onClose }) {
               {r.prep}
             </p>
           )}
+          {scalable.length > 0 && (
+            <fieldset className="mt-3 flex flex-col gap-2 rounded-2xl border border-line p-3">
+              <legend className="px-1 text-sm font-semibold">Scale to What I Have</legend>
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold">
+                  Ingredient
+                  <select className={`${inputClass} text-sm`} value={scaleBy} onChange={(e) => setScaleBy(Number(e.target.value))}>
+                    {scalable.map((i) => (
+                      <option key={i.n} value={i.n}>
+                        {i.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex w-28 flex-col gap-1 text-xs font-semibold">
+                  I have ({(r.ingredients || [])[scaleBy]?.unit || 'amount'})
+                  <input inputMode="decimal" className={`${inputClass} text-sm`} value={have} placeholder={String((r.ingredients || [])[scaleBy]?.qty ?? '')} onChange={(e) => setHave(e.target.value.replace(/[^\d.]/g, ''))} />
+                </label>
+                {have && (
+                  <Button variant="ghost" onClick={() => setHave('')}>
+                    Reset
+                  </Button>
+                )}
+              </div>
+            </fieldset>
+          )}
+          <Button variant="soft" className="mt-3" onClick={sendMissing}>
+            <Icon name="ShoppingCart" size={16} /> Send missing to groceries
+          </Button>
         </section>
         <section>
           <h3 className="mb-1 font-heading text-xl">How to Make It</h3>
