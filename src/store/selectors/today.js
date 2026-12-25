@@ -1,5 +1,5 @@
 // Today-room selectors.
-import { isLive } from '../records.js';
+import { isLive, liveValues } from '../records.js';
 import { daysBetween, shiftKey } from '../../lib/days.js';
 import { eventOccurrences } from './eventDates.js';
 import { examStatus } from './mind.js';
@@ -26,7 +26,7 @@ export const LISTS = [
  */
 export function upcomingDeadlines(collections, today, withinDays = 14) {
   const out = [];
-  const live = (c) => Object.values(collections[c] || {}).filter(isLive);
+  const live = (c) => liveValues(collections[c]);
   const carded = new Set(live('application').map((a) => a.programmeId).filter(Boolean));
   const push = (id, title, date, source) => {
     if (!date) return;

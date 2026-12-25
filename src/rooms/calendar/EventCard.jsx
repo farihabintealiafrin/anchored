@@ -96,7 +96,7 @@ export default function EventCard({ event: e, now, onEdit, compact = false }) {
   };
 
   return (
-    <article className={`flex flex-col gap-2 rounded-2xl border border-line p-3 ${e.done ? 'opacity-70' : ''}`}>
+    <article className={`flex flex-col gap-2 rounded-2xl border border-line p-3 ${e.done ? 'border-dashed' : ''}`}>
       <div className="flex items-start gap-3">
         <span className="mt-2">
           <CategoryMark category={e.category} />

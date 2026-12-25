@@ -1,8 +1,9 @@
 // Body, Home & Money: everything here is worked out from her logs. Nothing derived is stored.
+import { liveValues } from '../records.js';
 import { format, parseISO, subMonths } from 'date-fns';
 import { shiftKey, daysBetween, rangeKeys, weekStartKey, monthOf } from '../../lib/days.js';
 
-const live = (coll) => Object.values(coll || {}).filter((r) => !r.deletedAt);
+const live = (coll) => liveValues(coll);
 const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));
 const round1 = (n) => Math.round(n * 10) / 10;
 

@@ -11,6 +11,7 @@ import { useList } from '../../store/hooks.js';
 import { useStore } from '../../store/index.js';
 import { GOAL_AREAS } from '../../data/seed/goals.js';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
+import Tick from '../../components/ui/Tick.jsx';
 
 function Takeaways() {
   const items = useList('takeaway');
@@ -77,9 +78,9 @@ function LearnList() {
           .filter((i) => i.kind === k)
           .map((i) => (
             <li key={i.id} className="flex items-center gap-2">
-              <input type="checkbox" checked={!!i.done} onChange={(e) => s.update('learnItem', i.id, { done: e.target.checked })} aria-label={`Done: ${i.text}`} />
+              <Tick checked={!!i.done} onChange={(e) => s.update('learnItem', i.id, { done: e.target.checked })} aria-label={`Done: ${i.text}`} />
               <span className={`flex-1 ${i.done ? 'text-muted' : ''}`}>{i.text}</span>
-              <button className="min-h-11 px-2 text-muted" onClick={() => s.remove('learnItem', i.id, { label: 'Removed' })} aria-label="Remove">
+              <button className="min-h-11 min-w-11 px-2 text-muted" onClick={() => s.remove('learnItem', i.id, { label: 'Removed' })} aria-label="Remove">
                 ✕
               </button>
             </li>

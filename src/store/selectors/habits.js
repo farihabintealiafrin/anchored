@@ -1,7 +1,7 @@
 // Habit selectors: levels, streaks, completion, heatmaps, nudges.
 // A habit done at its 2-minute floor counts as done. Excused days (Period Mode for prayers)
 // and days a habit isn't scheduled have no effect at all: they neither count nor break a streak.
-import { isLive } from '../records.js';
+import { liveValues } from '../records.js';
 import { endOfMonth } from 'date-fns';
 import { rangeKeys, shiftKey, weekdayOf, weekStartKey, monthOf, WEEKDAYS, toKey, fromKey } from '../../lib/days.js';
 
@@ -10,7 +10,17 @@ const best = (a, b) => (RANK[b] > RANK[a] ? b : a);
 
 /** Indexes everything habits need, once per render. */
 export function buildHabitContext(collections) {
-  const live = (c) => Object.values(collections[c] || {}).filter(isLive);
+  const parts = CONTEXT_FROM.map((c) => collections[c]);
+  if (!lastContext || lastContext.parts.some((p, i) => p !== parts[i])) lastContext = { parts, ctx: indexHabits(collections) };
+  return lastContext.ctx;
+}
+
+// Many cards on one page ask for the same index, so the last one is kept until a log it reads changes.
+const CONTEXT_FROM = ['habitEntry', 'dayLog', 'dayModeTemplate', 'quranLog', 'prayerLog', 'workout'];
+let lastContext = null;
+
+function indexHabits(collections) {
+  const live = (c) => liveValues(collections[c]);
   const entries = new Map();
   for (const e of live('habitEntry')) {
     if (!entries.has(e.habitId)) entries.set(e.habitId, new Map());

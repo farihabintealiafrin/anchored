@@ -69,6 +69,7 @@ create policy "records: delete own, two-step only"
   to authenticated
   using (user_id = (select auth.uid()) and (select auth.jwt() ->> 'aal') = 'aal2');
 
--- Someone holding only the public (publishable) key gets nothing at all.
-revoke all on public.records from anon;
+-- Someone holding only the public (publishable) key gets nothing at all. Signed-in accounts
+-- get exactly the four things the app does, each still checked by the rules above.
+revoke all on public.records from anon, authenticated;
 grant select, insert, update, delete on public.records to authenticated;

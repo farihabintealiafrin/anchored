@@ -36,6 +36,7 @@ describe('sync', () => {
     const query = {
       select: () => query,
       gte: () => query,
+      or: () => query,
       order: () => query,
       limit: async () => ({ data: [], error: null }),
       upsert: async (rows) => {

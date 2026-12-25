@@ -3,6 +3,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useStore } from '../../store/index.js';
 import { LISTS, QUADRANTS } from '../../store/selectors/today.js';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
+import Tick from '../../components/ui/Tick.jsx';
 
 /** One task: drag it anywhere, or use the "Move to" menu (the accessible way). */
 export default function TaskCard({ task, blocks = [], showMove = true }) {
@@ -25,9 +26,7 @@ export default function TaskCard({ task, blocks = [], showMove = true }) {
       <button className="min-h-11 min-w-6 cursor-grab touch-none text-muted" aria-label={`Drag ${task.title}`} {...attributes} {...listeners}>
         ⋮⋮
       </button>
-      <input
-        type="checkbox"
-        className="h-5 w-5 shrink-0 accent-[var(--accent)]"
+      <Tick
         checked={!!task.done}
         onChange={(e) => {
           update('task', task.id, { done: e.target.checked, doneAt: e.target.checked ? new Date().toISOString() : null });

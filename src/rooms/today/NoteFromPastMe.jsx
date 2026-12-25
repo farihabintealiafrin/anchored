@@ -9,7 +9,7 @@ import { Icon } from '../../components/ui/RoomIcon.jsx';
 export default function NoteFromPastMe() {
   const collections = useCollections();
   const today = useToday();
-  const { open } = useUi();
+  const open = useUi((s) => s.open);
   const seed = Number(today.replaceAll('-', ''));
   const note = useMemo(() => noteFor(collections, 'lowEnergy', seed), [collections.noteFromPastMe, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!note) return null;

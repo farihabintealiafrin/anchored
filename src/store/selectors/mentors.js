@@ -1,6 +1,6 @@
 // Mentorship & LoR log: mentors, professors and supervisors, with dated conversation notes.
 // "Last contacted" is worked out from her notes (or a date she set by hand), never stored twice.
-import { isLive } from '../records.js';
+import { liveValues } from '../records.js';
 import { daysBetween } from '../../lib/days.js';
 
 export const MENTOR_CATEGORIES = ['Mentor', 'Professor', 'RA Supervisor', 'Peer/Alum'];
@@ -11,7 +11,7 @@ export const NOTE_KINDS = [
   { id: 'shared', label: 'I shared', icon: 'Send' },
 ];
 
-const live = (collections, c) => Object.values(collections?.[c] || {}).filter(isLive);
+const live = (collections, c) => liveValues(collections?.[c]);
 const day = (d) => (d ? String(d).slice(0, 10) : '');
 
 /** Her notes about one person, newest first. */

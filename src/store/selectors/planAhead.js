@@ -4,11 +4,11 @@
 //   next week → weeklyReview.nextTop3 of this week (Today shows it next week as "This week")
 //   next month → monthlyReflection.goals of next month (Home and Reviews show it that month)
 // The reminders are worked out from settings each day, never stored, so they can't double up.
-import { isLive } from '../records.js';
+import { liveValues } from '../records.js';
 import { dayKey } from '../../lib/dates.js';
 import { shiftKey, weekStartKey, fromKey } from '../../lib/days.js';
 
-const live = (byId) => Object.values(byId || {}).filter(isLive);
+const live = (byId) => liveValues(byId);
 const filled = (list) => (list || []).map((x) => String(x || '').trim()).filter(Boolean);
 
 export const PLAN_DEFAULTS = { planDay: true, planDayTime: '21:00', planWeek: true, planWeekDay: 6, planWeekTime: '20:00', planMonth: true, planMonthTime: '20:00', planFrom: '2027-01-01' };

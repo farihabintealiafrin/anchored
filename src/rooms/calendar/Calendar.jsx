@@ -119,7 +119,7 @@ function MonthView({ collections, now, selected, setSelected, onAdd, onEdit }) {
                 onClick={() => pick(c.key)}
                 aria-pressed={isSel}
                 aria-label={`${format(fromKey(c.key), 'd MMMM')}${isToday ? ', today' : ''}${items.length ? `, ${items.length} ${items.length === 1 ? 'thing' : 'things'}` : ''}`}
-                className={`flex min-h-14 flex-col items-center gap-1 rounded-xl p-1 text-sm transition md:min-h-16 ${isSel ? 'bg-accent text-accent-ink' : 'hover:bg-surface-2'} ${c.inMonth ? '' : 'opacity-50'}`}
+                className={`flex min-h-14 flex-col items-center gap-1 rounded-xl p-1 text-sm transition md:min-h-16 ${isSel ? 'bg-accent text-accent-ink' : 'hover:bg-surface-2'} ${c.inMonth || isSel ? '' : 'text-muted'}`}
               >
                 <span className={`flex h-7 w-7 items-center justify-center rounded-full ${isToday && !isSel ? 'border border-accent font-semibold' : ''}`}>{c.day}</span>
                 <span className="flex flex-wrap justify-center gap-0.5">

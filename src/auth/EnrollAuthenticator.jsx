@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabaseClient.js';
+import { codeMessage } from './codeMessage.js';
 import Button from '../components/ui/Button.jsx';
 import { Field, inputClass } from '../components/ui/Field.jsx';
 
@@ -41,7 +42,7 @@ export default function EnrollAuthenticator({ label = 'My phone', onDone, onCanc
     setMessage('');
     const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.trim() });
     setBusy(false);
-    if (error) setMessage("That code didn't work. Codes change every 30 seconds, so try the newest one.");
+    if (error) setMessage(codeMessage(error));
     else onDone?.();
   }
 
@@ -58,7 +59,7 @@ export default function EnrollAuthenticator({ label = 'My phone', onDone, onCanc
         <img src={factor.totp.qr_code} alt="QR code for your authenticator app" width="200" height="200" />
       </div>
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted">Can't scan? Type this key instead</summary>
+        <summary className="min-h-11 cursor-pointer py-2 text-muted">Can't scan? Type this key instead</summary>
         <code className="mt-2 block break-all rounded-lg bg-surface-2 p-2 text-ink">{factor.totp.secret}</code>
       </details>
       <Field label="6-digit code">

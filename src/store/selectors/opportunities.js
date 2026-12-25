@@ -1,11 +1,11 @@
 // Opportunities: her year plan of programmes, jobs, paper venues, fellowships and funding,
 // with dated steps. Everything here is worked out from `opportunity` and `opportunityStep`
 // records; "this month", the year plan, the shortlist, watch-outs and busy months are never stored.
-import { isLive } from '../records.js';
+import { isLive, liveValues } from '../records.js';
 import { daysBetween, fromKey } from '../../lib/days.js';
 import { format } from 'date-fns';
 
-const live = (byId) => Object.values(byId || {}).filter(isLive);
+const live = (byId) => liveValues(byId);
 
 export const OPP_TYPES = [
   { value: 'school', label: 'Summer schools & courses', short: 'Summer school or course', icon: 'Sun' },

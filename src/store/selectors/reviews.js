@@ -1,11 +1,11 @@
 // Review stats, Year in Pixels, On This Day, correlations. All worked out live.
-import { isLive } from '../records.js';
+import { liveValues } from '../records.js';
 import { rangeKeys, shiftKey, monthOf } from '../../lib/days.js';
 import { buildHabitContext, completion, isDone, levelOn, isScheduled, isExcused } from './habits.js';
 import { goalProgress } from './goals.js';
 import { clockedOutOnTime } from './calm.js';
 
-const liveOf = (collections, c) => Object.values(collections[c] || {}).filter(isLive);
+const liveOf = (collections, c) => liveValues(collections[c]);
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
 export function periodStats(collections, from, to, today) {

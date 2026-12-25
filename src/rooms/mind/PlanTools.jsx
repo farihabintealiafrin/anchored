@@ -16,6 +16,7 @@ import { sheetRefresh, sheetExport } from '../../lib/sheetSync.js';
 import { TIERS, tierLabel, planSettings, weekPlan, burnoutCheck, quietInMonth, quietText, quadrantFor } from '../../store/selectors/plan.js';
 import { WEEKDAYS_SHORT } from '../../lib/days.js';
 import { SectionTitle, Out, IconButton, chip } from './shared.jsx';
+import { dayKey } from '../../lib/dates.js';
 
 const s = () => useStore.getState();
 const savePlan = (patch) => s().setSingleton('settings', { plan: { ...planSettings(settingsNow()), ...patch } });
@@ -92,7 +93,7 @@ export function BurnoutCard() {
       ) : (
         <p className="text-sm text-muted">
           Noted for this week.{' '}
-          <button type="button" className="min-h-8 underline underline-offset-4" onClick={() => s().remove('planCheck', keyedId(s().userId, 'planCheck', b.thisWeek), { silent: true })}>
+          <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => s().remove('planCheck', keyedId(s().userId, 'planCheck', b.thisWeek), { silent: true })}>
             Change answer
           </button>
         </p>
@@ -355,5 +356,5 @@ export function SheetRefresh({ onClose }) {
 }
 
 export function downloadForSheet(collections) {
-  downloadText(`anchored-plan-for-sheet-${new Date().toISOString().slice(0, 10)}.csv`, sheetExport(collections), 'text/csv');
+  downloadText(`anchored-plan-for-sheet-${dayKey()}.csv`, sheetExport(collections), 'text/csv');
 }

@@ -42,8 +42,8 @@ export default function HabitsPage() {
           renderItem={(h) => {
             const st = streaks(h, ctx, today);
             return (
-              <div className="flex flex-wrap items-center gap-2 py-1">
-                <button className="min-h-11 min-w-0 flex-1 text-left" onClick={() => setEditing(h)}>
+              <div className="py-1">
+                <button className="min-h-11 w-full min-w-0 text-left" onClick={() => setEditing(h)}>
                   <span className="font-semibold">
                     {h.icon} {h.name}
                   </span>
@@ -53,32 +53,36 @@ export default function HabitsPage() {
                     {h.stack?.after ? ` · after ${h.stack.after}, ${h.stack.will}` : ''}
                   </span>
                 </button>
-                <div className="flex gap-1">
-                  {days.map((d) => {
-                    const lvl = isExcused(h, d, ctx) ? 'excused' : !isScheduled(h, d) ? 'rest' : levelOn(h, d, ctx);
-                    return (
-                      <button
-                        key={d}
-                        disabled={lvl === 'excused' || lvl === 'rest'}
-                        onClick={() => setHabitLevel(h, d, NEXT[lvl] || 'full')}
-                        className="flex h-9 w-9 flex-col items-center justify-center rounded-lg text-[10px]"
-                        style={{
-                          background: lvl === 'full' ? h.color : lvl === 'floor' ? `color-mix(in srgb, ${h.color} 40%, transparent)` : 'var(--surface)',
-                          color: lvl === 'full' ? '#fff' : 'var(--muted)',
-                        }}
-                        aria-label={`${h.name}, ${d}: ${lvl}`}
-                      >
-                        {WEEKDAYS_SHORT[weekdayOf(d)][0]}
-                      </button>
-                    );
-                  })}
-                </div>
-                <Link to={`/goals/deep-dive?habit=${h.id}`} className="min-h-11 px-2 py-3 text-sm text-accent">
-                  Deep dive →
-                </Link>
               </div>
             );
           }}
+          renderBelow={(h) => (
+            <div className="flex flex-wrap items-center gap-x-2">
+              <div className="flex w-full max-w-sm gap-1 sm:w-auto">
+                {days.map((d) => {
+                  const lvl = isExcused(h, d, ctx) ? 'excused' : !isScheduled(h, d) ? 'rest' : levelOn(h, d, ctx);
+                  return (
+                    <button
+                      key={d}
+                      disabled={lvl === 'excused' || lvl === 'rest'}
+                      onClick={() => setHabitLevel(h, d, NEXT[lvl] || 'full')}
+                      className="flex h-11 min-w-0 flex-1 flex-col items-center sm:w-11 sm:flex-none justify-center rounded-lg text-[10px]"
+                      style={{
+                        background: lvl === 'full' ? h.color || 'var(--accent)' : lvl === 'floor' ? `color-mix(in srgb, ${h.color || 'var(--accent)'} 40%, transparent)` : 'var(--surface)',
+                        color: lvl === 'full' ? (h.color ? '#fff' : 'var(--accent-ink)') : lvl === 'floor' ? 'var(--text)' : 'var(--muted)',
+                      }}
+                      aria-label={`${h.name}, ${d}: ${lvl}`}
+                    >
+                      {WEEKDAYS_SHORT[weekdayOf(d)][0]}
+                    </button>
+                  );
+                })}
+              </div>
+              <Link to={`/goals/deep-dive?habit=${h.id}`} className="min-h-11 px-2 py-3 text-sm text-accent">
+                Deep dive →
+              </Link>
+            </div>
+          )}
         />
         {!habits.length && <p className="text-muted">No habits yet. Start with one tiny one.</p>}
       </Card>

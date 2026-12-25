@@ -11,12 +11,17 @@ import { toast } from '../components/ui/toastStore.js';
 
 let device = null;
 let sync = null;
+let firstSync = Promise.resolve(); // settles once this session has looked at the cloud
+
+// Templates carry this date, so a fresh template on a new device can never win over the copy
+// she has already edited, ticked or removed somewhere else.
+const TEMPLATE_DATE = '2000-01-01T00:00:00.000Z';
 
 // Once she edits a sample record, it is hers: clearing sample data leaves it alone.
 const ownIt = (current, patch) => (current.demo && !('demo' in patch) ? { ...patch, demo: false } : patch);
 
 export const useStore = create((set, get) => ({
-  status: 'idle', // idle → loading → ready
+  status: 'idle', // idle → loading → ready (or 'needsCloud' / 'deviceError', with a Try again)
   userId: null,
   collections: emptyCollections(),
   sync: { state: 'synced', pending: 0, error: null },
@@ -25,46 +30,31 @@ export const useStore = create((set, get) => ({
 
   /** Called only after both sign-in steps pass (aal2). Loads this account's data. */
   async init(userId, client) {
-    if (get().userId === userId && get().status !== 'idle') return;
+    if (get().userId === userId && ['loading', 'ready'].includes(get().status)) return;
     get().teardown();
     set({ status: 'loading', userId });
-    device = openDeviceStore(userId);
-    const stored = await device.loadAll();
-    const fromVersion = (await device.getMeta('schemaVersion')) ?? (Object.keys(stored).length ? 1 : 0);
-    const { collections, version, newer } = migrate({ ...emptyCollections(), ...stored }, fromVersion);
-    if (!newer && version !== fromVersion) {
-      await device.replaceAll(collections);
-      await device.setMeta('schemaVersion', version);
+    const mine = openDeviceStore(userId);
+    device = mine;
+    try {
+      await load(userId, client, mine);
+    } catch {
+      if (device === mine) set({ status: 'deviceError' });
     }
-    set({
-      collections,
-      status: 'ready',
-      newerDataWarning: newer,
-      lastBackupAt: (await device.getMeta('lastBackupAt')) || null,
-    });
-
-    if (client) {
-      sync = createSync({
-        client,
-        device,
-        getCollections: () => get().collections,
-        applyRemote: async (records) => {
-          set((s) => ({ collections: withRecords(s.collections, records) }));
-          await device.saveRecords(records);
-        },
-        onStatus: (st) => set({ sync: st }),
-      });
-      sync.start();
-    }
-    get().purgeExpired();
   },
 
   /** Clears everything from memory (on sign-out). Device data stays unless cleared on purpose. */
   teardown() {
-    sync?.stop();
+    const stopping = sync?.stop();
     sync = null;
     device = null;
-    set({ status: 'idle', userId: null, collections: emptyCollections(), lastBackupAt: null });
+    firstSync = Promise.resolve();
+    set({ status: 'idle', userId: null, collections: emptyCollections(), lastBackupAt: null, sync: { state: 'synced', pending: 0, error: null } });
+    return stopping || Promise.resolve();
+  },
+
+  /** Resolves once this session has read the cloud's newest copy (or couldn't, e.g. offline). */
+  settled() {
+    return firstSync;
   },
 
   // ---------- writes ----------
@@ -104,7 +94,7 @@ export const useStore = create((set, get) => ({
     for (const item of items) {
       const id = keyedId(userId, collection, `seed:${item.seedKey}`);
       if (collections[collection]?.[id]) continue;
-      fresh.push(makeRecord(collection, { ...item, seeded: true }, { id }));
+      fresh.push({ ...makeRecord(collection, { ...item, seeded: true }, { id }), updatedAt: TEMPLATE_DATE });
     }
     if (fresh.length) commit(fresh);
     return fresh;
@@ -168,7 +158,7 @@ export const useStore = create((set, get) => ({
       }
       return { collections: next };
     });
-    device?.removeRecords(list);
+    device?.removeRecords(list).catch(() => {});
     sync?.enqueue(list, { purge: true });
   },
 
@@ -188,7 +178,7 @@ export const useStore = create((set, get) => ({
       }
       return { collections: next };
     });
-    device?.removeRecords(list);
+    device?.removeRecords(list).catch(() => {});
     sync?.enqueue(list, { purge: true });
     return list.length;
   },
@@ -208,8 +198,11 @@ export const useStore = create((set, get) => ({
     return sync?.run();
   },
 
+  /** Empties this device's copy. Syncing stops first, so nothing is written back afterwards. */
   async clearDevice() {
-    await device?.clearAll();
+    const mine = device;
+    await sync?.stop();
+    await mine?.clearAll();
   },
 }));
 
@@ -221,17 +214,85 @@ function idFor(userId, collection, fields) {
   return undefined;
 }
 
+/** New collections with these records in. Each collection is copied once, however many arrive. */
 function withRecords(collections, records) {
   const next = { ...collections };
+  const copied = new Set();
   for (const r of records) {
-    next[r.collection] = { ...(next[r.collection] || {}), [r.id]: r };
+    if (!copied.has(r.collection)) {
+      next[r.collection] = { ...next[r.collection] };
+      copied.add(r.collection);
+    }
+    next[r.collection][r.id] = r;
   }
   return next;
 }
 
+/** Reads this account's data from the device, then from the cloud. Stops quietly if she signs out meanwhile. */
+async function load(userId, client, mine) {
+  const gone = () => device !== mine;
+  const stored = await mine.loadAll();
+  const fromVersion = (await mine.getMeta('schemaVersion')) ?? (Object.keys(stored).length ? 1 : 0);
+  const { collections, version, newer } = migrate({ ...emptyCollections(), ...stored }, fromVersion);
+  if (!newer && version !== fromVersion) {
+    await mine.replaceAll(collections);
+    await mine.setMeta('schemaVersion', version);
+  }
+  const lastBackupAt = (await mine.getMeta('lastBackupAt')) || null;
+  // Has this device ever read everything the cloud has? (Older versions only kept lastSyncedAt.)
+  const readBefore = (await mine.getMeta('cloudRead')) || (await mine.getMeta('lastSyncedAt'));
+  const onlyLocal = !(await mine.getMeta('pullCursor')) && Object.keys(collections.settings).length > 0;
+  const knowsCloud = !client || !!readBefore || onlyLocal;
+  if (gone()) return;
+  useStore.setState({ collections, newerDataWarning: newer, lastBackupAt });
+
+  if (client) {
+    const engine = createSync({
+      client,
+      device: mine,
+      getCollections: () => useStore.getState().collections,
+      applyRemote: async (records) => {
+        useStore.setState((s) => ({ collections: withRecords(s.collections, records) }));
+        await mine.saveRecords(records);
+      },
+      onStatus: (st) => useStore.setState({ sync: st }),
+    });
+    sync = engine;
+    firstSync = engine.start();
+    // A device that has never met her data waits for it. Opening an empty app first would offer
+    // the welcome steps and a new Private Journal, and those could replace the real ones.
+    if (!knowsCloud && !(await firstSync)) {
+      if (gone()) return;
+      engine.stop();
+      useStore.setState({ status: 'needsCloud' });
+      return;
+    }
+  }
+  if (gone()) return;
+  useStore.setState({ status: 'ready' });
+  keepStorage();
+  // Tidy old removals only after hearing from the cloud: she may have brought one back elsewhere.
+  if (!client || (await firstSync)) if (!gone()) useStore.getState().purgeExpired();
+}
+
+/** Asks the browser not to clear Anchored's space when the device runs low. */
+function keepStorage() {
+  // Firefox would show a permission question, so it's left alone there.
+  if (typeof navigator === 'undefined' || /firefox/i.test(navigator.userAgent)) return;
+  navigator.storage?.persist?.()?.catch?.(() => {});
+}
+
+let warnedAt = 0;
+/** Saving on the device failed (usually: no space left). She should know, once, gently. */
+function couldNotSave() {
+  if (Date.now() - warnedAt < 60000) return;
+  warnedAt = Date.now();
+  toast({ message: "This device couldn't save that just now. It may be short of space. Keep Anchored open until it says “Saved · synced”.", duration: 20000 });
+}
+
 function commit(records) {
   useStore.setState((s) => ({ collections: withRecords(s.collections, records) }));
-  device?.saveRecords(records);
+  device?.saveRecords(records).catch(couldNotSave);
   sync?.enqueue(records);
 }
 

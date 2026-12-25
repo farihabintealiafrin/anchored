@@ -11,6 +11,7 @@ import { hijriLabel, HIJRI_OFFSETS } from '../../lib/hijri.js';
 import { labelFor } from '../../store/schema.js';
 import { supabase } from '../../auth/supabaseClient.js';
 import { wipeThisDevice } from '../../store/persistence.js';
+import { disablePush } from '../../lib/push.js';
 import { useUi } from '../../components/shell/uiStore.js';
 import TwoStepDevices from './TwoStepDevices.jsx';
 import { RoomHeading, Icon } from '../../components/ui/RoomIcon.jsx';
@@ -131,8 +132,9 @@ function SettingsPage() {
   const s = useSettings();
   const save = (patch) => useStore.getState().setSingleton('settings', patch);
   const removed = useRecentlyRemoved();
-  const { open } = useUi();
+  const open = useUi((s) => s.open);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [unsynced, setUnsynced] = useState(0);
   const [params] = useSearchParams();
   const editKind = ['quote', 'dua', 'noteFromPastMe'].includes(params.get('edit')) ? params.get('edit') : null;
 
@@ -148,10 +150,19 @@ function SettingsPage() {
   }, [section]);
 
   async function signOutEverywhere() {
-    await supabase.auth.signOut({ scope: 'global' });
+    const { error } = await supabase.auth.signOut({ scope: 'global' });
+    if (error) toast({ message: "Couldn't reach your account, so nothing was signed out yet. Please try again when you're online." });
+  }
+
+  /** Clearing waits for anything unsaved in the cloud. If that can't happen, she decides. */
+  async function askToClear() {
+    if (useStore.getState().sync.pending) await useStore.getState().syncNow();
+    setUnsynced(useStore.getState().sync.pending);
+    setConfirmClear(true);
   }
 
   async function signOutAndClear() {
+    await disablePush().catch(() => {}); // no reminders on a device she has left
     await useStore.getState().clearDevice();
     await supabase.auth.signOut({ scope: 'local' });
     await wipeThisDevice();
@@ -186,7 +197,7 @@ function SettingsPage() {
           <ThemePicker value={s.defaultTheme} onChange={(id) => save({ defaultTheme: id })} label="Default theme" />
         </div>
         <details>
-          <summary className="cursor-pointer text-sm font-semibold">Theme per room</summary>
+          <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Theme per room</summary>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             {ROOMS.filter((r) => !r.fixedTheme).map((r) => (
               <Field key={r.id} label={r.label}>
@@ -430,20 +441,25 @@ function SettingsPage() {
           </Button>
           {confirmClear ? (
             <>
-              <Button onClick={signOutAndClear}>Yes, sign out and clear</Button>
+              <Button onClick={signOutAndClear}>{unsynced ? 'Clear anyway' : 'Yes, sign out and clear'}</Button>
               <Button variant="ghost" onClick={() => setConfirmClear(false)}>
                 Keep it
               </Button>
             </>
           ) : (
-            <Button variant="soft" onClick={() => setConfirmClear(true)}>
+            <Button variant="soft" onClick={askToClear}>
               Sign out & clear this device
             </Button>
           )}
         </div>
+        {confirmClear && unsynced > 0 && (
+          <p role="alert" className="rounded-xl bg-surface-2 p-3 text-sm">
+            {unsynced} {unsynced === 1 ? 'change is' : 'changes are'} only on this device so far. Clearing now would lose {unsynced === 1 ? 'it' : 'them'}. Best to go online and wait for “Saved · synced” first.
+          </p>
+        )}
         <p className="text-sm text-muted">
           “Clear this device” is for a shared or borrowed computer. Your data stays safe in your account; only this device's copy is removed.
-          Anything not yet synced would be lost, so wait for “Saved · synced” first.
+          Anything not yet synced is sent first, and you'll be told if it can't be.
         </p>
       </Section>
 

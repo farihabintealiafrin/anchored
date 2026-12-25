@@ -121,7 +121,7 @@ function StepRow({ step, opp, collections, today, onOpenOpp, onEdit }) {
           {step.sheetStatus && !step.done && <span>{step.sheetStatus}</span>}
           {step.dateBasis ? <span>{step.dateBasis}</span> : step.expected && <span>Last year’s date: check when the new call is out</span>}
           {opp && (
-            <button type="button" className="min-h-8 underline underline-offset-4 hover:text-ink" onClick={() => onOpenOpp(opp.id)}>
+            <button type="button" className="min-h-11 underline underline-offset-4 hover:text-ink" onClick={() => onOpenOpp(opp.id)}>
               {opp.title}
             </button>
           )}
@@ -177,7 +177,7 @@ function WatchOuts({ list, onOpenOpp }) {
             <div className="min-w-0 flex-1">
               <p className="whitespace-pre-wrap">{o.watchOut}</p>
               <p className="mt-1 text-xs text-muted">
-                <button type="button" className="min-h-8 underline underline-offset-4 hover:text-ink" onClick={() => onOpenOpp(o.id)}>
+                <button type="button" className="min-h-11 underline underline-offset-4 hover:text-ink" onClick={() => onOpenOpp(o.id)}>
                   {o.title}
                 </button>
                 {o.watchOutUntil ? ` · until ${nice(o.watchOutUntil)}` : ''}

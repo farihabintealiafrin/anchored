@@ -1,7 +1,8 @@
 // Courage & Clarity: everything here is worked out from her dares, values and decisions.
+import { liveValues } from '../records.js';
 import { addMonths, format, parseISO } from 'date-fns';
 
-const live = (coll) => Object.values(coll || {}).filter((r) => !r.deletedAt);
+const live = (coll) => liveValues(coll);
 const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));
 
 // ---------- Dare & Do ----------

@@ -1,12 +1,12 @@
 // Fitting the year plan into real weeks: tiers, quiet periods, the burnout rule and this
 // week's plan steps. All worked out from records and settings; nothing here is stored.
-import { isLive } from '../records.js';
+import { liveValues } from '../records.js';
 import { opportunityList } from './opportunities.js';
 import { daysBetween, fromKey, shiftKey, toKey, weekStartKey, WEEKDAYS_SHORT } from '../../lib/days.js';
 import { hijriParts } from '../../lib/hijri.js';
 import { format } from 'date-fns';
 
-const live = (byId) => Object.values(byId || {}).filter(isLive);
+const live = (byId) => liveValues(byId);
 
 export const TIERS = [
   { value: 1, label: 'Tier 1 · Core', short: 'Tier 1', hint: 'Protected. Always planned first.' },

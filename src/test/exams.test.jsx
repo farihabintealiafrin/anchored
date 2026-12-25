@@ -137,6 +137,7 @@ describe('backup covers everything', () => {
   it('exports every collection, including ones the schema does not know yet', () => {
     const rec = (c, id) => ({ id, collection: c, createdAt: 'x', updatedAt: '2026-12-16T00:00:00Z' });
     const all = Object.fromEntries([...COLLECTIONS, 'event', 'mentor'].map((c) => [c, { [`${c}1`]: rec(c, `${c}1`) }]));
+    all.vault.vault1.ciphertext = 'scrambled'; // private items are only ever kept encrypted
     const file = buildExport(all);
     for (const c of [...COLLECTIONS, 'event', 'mentor', 'testPlan', 'practiceScore', 'testResult', 'vault', 'archiveEntry', 'reflection']) {
       expect(file.collections[c]?.length, c).toBe(1);

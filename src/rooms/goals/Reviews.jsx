@@ -148,7 +148,7 @@ function MonthlyGrid() {
         {months.map(({ m, future, stats }) => {
           const r = reflections.find((x) => x.month === m) || {};
           return (
-            <div key={m} className={`rounded-xl p-3 ${future ? 'bg-surface-2/50 opacity-60' : 'bg-surface-2'}`}>
+            <div key={m} className={`rounded-xl p-3 ${future ? 'border border-dashed border-line' : 'bg-surface-2'}`}>
               <p className="font-heading text-xl">{format(fromKey(`${m}-01`), 'MMMM')}</p>
               {stats && (
                 <p className="text-xs text-muted">

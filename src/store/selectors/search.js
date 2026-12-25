@@ -1,10 +1,10 @@
 // Global search for the command palette. Plain records only: the Private Journal (vault)
 // is never indexed, archive entries marked private are skipped, and sealed letters show
 // only their title, never their words.
-import { isLive } from '../records.js';
+import { liveValues } from '../records.js';
 import { isSealed } from './heart.js';
 
-const live = (collections, c) => Object.values(collections[c] || {}).filter(isLive);
+const live = (collections, c) => liveValues(collections[c]);
 const clip = (s, n = 90) => {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;

@@ -1,5 +1,6 @@
 import Card from '../../components/ui/Card.jsx';
 import { useDayLog, setDay, useToday } from '../../store/useDerived.js';
+import Tick from '../../components/ui/Tick.jsx';
 
 export default function TopThree() {
   const today = useToday();
@@ -20,7 +21,7 @@ export default function TopThree() {
       <ol className="flex flex-col gap-2">
         {[0, 1, 2].map((i) => (
           <li key={i} className="flex items-center gap-3">
-            <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={!!done[i]} onChange={(e) => save(i, { done: e.target.checked })} aria-label={`Done: top ${i + 1}`} />
+            <Tick checked={!!done[i]} onChange={(e) => save(i, { done: e.target.checked })} aria-label={`Done: top ${i + 1}`} />
             <input
               className={`min-h-11 flex-1 rounded-xl border border-line bg-surface-2 px-3 ${done[i] ? 'text-muted line-through' : ''}`}
               placeholder={['The one that matters most', 'Something for growth', 'Something kind'][i]}

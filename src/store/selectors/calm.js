@@ -1,8 +1,8 @@
 // Calm Sanctuary and clock-out selectors. Everything here is worked out live.
-import { isLive } from '../records.js';
+import { isLive, liveValues } from '../records.js';
 import { rangeKeys, shiftKey, weekStartKey } from '../../lib/days.js';
 
-const liveOf = (collections, c) => Object.values(collections[c] || {}).filter(isLive);
+const liveOf = (collections, c) => liveValues(collections[c]);
 
 /** A tiny seeded random, so a shuffle stays put while the Sanctuary is open. */
 function rng(seed) {

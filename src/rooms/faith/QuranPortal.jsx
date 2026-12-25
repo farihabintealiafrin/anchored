@@ -7,6 +7,7 @@ import { useList } from '../../store/hooks.js';
 import { useStore } from '../../store/index.js';
 import { SURAHS, juzOf, surahName, quranComUrl, QURAN_COM } from '../../data/quran.js';
 import { OutLink } from './shared.jsx';
+import { dayKey } from '../../lib/dates.js';
 
 /** The large Quran.com card. It opens in a new tab (never an iframe) so her sign-in stays intact. */
 export function QuranPortal() {
@@ -46,7 +47,7 @@ export function QuranBookmark() {
     e.preventDefault();
     const surah = Number(draft.surah) || 1;
     const ayah = Math.min(Math.max(1, Number(draft.ayah) || 1), SURAHS[surah - 1].ayahs);
-    useStore.getState().setSingleton('quranBookmark', { surah, ayah, juz: juzOf(surah, ayah), savedOn: new Date().toISOString().slice(0, 10) });
+    useStore.getState().setSingleton('quranBookmark', { surah, ayah, juz: juzOf(surah, ayah), savedOn: dayKey() });
     setEditing(false);
   }
 

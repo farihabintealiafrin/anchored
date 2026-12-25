@@ -34,7 +34,7 @@ create policy "push_subscription: own, two-step only"
   using (user_id = (select auth.uid()) and (select auth.jwt() ->> 'aal') = 'aal2')
   with check (user_id = (select auth.uid()) and (select auth.jwt() ->> 'aal') = 'aal2');
 
-revoke all on public.push_subscription from anon;
+revoke all on public.push_subscription from anon, authenticated;
 grant select, insert, update, delete on public.push_subscription to authenticated;
 
 -- When each reminder should ring ---------------------------------------------------
@@ -61,7 +61,7 @@ create policy "push_schedule: own, two-step only"
   using (user_id = (select auth.uid()) and (select auth.jwt() ->> 'aal') = 'aal2')
   with check (user_id = (select auth.uid()) and (select auth.jwt() ->> 'aal') = 'aal2');
 
-revoke all on public.push_schedule from anon;
+revoke all on public.push_schedule from anon, authenticated;
 grant select, insert, update, delete on public.push_schedule to authenticated;
 
 -- Server-only settings -------------------------------------------------------------

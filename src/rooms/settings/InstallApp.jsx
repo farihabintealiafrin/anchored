@@ -27,7 +27,7 @@ export default function InstallApp() {
       )}
 
       <details className="rounded-2xl bg-surface-2 p-4">
-        <summary className="cursor-pointer font-semibold">Windows or Mac, in Chrome or Edge</summary>
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold">Windows or Mac, in Chrome or Edge</summary>
         <ol className="mt-2 list-decimal pl-5 text-sm">
           <li>Open Anchored in Chrome, signed in to the Chrome profile you want it in.</li>
           <li>In the address bar, on the right, tap the small install icon (a screen with a down arrow). Or open the ⋮ menu → “Cast, save and share” → “Install page as app…”.</li>
@@ -39,12 +39,12 @@ export default function InstallApp() {
       </details>
 
       <details className="rounded-2xl bg-surface-2 p-4">
-        <summary className="cursor-pointer font-semibold">Android phone</summary>
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold">Android phone</summary>
         <p className="mt-2 text-sm">In Chrome, tap ⋮ → “Add to home screen” → Install. Anchored gets its own icon and opens without the browser bar.</p>
       </details>
 
       <details className="rounded-2xl bg-surface-2 p-4">
-        <summary className="cursor-pointer font-semibold">iPhone or iPad</summary>
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold">iPhone or iPad</summary>
         <p className="mt-2 text-sm">In Safari, tap the Share button → “Add to Home Screen” → Add.</p>
       </details>
 
