@@ -94,7 +94,9 @@ Everything you bring in shows up in **Heart → All my writing**, with its date,
 
 **The easy way, in the app:** open **Heart → Bring in writing** and choose Word (`.docx`), text, Markdown, HTML, CSV or JSON files, or paste text. Everything is read on your device. Anchored splits a file into entries at lines that start with a date like `2023-08-22`, suggests a letter (and who it's for) when a piece starts with "Dear …", guesses a date for undated pieces and marks it "date guessed", and shows you every piece to check before anything is saved. The page lists how to export from Google Docs, Google Keep, Penzu and Dabble Me.
 
-**For a big pile of files, on a computer (optional):**
+**For years of writing from many apps, on a computer:** the [journal compiler](tools/journal-compiler/README.md) reads Word, Google Docs, Google Keep, Penzu, Dabble Me and Thyself exports together (zips and PDFs too), removes copies, sorts everything by date and writes one `journalArchive.json` to bring in, plus a searchable page you can open offline. Its guide has every step for Windows.
+
+**A smaller helper, for text files with dates in them (optional):**
 1. Put the exported `.docx`, `.txt`, `.md` or `.csv` files in a folder called `import` inside this project. That folder is never committed.
 2. Run `python3 scripts/compile-archive.py`. You can add `--source "Penzu"`, `--era "Year one"` or `--private` if you like.
 3. It splits entries on date headings like `2023-08-22` and writes `archive.local.json`, which is never committed either.

@@ -27,6 +27,9 @@ export function normalizeEntry(e, fallbackSource = '') {
     type: /^letter$/i.test(String(e.type || e.kind || '')) ? 'letter' : 'journal',
     to: list(e.to ?? e.recipients),
     toSelf: bool(e.toSelf ?? e.to_self),
+    // The journal compiler marks dates it had to guess, so the app keeps showing "date guessed".
+    dateGuessed: bool(e.dateGuessed),
+    dateHow: bool(e.dateGuessed) ? String(e.dateHow || '').trim() : '',
   };
 }
 

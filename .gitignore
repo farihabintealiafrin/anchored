@@ -22,3 +22,8 @@ archive.local.json
 *.log
 .vscode/
 .idea/
+
+# Journal compiler: her exports go in, her archive comes out. Never commit either.
+/tools/journal-compiler/input/
+/tools/journal-compiler/output/
+__pycache__/
