@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Blocks every network request, so this page can't send or fetch anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My writing</title>
+<style>
+:root { color-scheme: light dark; --bg: #f6f1e7; --card: #fffdf8; --ink: #33291f; --muted: #6d5f50; --line: #ddd2bf; --accent: #7a4b2a; --mark: #f3dc9c; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1815; --card: #26221d; --ink: #ece3d5; --muted: #b5a894; --line: #423a30; --accent: #e0b184; --mark: #6b5320; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 Georgia, "Noto Serif Bengali", "Nirmala UI", serif; }
+main, header { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 32px; }
+h1 { margin: 0; font-size: 30px; font-weight: normal; }
+.tools { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tools form { max-width: 760px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input[type=search], select, button { min-height: 44px; padding: 0 12px; font: 15px/1.3 system-ui, sans-serif; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; max-width: 100%; }
+input[type=search] { flex: 1 1 100%; font-size: 16px; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 15px/1.3 system-ui, sans-serif; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+[hidden] { display: none !important; }
+#count, .meta { color: var(--muted); font: 14px/1.5 system-ui, sans-serif; }
+article { margin: 16px 0; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow-wrap: anywhere; }
+h2 { margin: 2px 0 8px; font-size: 21px; font-weight: normal; }
+.body { white-space: pre-wrap; }
+mark { background: var(--mark); color: inherit; border-radius: 3px; }
+#more { display: block; margin: 24px auto 48px; }
+@media print { .tools, #more { display: none; } article { border: 0; padding: 0; } }
+</style>
+</head>
+<body>
+<header>
+<h1>My writing</h1>
+<p class="meta">Kept on this device only. There is no password on this file, so keep it somewhere private.</p>
+</header>
+<div class="tools">
+<form id="tools" role="search">
+<input type="search" id="q" aria-label="Search your writing" placeholder="Search for a word, a name, a &quot;whole phrase&quot;">
+<select id="source" aria-label="Where it came from"></select>
+<select id="year" aria-label="Year"></select>
+<select id="theme" aria-label="Theme"></select>
+<select id="order" aria-label="Order"><option value="old">Oldest first</option><option value="new">Newest first</option></select>
+<button type="button" id="any">Surprise me</button>
+<label class="check" id="privateWrap"><input type="checkbox" id="private"> Show private pieces</label>
+</form>
+</div>
+<main>
+<p id="count" role="status"></p>
+<div id="list"></div>
+<button type="button" id="more">Show more</button>
+</main>
+<script type="application/json" id="data">__ENTRIES__</script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const all = JSON.parse($('data').textContent);
+  const PAGE = 40;
+  const long = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  all.forEach((e) => (e.hay = [e.title, e.body, e.source, e.date, ...e.themes, ...e.to].join('\n').toLowerCase().normalize('NFC')));
+
+  const fill = (id, label, values) => {
+    $(id).append(new Option(label, ''), ...values.map((v) => new Option(v, v)));
+    $(id).hidden = values.length < 2;
+  };
+  const uniq = (list) => [...new Set(list)].filter(Boolean).sort((a, b) => a.localeCompare(b));
+  fill('source', 'From anywhere', uniq(all.map((e) => e.source)));
+  fill('year', 'Any year', uniq(all.map((e) => e.date.slice(0, 4))));
+  fill('theme', 'Any theme', uniq(all.flatMap((e) => e.themes)));
+  $('theme').hidden = $('theme').options.length < 2;
+  $('privateWrap').hidden = !all.some((e) => e.private);
+
+  let found = [];
+  let words = [];
+  let shown = 0;
+
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  };
+  // Highlights by building text nodes, never HTML, so nothing in an entry can run.
+  const lit = (tag, cls, text) => {
+    const n = el(tag, cls);
+    if (!words.length) {
+      n.textContent = text;
+      return n;
+    }
+    const re = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+    text.split(re).forEach((part, i) => n.append(i % 2 ? el('mark', '', part) : part));
+    return n;
+  };
+  const card = (e) => {
+    const a = el('article');
+    const when = long.format(new Date(`${e.date}T00:00:00Z`)) + (e.time ? `, ${e.time}` : '') + (e.dateGuessed ? ' (date guessed)' : '');
+    const kind = e.type === 'letter' ? (e.to.length ? `Letter to ${e.to.join(', ')}` : 'Letter') : '';
+    a.append(el('div', 'meta', [when, e.source, kind, e.private ? 'Private' : ''].filter(Boolean).join(' · ')));
+    if (e.title) a.append(lit('h2', '', e.title));
+    a.append(lit('div', 'body', e.body));
+    const foot = [...e.themes, e.mood ? `Mood: ${e.mood}` : ''].filter(Boolean).join(' · ');
+    if (foot) a.append(el('div', 'meta', foot));
+    return a;
+  };
+  const more = () => {
+    $('list').append(...found.slice(shown, shown + PAGE).map(card));
+    shown = Math.min(shown + PAGE, found.length);
+    $('more').hidden = shown >= found.length;
+  };
+  const show = (list, note) => {
+    found = list;
+    shown = 0;
+    $('list').replaceChildren();
+    $('count').textContent = note;
+    more();
+  };
+  const pool = () => all.filter((e) => $('private').checked || !e.private);
+  const run = () => {
+    words = [...$('q').value.toLowerCase().normalize('NFC').matchAll(/"([^"]+)"|([^\s"]+)/g)].map((m) => m[1] || m[2]);
+    const list = pool().filter(
+      (e) =>
+        (!$('source').value || e.source === $('source').value) &&
+        (!$('year').value || e.date.startsWith($('year').value)) &&
+        (!$('theme').value || e.themes.includes($('theme').value)) &&
+        words.every((w) => e.hay.includes(w))
+    );
+    if ($('order').value === 'new') list.reverse();
+    const resting = all.length - pool().length;
+    show(list, (list.length ? `${list.length} ${list.length === 1 ? 'piece' : 'pieces'}` : 'Nothing matches that yet. Try fewer words?') + (resting ? ` (${resting} private not shown)` : ''));
+  };
+  let wait;
+  $('q').addEventListener('input', () => {
+    clearTimeout(wait);
+    wait = setTimeout(run, 150);
+  });
+  ['source', 'year', 'theme', 'order', 'private'].forEach((id) => $(id).addEventListener('change', run));
+  $('tools').addEventListener('submit', (ev) => (ev.preventDefault(), run()));
+  $('more').addEventListener('click', more);
+  $('any').addEventListener('click', () => {
+    const list = pool();
+    words = [];
+    if (list.length) show([list[Math.floor(Math.random() * list.length)]], 'One from the past. Change anything above to see them all again.');
+    scrollTo(0, 0);
+  });
+  run();
+})();
+</script>
+</body>
+</html>
