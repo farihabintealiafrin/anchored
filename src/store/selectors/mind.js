@@ -1,10 +1,10 @@
 // Mind & Learning selectors: pipeline, countdowns, scores, compass, courses, books.
 // Everything here is worked out from records; nothing derived is stored.
-import { isLive } from '../records.js';
+import { liveValues } from '../records.js';
 import { daysBetween, fromKey, shiftKey, weekStartKey } from '../../lib/days.js';
 import { format } from 'date-fns';
 
-const live = (byId) => Object.values(byId || {}).filter(isLive);
+const live = (byId) => liveValues(byId);
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.createdAt).localeCompare(String(b.createdAt));
 
 export const PIPELINE = ['Researching', 'Shortlisted', 'Preparing documents', 'Submitted', 'Interview', 'Result'];

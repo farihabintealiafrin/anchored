@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
+import Portal from '../../components/ui/Portal.jsx';
 import { inputClass } from '../../components/ui/Field.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
 import { toast } from '../../components/ui/toastStore.js';
@@ -45,17 +46,19 @@ function WritingMode({ value, onChange, onClose, title }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)] text-ink" role="dialog" aria-modal="true" aria-label={`Writing: ${title || 'a letter'}`}>
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 py-6">
-        <div className="mb-3 flex items-center gap-2 text-sm text-[color:var(--shell-muted)]">
-          <span className="flex-1">{words(value.body)} words · saved as you write</span>
-          <Button variant="soft" onClick={onClose}>
-            Done
-          </Button>
+    <Portal>
+      <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)] text-ink" role="dialog" aria-modal="true" aria-label={`Writing: ${title || 'a letter'}`}>
+        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 py-6">
+          <div className="mb-3 flex items-center gap-2 text-sm text-[color:var(--shell-muted)]">
+            <span className="flex-1">{words(value.body)} words · saved as you write</span>
+            <Button variant="soft" onClick={onClose}>
+              Done
+            </Button>
+          </div>
+          <RichEditor id="focus-writing" label="Letter" value={value} onChange={onChange} autoFocus className="flex-1 bg-surface text-xl" minHeight="60vh" />
         </div>
-        <RichEditor id="focus-writing" label="Letter" value={value} onChange={onChange} autoFocus className="flex-1 bg-surface text-xl" minHeight="60vh" />
       </div>
-    </div>
+    </Portal>
   );
 }
 

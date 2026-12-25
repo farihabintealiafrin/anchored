@@ -8,5 +8,5 @@ export function downloadText(filename, text, type = 'application/json') {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 60000); // Safari on iPad can take a while to start a large save
 }

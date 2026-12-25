@@ -1,6 +1,6 @@
 // Saves records on this device in IndexedDB (room for years of journals and logs).
 // Each account gets its own database, so two people on one computer never mix.
-import { createStore, get, set, del, entries, setMany, delMany, clear } from 'idb-keyval';
+import { createStore, get, set, del, entries, keys, setMany, delMany, clear } from 'idb-keyval';
 
 const key = (collection, id) => `${collection}/${id}`;
 
@@ -27,9 +27,12 @@ export function openDeviceStore(userId) {
       return delMany(list.map((r) => key(r.collection, r.id)), records);
     },
     async replaceAll(collections) {
-      await clear(records);
+      // Write first, tidy after: if the app closes halfway, nothing is ever missing.
       const all = Object.values(collections).flatMap((byId) => Object.values(byId || {}));
       if (all.length) await setMany(all.map((r) => [key(r.collection, r.id), r]), records);
+      const keep = new Set(all.map((r) => key(r.collection, r.id)));
+      const extra = (await keys(records)).filter((k) => !keep.has(k));
+      if (extra.length) await delMany(extra, records);
     },
     getMeta: (k) => get(k, meta),
     setMeta: (k, v) => set(k, v, meta),

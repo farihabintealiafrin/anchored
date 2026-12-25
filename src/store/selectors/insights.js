@@ -1,6 +1,6 @@
 // The home summary: one glance across every room. Everything here is worked out live
 // from the other selectors; nothing is stored. The Private Journal (vault) is never read.
-import { isLive } from '../records.js';
+import { liveValues } from '../records.js';
 import { shiftKey, rangeKeys, weekStartKey, monthOf } from '../../lib/days.js';
 import { buildHabitContext, isScheduled, isExcused, levelOn, isDone, modeFor } from './habits.js';
 import { upcomingDeadlines } from './today.js';
@@ -11,7 +11,7 @@ import { someoneToWriteTo } from './heart.js';
 import { courseStats, bookProgress } from './mind.js';
 import { correlations } from './reviews.js';
 
-const live = (collections, c) => Object.values(collections[c] || {}).filter(isLive);
+const live = (collections, c) => liveValues(collections[c]);
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const round1 = (n) => (n == null ? null : Math.round(n * 10) / 10);
 const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v));

@@ -60,9 +60,9 @@ function Setup() {
           e.preventDefault();
           if (!ready) return;
           setBusy(true);
-          await setupVault(a);
+          const made = await setupVault(a);
           setBusy(false);
-          toast({ message: 'Your Private Journal is ready, and it is open now.' });
+          toast({ message: made ? 'Your Private Journal is ready, and it is open now.' : 'You already have a Private Journal from another device. Its own passphrase opens it.' });
         }}
       >
         <Passphrase id="pp-new" label="Passphrase" value={a} onChange={setA} autoFocus autoComplete="new-password" />

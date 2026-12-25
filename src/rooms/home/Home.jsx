@@ -11,6 +11,7 @@ import { LowBatteryToggle, LowBatteryView, useLowBattery } from '../today/LowBat
 import WeeklyReset from './WeeklyReset.jsx';
 import MonthPlan from '../today/PlanAhead.jsx';
 import ProofOfProgress from './ProofOfProgress.jsx';
+import Tick from '../../components/ui/Tick.jsx';
 
 /** The home summary: today across every room, this week, and gentle cross-room insights. */
 export default function Home() {
@@ -18,7 +19,7 @@ export default function Home() {
   const tasks = useList('task');
   const today = tasks.filter((t) => t.list === 'today' && !t.done);
   const parked = tasks.filter((t) => t.list === 'parking');
-  const { open } = useUi();
+  const open = useUi((s) => s.open);
   const { update, remove } = useStore.getState();
   const lowBattery = useLowBattery();
 
@@ -48,9 +49,7 @@ export default function Home() {
             <ul className="mt-3 flex flex-col gap-2">
               {today.map((t) => (
                 <li key={t.id} className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    className="h-5 w-5 accent-[var(--accent)]"
+                  <Tick
                     aria-label={`Done: ${t.title}`}
                     onChange={() => update('task', t.id, { done: true, doneAt: new Date().toISOString() })}
                   />

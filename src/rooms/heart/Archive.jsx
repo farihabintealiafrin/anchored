@@ -16,6 +16,7 @@ import { byYear, allWriting, filterWriting, writingCounts, WRITING_TYPES, proces
 import Fold from '../../components/ui/Fold.jsx';
 import { allTags, filterByTags } from '../../store/selectors/tags.js';
 import TagFilter from '../../components/ui/TagFilter.jsx';
+import Portal from '../../components/ui/Portal.jsx';
 import RichText from '../../components/ui/RichText.jsx';
 import { onThisDay } from '../../store/selectors/reviews.js';
 import { useMind, SectionTitle, IconButton, EditSheet, chip } from '../mind/shared.jsx';
@@ -219,91 +220,93 @@ function Reader({ list, index, setIndex, onEdit }) {
   if (!x) return null;
   const editable = x.collection === 'archiveEntry' || x.collection === 'reflection';
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[var(--bg)] text-ink" role="dialog" aria-modal="true" aria-label="Reading mode">
-      <div className="mx-auto max-w-2xl px-6 py-8 sm:px-10">
-        <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-[color:var(--shell-muted)]">
-          <span className="flex-1">
-            {index + 1} of {list.length}
-          </span>
-          {editable && (
-            <Button variant="ghost" aria-pressed={!!x.processLater} onClick={() => useStore.getState().update(x.collection, x.id, { processLater: !x.processLater })}>
-              <Icon name={x.processLater ? 'PinOff' : 'Pin'} size={16} /> {x.processLater ? 'Unpin' : 'Process later'}
-            </Button>
-          )}
-          {editable ? (
-            <Button variant="ghost" onClick={() => onEdit(x)}>
-              <Icon name="Pencil" size={16} /> Edit
-            </Button>
-          ) : (
-            <Button variant="ghost" onClick={() => (setIndex(null), navigate(x.to))}>
-              <Icon name="ExternalLink" size={16} /> Open where it lives
-            </Button>
-          )}
-          <Button variant="soft" onClick={() => setIndex(null)}>
-            Close
-          </Button>
-        </div>
-        <article className="rounded-3xl bg-surface p-6 sm:p-10">
-          <p className="flex flex-wrap items-center gap-1 text-xs uppercase tracking-widest text-muted">
-            {x.private && <Icon name="Lock" size={12} className="text-accent" />}
-            {metaLine(x, { withDate: true })}
-          </p>
-          <div className="mt-2">
-            <Pills x={x} />
-          </div>
-          {x.title && <h2 className="mt-2 font-heading text-3xl">{x.title}</h2>}
-          {x.sealed ? (
-            <p className="mt-4 flex items-center gap-2">
-              <Icon name="Lock" size={16} className="text-accent" /> Sealed until {fmt(x.openOn)}. It will open itself then.
-            </p>
-          ) : (
-            <RichText record={x} className="mt-4 font-heading text-xl leading-relaxed" />
-          )}
-          {(x.images || []).length > 0 && (
-            <div className="mt-4">
-              <ImageStrip images={x.images} />
-            </div>
-          )}
-          {(x.tags || []).length > 0 && <p className="mt-4 text-sm text-muted">{x.tags.join(' · ')}</p>}
-          {x.collection === 'archiveEntry' && (
-            <section className="mt-8 border-t border-line pt-4" aria-label="Then and now">
-              <h3 className="font-heading text-2xl">Then & Now</h3>
-              <p className="text-sm text-muted">Coming back to this later? Your reply stays with the entry, dated, so both live in one place.</p>
-              {(x.thenNow || []).map((t) => (
-                <div key={t.at} className="mt-3 rounded-2xl bg-surface-2 p-3">
-                  <p className="text-xs text-muted">From {fmt(t.date)}</p>
-                  <p className="whitespace-pre-wrap">{t.text}</p>
-                </div>
-              ))}
-              <label htmlFor="then-now" className="mt-3 block text-sm font-semibold">
-                A reply from today
-              </label>
-              <textarea id="then-now" rows={3} className={`${inputClass} mt-1`} value={reply} onChange={(ev) => setReply(ev.target.value)} placeholder="What would you tell her now?" />
-              <Button
-                variant="soft"
-                className="mt-2"
-                disabled={!reply.trim()}
-                onClick={() => {
-                  const cur = useStore.getState().collections.archiveEntry?.[x.id];
-                  useStore.getState().update('archiveEntry', x.id, { thenNow: [...(cur?.thenNow || []), { date: today, at: new Date().toISOString(), text: reply.trim() }] });
-                  setReply('');
-                }}
-              >
-                Keep my reply
+    <Portal>
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-[var(--bg)] text-ink" role="dialog" aria-modal="true" aria-label="Reading mode">
+        <div className="mx-auto max-w-2xl px-6 py-8 sm:px-10">
+          <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-[color:var(--shell-muted)]">
+            <span className="flex-1">
+              {index + 1} of {list.length}
+            </span>
+            {editable && (
+              <Button variant="ghost" aria-pressed={!!x.processLater} onClick={() => useStore.getState().update(x.collection, x.id, { processLater: !x.processLater })}>
+                <Icon name={x.processLater ? 'PinOff' : 'Pin'} size={16} /> {x.processLater ? 'Unpin' : 'Process later'}
               </Button>
-            </section>
-          )}
-        </article>
-        <div className="mt-6 flex justify-between gap-2">
-          <Button variant="soft" disabled={index === 0} onClick={() => setIndex(index - 1)}>
-            <Icon name="ChevronLeft" size={16} /> Previous
-          </Button>
-          <Button variant="soft" disabled={index >= list.length - 1} onClick={() => setIndex(index + 1)}>
-            Next <Icon name="ChevronRight" size={16} />
-          </Button>
+            )}
+            {editable ? (
+              <Button variant="ghost" onClick={() => onEdit(x)}>
+                <Icon name="Pencil" size={16} /> Edit
+              </Button>
+            ) : (
+              <Button variant="ghost" onClick={() => (setIndex(null), navigate(x.to))}>
+                <Icon name="ExternalLink" size={16} /> Open where it lives
+              </Button>
+            )}
+            <Button variant="soft" onClick={() => setIndex(null)}>
+              Close
+            </Button>
+          </div>
+          <article className="rounded-3xl bg-surface p-6 sm:p-10">
+            <p className="flex flex-wrap items-center gap-1 text-xs uppercase tracking-widest text-muted">
+              {x.private && <Icon name="Lock" size={12} className="text-accent" />}
+              {metaLine(x, { withDate: true })}
+            </p>
+            <div className="mt-2">
+              <Pills x={x} />
+            </div>
+            {x.title && <h2 className="mt-2 font-heading text-3xl">{x.title}</h2>}
+            {x.sealed ? (
+              <p className="mt-4 flex items-center gap-2">
+                <Icon name="Lock" size={16} className="text-accent" /> Sealed until {fmt(x.openOn)}. It will open itself then.
+              </p>
+            ) : (
+              <RichText record={x} className="mt-4 font-heading text-xl leading-relaxed" />
+            )}
+            {(x.images || []).length > 0 && (
+              <div className="mt-4">
+                <ImageStrip images={x.images} />
+              </div>
+            )}
+            {(x.tags || []).length > 0 && <p className="mt-4 text-sm text-muted">{x.tags.join(' · ')}</p>}
+            {x.collection === 'archiveEntry' && (
+              <section className="mt-8 border-t border-line pt-4" aria-label="Then and now">
+                <h3 className="font-heading text-2xl">Then & Now</h3>
+                <p className="text-sm text-muted">Coming back to this later? Your reply stays with the entry, dated, so both live in one place.</p>
+                {(x.thenNow || []).map((t) => (
+                  <div key={t.at} className="mt-3 rounded-2xl bg-surface-2 p-3">
+                    <p className="text-xs text-muted">From {fmt(t.date)}</p>
+                    <p className="whitespace-pre-wrap">{t.text}</p>
+                  </div>
+                ))}
+                <label htmlFor="then-now" className="mt-3 block text-sm font-semibold">
+                  A reply from today
+                </label>
+                <textarea id="then-now" rows={3} className={`${inputClass} mt-1`} value={reply} onChange={(ev) => setReply(ev.target.value)} placeholder="What would you tell her now?" />
+                <Button
+                  variant="soft"
+                  className="mt-2"
+                  disabled={!reply.trim()}
+                  onClick={() => {
+                    const cur = useStore.getState().collections.archiveEntry?.[x.id];
+                    useStore.getState().update('archiveEntry', x.id, { thenNow: [...(cur?.thenNow || []), { date: today, at: new Date().toISOString(), text: reply.trim() }] });
+                    setReply('');
+                  }}
+                >
+                  Keep my reply
+                </Button>
+              </section>
+            )}
+          </article>
+          <div className="mt-6 flex justify-between gap-2">
+            <Button variant="soft" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+              <Icon name="ChevronLeft" size={16} /> Previous
+            </Button>
+            <Button variant="soft" disabled={index >= list.length - 1} onClick={() => setIndex(index + 1)}>
+              Next <Icon name="ChevronRight" size={16} />
+            </Button>
+          </div>
         </div>
       </div>
-    </div>
+    </Portal>
   );
 }
 
@@ -444,7 +447,7 @@ export default function Archive() {
           ) : (
             <span className="flex-1">
               {privateCount ? `${privateCount} private ${privateCount === 1 ? 'entry stays' : 'entries stay'} locked away. ` : 'Private writing stays locked away. '}
-              <Link to="/private" className="underline underline-offset-4">
+              <Link to="/private" className="inline-flex min-h-11 items-center underline underline-offset-4">
                 Unlock the Private Journal
               </Link>{' '}
               to see them here too, marked with a lock.
@@ -465,7 +468,7 @@ export default function Archive() {
           {visibleTypes.map((t) => (
             <button key={t.id} type="button" aria-pressed={types.includes(t.id)} onClick={() => toggleType(t.id)} className={`${chip(types.includes(t.id))} text-sm`}>
               {t.id === 'private' && <Icon name="Lock" size={12} className="mr-1 inline" />}
-              {t.label} <span className="opacity-70">{counts[t.id] || 0}</span>
+              {t.label} <span className="font-normal">{counts[t.id] || 0}</span>
             </button>
           ))}
         </div>

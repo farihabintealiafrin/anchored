@@ -5,6 +5,7 @@ import { Field, inputClass } from '../../components/ui/Field.jsx';
 import { useStore } from '../../store/index.js';
 import { useList } from '../../store/hooks.js';
 import { WEEKDAYS_SHORT } from '../../lib/days.js';
+import { dayKey } from '../../lib/dates.js';
 
 const LAWS = [
   { key: 'obvious', label: 'Make it obvious', hint: 'The cue: when and where?' },
@@ -65,7 +66,7 @@ export default function HabitEditor({ habit, onClose }) {
       fourLaws: v.fourLaws,
     };
     if (v.id) s.update('habit', v.id, fields);
-    else s.add('habit', { ...fields, order: 999, archived: false, startDate: new Date().toISOString().slice(0, 10) });
+    else s.add('habit', { ...fields, order: 999, archived: false, startDate: dayKey() });
     if (fields.identityId) {
       const ident = s.collections.identityStatement[fields.identityId];
       const id = v.id;
@@ -152,7 +153,7 @@ export default function HabitEditor({ habit, onClose }) {
           </Field>
         </div>
         <details>
-          <summary className="cursor-pointer text-sm font-semibold">Tick it automatically from another log</summary>
+          <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Tick it automatically from another log</summary>
           <div className="mt-2 grid gap-3 md:grid-cols-4">
             <Field label="Source">
               {(id) => (

@@ -3,19 +3,22 @@ import Modal from '../ui/Modal.jsx';
 import Button from '../ui/Button.jsx';
 import { useUi } from './uiStore.js';
 import { useStore } from '../../store/index.js';
-import { buildExport, backupFilename, parseBackup, planImport, buildCsvs } from '../../lib/backup.js';
+import { buildExport, backupFilename, parseBackup, adoptBackup, planImport, buildCsvs } from '../../lib/backup.js';
 import { downloadText } from '../../lib/download.js';
 import { daysAgo } from '../../lib/dates.js';
 import { toast } from '../ui/toastStore.js';
+import { lockVault } from '../../store/vault.js';
 
 /** Backup: export everything, import with a preview first, CSVs per module. */
 export default function BackupMenu() {
-  const { backup, close } = useUi();
+  const backup = useUi((s) => s.backup);
+  const close = useUi((s) => s.close);
   const lastBackupAt = useStore((s) => s.lastBackupAt);
   const [plan, setPlan] = useState(null);
   const [mode, setMode] = useState('merge');
   const [incoming, setIncoming] = useState(null);
   const [error, setError] = useState('');
+  const [skipped, setSkipped] = useState(0);
   const days = daysAgo(lastBackupAt);
 
   function exportJson() {
@@ -38,8 +41,10 @@ export default function BackupMenu() {
     if (!file) return;
     try {
       const parsed = parseBackup(await file.text());
-      setIncoming(parsed.collections);
-      setPlan(planImport(useStore.getState().collections, parsed.collections, mode));
+      const mine = adoptBackup(parsed.collections, useStore.getState().userId);
+      setSkipped(parsed.skipped);
+      setIncoming(mine);
+      setPlan(planImport(useStore.getState().collections, mine, mode));
     } catch (err) {
       setError(err.message);
     }
@@ -51,8 +56,11 @@ export default function BackupMenu() {
   }
 
   function applyImport() {
-    useStore.getState().commitMany(plan.writes);
-    toast({ message: `Imported. ${plan.writes.length} items brought in.` });
+    // Worked out again at this moment, in case something changed while she read the preview.
+    const { writes } = planImport(useStore.getState().collections, incoming, mode);
+    if (writes.some((r) => r.collection === 'vaultMeta')) lockVault();
+    useStore.getState().commitMany(writes);
+    toast({ message: `Imported. ${writes.length} items brought in.` });
     setPlan(null);
     setIncoming(null);
     close('backup');
@@ -98,6 +106,18 @@ export default function BackupMenu() {
           {mode === 'replace' && (
             <p className="mt-2 text-sm text-muted">Anything not in the file moves to “Recently removed” for 30 days. Nothing is wiped.</p>
           )}
+          {plan.otherPassphrase > 0 && (
+            <p role="note" className="mt-2 rounded-xl bg-surface-2 p-3 text-sm">
+              {plan.otherPassphrase} Private Journal {plan.otherPassphrase === 1 ? 'entry' : 'entries'} in this file {plan.otherPassphrase === 1 ? 'was' : 'were'} locked with a different passphrase, so {plan.otherPassphrase === 1 ? 'it stays' : 'they stay'} in the file. Keep the file safe.
+            </p>
+          )}
+          {plan.changesPassphrase && (
+            <p role="note" className="mt-2 rounded-xl bg-surface-2 p-3 text-sm">
+              After this, your Private Journal opens with the passphrase it had when this file was saved.
+              {mode === 'replace' && ' Anything written in it since then could no longer be opened, so save a fresh backup first.'}
+            </p>
+          )}
+          {skipped > 0 && <p className="mt-2 text-sm text-muted">{skipped} {skipped === 1 ? 'item' : 'items'} in this file couldn't be read and will be left out.</p>}
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>

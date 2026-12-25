@@ -32,7 +32,7 @@ function Identity() {
                     key={h.id}
                     aria-pressed={on}
                     onClick={() => s.update('identityStatement', i.id, { habitIds: on ? i.habitIds.filter((x) => x !== h.id) : [...(i.habitIds || []), h.id] })}
-                    className={`min-h-9 rounded-full px-3 text-xs ${on ? 'bg-accent text-accent-ink' : 'bg-surface text-muted'}`}
+                    className={`min-h-11 rounded-full px-3 text-xs ${on ? 'bg-accent text-accent-ink' : 'bg-surface text-muted'}`}
                   >
                     {h.icon} {h.name}
                   </button>
@@ -86,7 +86,7 @@ export default function AtomicHabits() {
               <XAxis dataKey="day" stroke="var(--muted)" fontSize={12} />
               <YAxis stroke="var(--muted)" fontSize={12} />
               <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12 }} />
-              <Legend />
+              <Legend formatter={(name) => <span style={{ color: 'var(--text)' }}>{name}</span>} />
               <Line type="monotone" dataKey="better" name="1% better daily" stroke="var(--accent)" dot={false} strokeWidth={2} />
               <Line type="monotone" dataKey="worse" name="1% worse daily" stroke="var(--muted)" dot={false} strokeDasharray="4 4" />
               <Line type="monotone" dataKey="mine" name="My consistency" stroke="var(--accent-2)" dot={false} strokeWidth={3} />

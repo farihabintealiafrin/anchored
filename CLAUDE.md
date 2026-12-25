@@ -13,6 +13,10 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - All data lives in one Zustand store (`src/store/`), one record per item, grouped into collections listed in `src/store/schema.js`.
 - Charts, streaks, totals, progress and lists are worked out by selectors in `src/store/selectors/`. Never store a copy of derived data.
 - Write through the store actions only (`add`, `update`, `upsertKeyed`, `setSingleton`, `remove`, `restore`). They save to IndexedDB and queue the cloud sync.
+- A device that has never read her cloud data waits for it before opening (`needsCloud` offers Try again), and templates are seeded only after `settled()` with a year-2000 `updatedAt`, so a fresh template can never replace her edited copy. Never stamp a seed with today's `updatedAt`. Removed templates are never purged (their record keeps them from coming back).
+- Never change a collection object in place: `liveValues` (`records.js`) and `buildHabitContext` cache by object identity. Selectors read live records through `liveValues`.
+- Sync (`sync.js`) pages by (`updated_at`, `id`), keeps an item queued if it changed while being sent, sends purges in groups of 100, and lets one refused row wait without holding back the rest.
+- Restoring a backup from another account goes through `adoptBackup` (ids re-derived together, links kept). A merge never mixes private entries locked with different passphrases. `audit.test.jsx` round-trips every collection.
 - Deletes are soft for 30 days ("Recently removed") with an undo toast.
 
 ## Privacy (non-negotiable)
@@ -107,6 +111,8 @@ Anchored is Fariha's personal Life OS and sanctuary. The full brief is `Anchored
 - Quran pages accept decimals; sums go through `round2`.
 
 ## Accessibility and quality
+- Dialogs use `Modal` (drawn through `Portal`, above the phone's bottom bar, fitted above the on-screen keyboard). A full-screen layer inside a room must use `Portal` too. A checkbox whose words sit elsewhere uses `Tick`. Never dim text with `opacity-*`: it breaks AA contrast.
+- A sign-in check that fails for lack of a connection is 'offline', never 'signed out' or 'set up two-step' (`stepFor` in `useAuth.js`).
 - Mobile-first (360 px), keyboard-accessible, visible focus, 44 px touch targets, every drag action has a button alternative.
 - `npm test` and `npm run build` must pass with no console errors before every commit.
 

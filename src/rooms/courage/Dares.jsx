@@ -3,6 +3,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { subDays, format, parseISO } from 'date-fns';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
+import { useMore } from '../../components/ui/useMore.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import ProgressRing from '../../components/ui/ProgressRing.jsx';
 import { inputClass } from '../../components/ui/Field.jsx';
@@ -115,6 +116,7 @@ function DareCard({ d, onEdit }) {
 function Diary({ dares, onEdit, today }) {
   const [filter, setFilter] = useState('all');
   const list = dares.filter((d) => filter === 'all' || (d.outcome || 'inProgress') === filter);
+  const [shown, more] = useMore(list);
   const weekAgo = format(subDays(parseISO(today), 6), 'yyyy-MM-dd');
   const thisWeek = dares.some((d) => d.date >= weekAgo);
   return (
@@ -133,16 +135,18 @@ function Diary({ dares, onEdit, today }) {
       {!dares.length && <p className="text-sm text-muted">Nothing here yet. Want to write one small brave thing? An idea from the library below is a gentle start.</p>}
       {dares.length > 0 && !list.length && <p className="text-sm text-muted">None with this outcome yet.</p>}
       <ul className="grid gap-3 md:grid-cols-2">
-        {list.map((d) => (
+        {shown.map((d) => (
           <DareCard key={d.id} d={d} onEdit={() => onEdit(d)} />
         ))}
       </ul>
+      {more}
     </Card>
   );
 }
 
 function FearChart({ collections }) {
   const t = useMemo(() => fearTrend(collections), [collections]);
+  const many = t.points.length > 60; // a long line reads better without dots, and draws at once
   return (
     <Card>
       <SectionTitle icon="TrendingUp" sub="Fear before, and how scary it really was after.">
@@ -162,8 +166,8 @@ function FearChart({ collections }) {
                 <YAxis stroke="var(--muted)" fontSize={12} tickLine={false} axisLine={false} domain={[0, 10]} ticks={[0, 2, 4, 6, 8, 10]} />
                 <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, color: 'var(--text)' }} />
                 <Legend wrapperStyle={{ fontSize: 12, color: 'var(--text)' }} />
-                <Line type="monotone" dataKey="before" name="Fear before" stroke="var(--accent)" strokeWidth={2} dot={{ r: 4 }} />
-                <Line type="monotone" dataKey="after" name="Reality after" stroke="var(--muted)" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="before" name="Fear before" stroke="var(--accent)" strokeWidth={2} dot={many ? false : { r: 4 }} isAnimationActive={!many} />
+                <Line type="monotone" dataKey="after" name="Reality after" stroke="var(--muted)" strokeWidth={2} strokeDasharray="5 4" dot={many ? false : { r: 4 }} isAnimationActive={!many} />
               </LineChart>
             </ResponsiveContainer>
           </div>

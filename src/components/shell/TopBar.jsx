@@ -34,7 +34,7 @@ export default function TopBar() {
   const now = useNow();
   const prayer = useNextPrayer(settings.prayer);
   const lastBackupAt = useStore((s) => s.lastBackupAt);
-  const { open } = useUi();
+  const open = useUi((s) => s.open);
   const { evening: clockedOut } = useClockOut();
   const mode = useTodayMode();
   const backupDays = daysAgo(lastBackupAt, now);
@@ -47,7 +47,7 @@ export default function TopBar() {
   const quiet = 'flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm text-[color:var(--shell-text)] hover:bg-[color:color-mix(in_srgb,var(--shell-text)_10%,transparent)]';
 
   return (
-    <header className="flex flex-col gap-2 px-4 pt-4 md:px-8 md:pt-6">
+    <header className="flex flex-col gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] md:px-8 md:pt-[max(1.5rem,env(safe-area-inset-top))]">
       {/* One layout for every theme: greeting takes the space, controls never wrap. */}
       <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-4">
         <div className="min-w-0 md:flex-1">

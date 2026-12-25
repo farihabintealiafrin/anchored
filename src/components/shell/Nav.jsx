@@ -15,7 +15,7 @@ const GROUPS = [
 ];
 
 const linkClass = ({ isActive }) =>
-  `group flex min-h-10 items-center gap-3 rounded-xl px-3 py-1.5 text-[15px] transition duration-300 ${
+  `group flex min-h-11 items-center gap-3 rounded-xl px-3 py-1.5 text-[15px] transition duration-300 ${
     isActive ? 'bg-surface text-ink font-semibold shadow-sm' : 'text-[color:var(--shell-text)] hover:bg-[color:color-mix(in_srgb,var(--shell-text)_10%,transparent)]'
   }`;
 

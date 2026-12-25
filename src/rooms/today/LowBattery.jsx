@@ -4,6 +4,7 @@ import { useUi } from '../../components/shell/uiStore.js';
 import { useDayLog, setDay, useToday } from '../../store/useDerived.js';
 import HabitChecklist from './HabitChecklist.jsx';
 import SmallLight from '../../components/calm/SmallLight.jsx';
+import Tick from '../../components/ui/Tick.jsx';
 
 /**
  * Low-Battery (foggy day) mode: one switch on Home and Today. It lives on today's dayLog
@@ -35,7 +36,7 @@ export function LowBatteryToggle() {
 export function LowBatteryView() {
   const today = useToday();
   const log = useDayLog(today);
-  const { open } = useUi();
+  const open = useUi((s) => s.open);
   const top = log.top3 || ['', '', ''];
   const done = log.top3Done || [false, false, false];
   const saveTiny = (patch) => {
@@ -57,7 +58,7 @@ export function LowBatteryView() {
           <h2 className="font-heading text-2xl">One Tiny Thing</h2>
           <p className="mb-3 text-sm text-muted">Just one. If it happens, today was enough.</p>
           <div className="flex items-center gap-3">
-            <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={!!done[0]} onChange={(e) => saveTiny({ done: e.target.checked })} aria-label="Done: one tiny thing" />
+            <Tick checked={!!done[0]} onChange={(e) => saveTiny({ done: e.target.checked })} aria-label="Done: one tiny thing" />
             <input
               className={`min-h-11 flex-1 rounded-xl border border-line bg-surface-2 px-3 ${done[0] ? 'text-muted line-through' : ''}`}
               placeholder="Something small and kind"

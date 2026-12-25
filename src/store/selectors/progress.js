@@ -1,12 +1,12 @@
 // Proof of Progress: a calm receipt of real, finished things, worked out from her records every
 // time (never stored). Shown on Home and in the Calm Sanctuary for low-confidence days.
-import { isLive } from '../records.js';
+import { liveValues } from '../records.js';
 import { shiftKey, rangeKeys } from '../../lib/days.js';
 import { examLists } from './mind.js';
 import { courageStats } from './courage.js';
 import { buildHabitContext, levelOn, isDone, isScheduled } from './habits.js';
 
-const live = (byId) => Object.values(byId || {}).filter(isLive);
+const live = (byId) => liveValues(byId);
 const PAST_SUBMITTED = ['Submitted', 'Interview', 'Result'];
 
 /**

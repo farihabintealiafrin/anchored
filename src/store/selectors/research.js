@@ -1,6 +1,6 @@
 // Mind → Research: the ideas & paper bank (researchNote) and active research projects
 // (researchProject). Lists, counts and filters are worked out here; never stored.
-import { isLive } from '../records.js';
+import { liveValues } from '../records.js';
 import { allTags, filterByTags } from './tags.js';
 
 export const RESEARCH_TAGS = ['Health', 'Development', 'Finance', 'Policy', 'Econometrics'];
@@ -19,7 +19,7 @@ export const noteKindLabel = (k) => NOTE_KINDS.find((x) => x.value === k)?.label
 
 export const DRAFT_STATUSES = ['Idea', 'Reading & framing', 'Data work', 'Analysis', 'Drafting', 'Revising', 'Submitted', 'Published'];
 
-const live = (byId) => Object.values(byId || {}).filter(isLive);
+const live = (byId) => liveValues(byId);
 const newest = (a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
 
 /** The bank, newest first, filtered by kind ('' = all) and tags. */

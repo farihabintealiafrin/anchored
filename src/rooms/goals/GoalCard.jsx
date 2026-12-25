@@ -119,7 +119,7 @@ function Breakdown({ goal }) {
         const ms = milestones.filter((x) => x.level === 'month' && x.period === m);
         return (
           <details key={m} open={m === thisMonth} className="rounded-xl bg-surface-2 px-3 py-2">
-            <summary className="cursor-pointer text-sm font-semibold">
+            <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">
               {format(new Date(`${m}-01T00:00:00`), 'MMMM')} {ms.length ? `· ${ms.filter((x) => x.done).length}/${ms.length}` : ''}
             </summary>
             {(
@@ -135,7 +135,7 @@ function Breakdown({ goal }) {
                         .filter((w) => w.parentId === x.id)
                         .map((w) => (
                           <li key={w.id}>
-                            <label className="flex min-h-9 items-center gap-2 text-sm">
+                            <label className="flex min-h-11 items-center gap-2 text-sm">
                               <input type="checkbox" checked={!!w.done} onChange={(e) => s.update('milestone', w.id, { done: e.target.checked })} />
                               <span className={w.done ? 'text-muted line-through' : ''}>
                                 <span className="text-xs text-muted">week of {w.period} · </span>
@@ -146,14 +146,14 @@ function Breakdown({ goal }) {
                         ))}
                       <li className="flex gap-1">
                         <input
-                          className="min-h-9 flex-1 rounded-lg bg-surface px-2 text-sm"
+                          className="min-h-11 flex-1 rounded-lg bg-surface px-2 text-sm"
                           placeholder="Add a weekly step"
                           value={newText[x.id] || ''}
                           onChange={(e) => setNewText({ ...newText, [x.id]: e.target.value })}
                           aria-label="Add a weekly step"
                         />
                         <button
-                          className="min-h-9 px-2 text-sm text-accent"
+                          className="min-h-11 px-2 text-sm text-accent"
                           onClick={() => {
                             const title = (newText[x.id] || '').trim();
                             if (!title) return;

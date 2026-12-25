@@ -54,7 +54,7 @@ function Launchers() {
             {a.url ? (
               <Out href={a.url}>Open</Out>
             ) : (
-              <button type="button" className="w-fit text-sm text-muted underline underline-offset-4" onClick={() => setEditing(a)}>
+              <button type="button" className="min-h-11 w-fit text-sm text-muted underline underline-offset-4" onClick={() => setEditing(a)}>
                 Add the link
               </button>
             )}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { supabase } from './supabaseClient.js';
 import AuthLayout from './AuthLayout.jsx';
+import { codeMessage } from './codeMessage.js';
 import Button from '../components/ui/Button.jsx';
 import { Field, inputClass } from '../components/ui/Field.jsx';
 
@@ -17,7 +18,7 @@ export default function TwoStepVerify({ factors, onDone }) {
     setMessage('');
     const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.trim() });
     setBusy(false);
-    if (error) setMessage("That code didn't work. Codes change every 30 seconds, so try the newest one.");
+    if (error) setMessage(codeMessage(error));
     else onDone?.();
   }
 

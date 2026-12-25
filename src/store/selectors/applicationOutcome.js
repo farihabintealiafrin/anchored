@@ -1,12 +1,12 @@
 // An application's outcome, its archive drawer, and the bridge to Dare & Do.
 // One home for each thing: when a card came from an opportunity in her plan, the outcome lives on
 // that opportunity (its status: Accepted / Not this time). Otherwise it lives on the card itself.
-import { isLive } from '../records.js';
+import { liveValues } from '../records.js';
 import { cardFor, OUTCOMES } from './opportunities.js';
 
 export const APP_OUTCOMES = ['Accepted', 'Not this time'];
 
-const live = (byId) => Object.values(byId || {}).filter(isLive);
+const live = (byId) => liveValues(byId);
 
 /** The plan opportunity whose card this is, if any. */
 export function opportunityOf(collections, app) {

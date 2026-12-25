@@ -8,10 +8,14 @@ import { Icon } from '../../components/ui/RoomIcon.jsx';
 /** Settings → Two-step verification: see, add and remove authenticator devices. */
 export default function TwoStepDevices() {
   const [factors, setFactors] = useState([]);
+  const [loaded, setLoaded] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [asking, setAsking] = useState(null); // the device she is about to remove
 
   const load = useCallback(async () => {
-    const { data } = await supabase.auth.mfa.listFactors();
+    const { data, error } = await supabase.auth.mfa.listFactors();
+    if (error) return; // offline: keep what was shown
+    setLoaded(true);
     setFactors((data?.totp || []).filter((f) => f.status === 'verified'));
   }, []);
 
@@ -21,6 +25,7 @@ export default function TwoStepDevices() {
 
   async function removeFactor(f) {
     if (factors.length < 2) return;
+    setAsking(null);
     const { error } = await supabase.auth.mfa.unenroll({ factorId: f.id });
     if (error) toast({ message: "Couldn't remove that device just now. Please try again." });
     else {
@@ -35,15 +40,26 @@ export default function TwoStepDevices() {
         {factors.map((f) => (
           <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-2">
             <span className="flex items-center gap-2"><Icon name="Smartphone" className="text-muted" /> {f.friendly_name || 'Authenticator'}</span>
-            {factors.length > 1 && (
-              <Button variant="quiet" onClick={() => removeFactor(f)}>
-                Remove
-              </Button>
-            )}
+            {factors.length > 1 &&
+              (asking === f.id ? (
+                <span className="flex flex-wrap items-center gap-2 text-sm">
+                  Its codes will stop working. Keep the one you still have.
+                  <Button variant="soft" onClick={() => removeFactor(f)}>
+                    Yes, remove
+                  </Button>
+                  <Button variant="ghost" onClick={() => setAsking(null)}>
+                    Keep it
+                  </Button>
+                </span>
+              ) : (
+                <Button variant="quiet" onClick={() => setAsking(f.id)}>
+                  Remove
+                </Button>
+              ))}
           </li>
         ))}
       </ul>
-      {factors.length < 2 && <p className="text-sm text-muted">Add a backup device — if you lose your phone, this is how you get back in.</p>}
+      {loaded && factors.length < 2 && <p className="text-sm text-muted">Add a backup device — if you lose your phone, this is how you get back in.</p>}
       {adding ? (
         <EnrollAuthenticator
           label="Backup device"

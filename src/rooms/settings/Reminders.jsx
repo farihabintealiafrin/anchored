@@ -261,7 +261,7 @@ export default function Reminders() {
                   <ReminderForm initial={r} collections={collections} onDone={() => setEditing(null)} />
                 </li>
               ) : (
-                <li key={r.id} className={`flex flex-wrap items-center gap-2 rounded-2xl bg-surface-2 px-3 py-2 ${r.enabled === false ? 'opacity-60' : ''}`}>
+                <li key={r.id} className={`flex flex-wrap items-center gap-2 rounded-2xl bg-surface-2 px-3 py-2 ${r.enabled === false ? 'border border-dashed border-line' : ''}`}>
                   <span className="w-20 shrink-0 font-semibold">{timeLabel(r.time)}</span>
                   <span className="min-w-[10rem] flex-1">
                     {r.title}
@@ -326,7 +326,7 @@ export default function Reminders() {
       </Fold>
 
       <details className="rounded-2xl bg-surface-2 p-4">
-        <summary className="cursor-pointer font-semibold">Or: add them to your calendar</summary>
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold">Or: add them to your calendar</summary>
         <p className="mt-2 text-sm">
           Another way to be reminded with Anchored closed, with no setup in Supabase: save your reminders as a calendar file and add it to Google Calendar once. Your calendar
           then rings them everywhere you're signed in.

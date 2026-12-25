@@ -173,7 +173,7 @@ function PageHelpInner() {
         <button
           type="button"
           onClick={() => useUi.getState().open('pageHelp')}
-          className="inline-flex min-h-11 items-center gap-1 px-3 text-xs text-[color:var(--shell-muted)] opacity-70 underline-offset-4 hover:underline hover:opacity-100"
+          className="inline-flex min-h-11 items-center gap-1 px-3 text-xs text-[color:var(--shell-muted)] underline-offset-4 hover:underline"
         >
           About this page
         </button>

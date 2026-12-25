@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import Card from '../../components/ui/Card.jsx';
 import Button from '../../components/ui/Button.jsx';
+import { useMore } from '../../components/ui/useMore.jsx';
 import { inputClass } from '../../components/ui/Field.jsx';
 import { Icon } from '../../components/ui/RoomIcon.jsx';
 import { toast } from '../../components/ui/toastStore.js';
@@ -157,6 +158,7 @@ export default function Reflections() {
   const unlocked = useVault((v) => v.status === 'unlocked');
   const tags = useMemo(() => [...new Set([...RAMBLING_TAGS, ...all.flatMap((r) => r.tags || [])])], [all]);
   const list = all.filter((r) => (kind === 'all' || r.kind === kind) && (!tag || (r.tags || []).includes(tag)) && (!publish || r.maybePublish));
+  const [shown, more] = useMore(list);
   const fieldsWithTags = fields.map((f) => (f.key === 'tags' ? { ...f, suggestions: tags } : f));
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -190,7 +192,7 @@ export default function Reflections() {
         {!all.length && <p className="text-sm text-muted">Nothing here yet. Want to write one small thing?</p>}
         {all.length > 0 && !list.length && <p className="text-sm text-muted">Nothing with these filters yet.</p>}
         <ul className="grid gap-3 md:grid-cols-2">
-          {list.map((r) => (
+          {shown.map((r) => (
             <li key={r.id} className="flex flex-col gap-1 rounded-2xl bg-surface-2 p-4">
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
@@ -220,6 +222,7 @@ export default function Reflections() {
             </li>
           ))}
         </ul>
+        {more}
         {!unlocked && all.length > 0 && (
           <p className="mt-3 text-xs text-muted">
             Something too tender to keep here? <Link to="/private" className="underline underline-offset-4">Unlock the Private Journal</Link> to move it there, encrypted.

@@ -2,7 +2,9 @@
 // entries vanish on lock, on sign-out, when the tab is hidden, and after the idle timer.
 import { create } from 'zustand';
 import { useStore } from './index.js';
+import { patchRecord } from './records.js';
 import { createVault, openVault, encryptJson, decryptJson, importAesKey, unlockWithPasskey } from '../lib/vaultCrypto.js';
+import { dayKey } from '../lib/dates.js';
 
 const empty = { status: 'locked', key: null, bytes: null, entries: {}, versions: {}, lastActive: 0 };
 
@@ -37,12 +39,17 @@ async function opened(result) {
   if (!result) return false;
   useVault.setState({ ...empty, status: 'unlocked', key: result.key, bytes: result.bytes, lastActive: Date.now() });
   await refreshVault();
+  // Unlocking takes a moment. If she left the app meanwhile, it locks again straight away.
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') lockVault();
   return true;
 }
 
 export async function setupVault(passphrase) {
+  // Never start a second journal over one she already has on another device.
+  await useStore.getState().settled();
+  if (metaNow()) return false;
   const { meta, key, bytes } = await createVault(passphrase);
-  useStore.getState().setSingleton('vaultMeta', { ...meta, passkeys: [], createdOn: new Date().toISOString().slice(0, 10) });
+  useStore.getState().setSingleton('vaultMeta', { ...meta, passkeys: [], createdOn: dayKey() });
   return opened({ key, bytes });
 }
 
@@ -94,18 +101,22 @@ export async function changePassphrase(current, next, onProgress = () => {}) {
   const fresh = await createVault(next);
   const all = records(true);
   const s = useStore.getState();
+  const writes = [];
   for (let i = 0; i < all.length; i++) {
     const r = all[i];
     try {
       const plain = await decryptJson(old.key, r);
-      s.update('vault', r.id, { ...(await encryptJson(fresh.key, plain)), v: 1 });
+      writes.push(patchRecord(r, { ...(await encryptJson(fresh.key, plain)), v: 1 }));
     } catch {
       /* an unreadable record stays as it is */
     }
     onProgress((i + 1) / Math.max(1, all.length));
   }
   // Passkeys wrapped the old key, so they are cleared; she can add them again.
-  s.setSingleton('vaultMeta', { ...fresh.meta, passkeys: [], createdOn: meta.createdOn, changedOn: new Date().toISOString().slice(0, 10) });
+  // Everything is saved in one go: closing the app halfway can never leave some entries
+  // under the new passphrase and the rest under the old one.
+  writes.push(patchRecord(meta, { ...fresh.meta, passkeys: [], changedOn: dayKey() }));
+  s.commitMany(writes);
   onProgress(1);
   return opened({ key: fresh.key, bytes: fresh.bytes });
 }

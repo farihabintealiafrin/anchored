@@ -27,8 +27,8 @@ export default function Welcome() {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Welcome" className="app-bg fixed inset-0 z-[75] flex items-center justify-center overflow-y-auto p-4">
-      <div className="anim-rise w-full max-w-lg rounded-soft border border-line bg-surface p-8 text-ink shadow-xl">
+    <div role="dialog" aria-modal="true" aria-label="Welcome" className="app-bg fixed inset-0 z-[75] flex overflow-y-auto p-4">
+      <div className="anim-rise m-auto w-full max-w-lg rounded-soft border border-line bg-surface p-8 text-ink shadow-xl">
         <p className="text-sm text-muted">Step {step + 1} of 4</p>
         {step === 0 && (
           <div className="flex flex-col gap-4">

@@ -15,7 +15,7 @@ const EVENING_HABITS = ['reading', 'sleepOnTime'];
 /** After clock-out: gratitude, a du'a, reading and sleep. Tasks stay tucked away unless she peeks. */
 export default function EveningView({ onPeek }) {
   const { shutdownDone } = useClockOut();
-  const { open } = useUi();
+  const open = useUi((s) => s.open);
   return (
     <div className="flex flex-col gap-5">
       <Card className="text-center">

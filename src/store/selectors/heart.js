@@ -1,7 +1,8 @@
 // Heart: letters, well-being and the archive, all worked out from her own records.
+import { liveValues } from '../records.js';
 import { weekStartKey, daysBetween } from '../../lib/days.js';
 
-const live = (coll) => Object.values(coll || {}).filter((r) => !r.deletedAt);
+const live = (coll) => liveValues(coll);
 
 // ---------- Letters ----------
 

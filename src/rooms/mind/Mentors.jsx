@@ -101,7 +101,7 @@ export default function Mentors() {
               <button
                 type="button"
                 onClick={() => setOpenId(m.id)}
-                className={`flex min-h-11 w-full flex-col gap-1 rounded-2xl bg-surface-2 px-4 py-3 text-left hover:bg-line ${m.archived ? 'opacity-70' : ''}`}
+                className={`flex min-h-11 w-full flex-col gap-1 rounded-2xl bg-surface-2 px-4 py-3 text-left hover:bg-line ${m.archived ? 'border border-dashed border-line' : ''}`}
               >
                 <span className="flex w-full flex-wrap items-center gap-2">
                   <strong className="min-w-0 flex-1 truncate">{m.name || 'Unnamed'}</strong>

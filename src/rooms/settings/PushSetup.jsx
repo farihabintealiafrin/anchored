@@ -135,7 +135,7 @@ export default function PushSetup({ s, save }) {
       {s.push && !state.here && state.ready && <p className="text-xs text-muted">Push is on for another of your devices. Tap the button to add this one too.</p>}
 
       <details className="rounded-2xl bg-surface-2 p-4" open={state.checked && !state.ready ? true : undefined}>
-        <summary className="cursor-pointer font-semibold">{state.ready ? 'Setup is done (the steps, in case you need them again)' : 'Set up push (once)'}</summary>
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold">{state.ready ? 'Setup is done (the steps, in case you need them again)' : 'Set up push (once)'}</summary>
         <ol className="mt-3 flex list-decimal flex-col gap-4 pl-5 text-sm">
           <li>
             <p className="mb-2">

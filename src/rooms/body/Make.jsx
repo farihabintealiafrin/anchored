@@ -12,6 +12,7 @@ import { MAKE_STATUSES } from '../../data/seed/home.js';
 import { makeBoard, materialsProgress } from '../../store/selectors/home.js';
 import { allTags, filterByTags } from '../../store/selectors/tags.js';
 import { useMind, useLive, SectionTitle, Out, IconButton, EditSheet } from '../mind/shared.jsx';
+import { dayKey } from '../../lib/dates.js';
 
 const s = () => useStore.getState();
 const STATUS_ICON = { Idea: 'Lightbulb', 'Gathering materials': 'ShoppingBasket', Making: 'Hammer', Done: 'Gift' };
@@ -122,7 +123,7 @@ function ProjectCard({ project, tags }) {
           <Button
             variant="soft"
             onClick={() => {
-              s().update('makeProject', project.id, { status: next, ...(next === 'Done' ? { doneOn: new Date().toISOString().slice(0, 10) } : {}) });
+              s().update('makeProject', project.id, { status: next, ...(next === 'Done' ? { doneOn: dayKey() } : {}) });
               if (next === 'Done') toast({ message: 'Made by your own hands. Lovely.' });
             }}
           >

@@ -1,6 +1,6 @@
 // Faith selectors: Quran charts, juz grid and khatm, prayer check-ins, sunnah fasting,
 // Ramadan, Friday and dhikr history. Everything is worked out from records; nothing is stored twice.
-import { isLive } from '../records.js';
+import { isLive, liveValues } from '../records.js';
 import { hijriParts } from '../../lib/hijri.js';
 import { fromKey, shiftKey, weekStartKey, weekdayOf, rangeKeys, daysBetween } from '../../lib/days.js';
 import { HIFZ_RHYTHMS } from '../../data/seed/memorise.js';
@@ -9,7 +9,7 @@ import { format } from 'date-fns';
 /** Pages can be decimals (1.5, 0.25): sums are kept to two places so 0.1 + 0.2 shows as 0.3. */
 export const round2 = (n) => Math.round(n * 100) / 100;
 
-const live = (byId) => Object.values(byId || {}).filter(isLive);
+const live = (byId) => liveValues(byId);
 const byDate = (a, b) => (a.date === b.date ? String(a.createdAt).localeCompare(String(b.createdAt)) : a.date < b.date ? -1 : 1);
 
 export const PRAYERS = [

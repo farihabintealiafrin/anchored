@@ -79,7 +79,7 @@ function Lenses({ settings }) {
   const shape = mixShape(news.perDay);
   return (
     <details className="rounded-2xl bg-surface-2 p-4" open={lensesUnset(settings) || undefined}>
-      <summary className="cursor-pointer font-semibold">Your lenses</summary>
+      <summary className="min-h-11 cursor-pointer py-2 font-semibold">Your lenses</summary>
       <p className="mt-2 text-sm text-muted">
         How does each source feel to you? Most of the day's stories come from your usual lens, one from neutral ground and one from another view, so
         the feed never closes into a bubble. Only you see these labels. Unsure? The AllSides chart below is one place to start.
